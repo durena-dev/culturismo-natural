@@ -1,0 +1,112 @@
+# Plan de desarrollo: Culturismo Natural
+
+> **Qué está definido y qué no.** Lo definido: los 28 RF, los 15 RNF y su reparto por entrega del curso (Tabla 1 del documento de requerimientos). Lo que es **propuesta, no decidido**: el orden fino de los pasos, la división en pasos pequeños y las fechas exactas. Ajustar con Julissa antes de empezar cada entrega.
+
+## 1. Entregas del curso
+
+Del documento de requerimientos (Tabla 1, "Planificación del proyecto por etapas"):
+
+| Entrega | Semana | Entregables propuestos | RF |
+| --- | --- | --- | --- |
+| 1 | 5 | Documento de requerimientos, diagramas de casos de uso, modelo de datos inicial y entorno de desarrollo operativo. | — |
+| 2 | 10 | Módulos de acceso y suscripción, perfil del cliente y planes de entrenamiento, con interfaz web y API funcionando. | RF-01 a RF-16 |
+| 3 | 15 | Módulo de nutrición y documentos, seguimiento y comunicación, pruebas, correcciones y presentación final. | RF-17 a RF-28 |
+
+**Las semanas 5, 10 y 15 las propuso el equipo en el documento; el profesor no las ha confirmado.** Confirmar fechas reales, la hora de exposición y si se entregan juntos el Word y el PowerPoint.
+
+Reparto del equipo: Julissa lidera el **desarrollo**; los demás integrantes hacen los trabajos escritos, la investigación y los laboratorios. El repo es nuevo y el del compañero (`VladFenn22/fitness-naturalCR`) es solo referencia: el profesor aceptó la idea, no el código.
+
+Estado actual: el documento de requerimientos (v1.0) y la presentación ya se hicieron, y al profesor le gustaron la idea y el documento. El modelo de datos está **propuesto** (ver `@docs/modelo-datos.md`), pendiente de retroalimentación.
+
+## 2. Reglas para ordenar el trabajo
+
+- Primero lo que todo lo demás necesita: entorno, base de datos, autenticación y roles.
+- Cada paso es pequeño y termina con algo que se pueda probar.
+- Los pasos de base de datos van **antes** del módulo que los usa, con una migración por módulo.
+- Cada paso cierra con los criterios de aceptación de sus RF (en `@docs/requerimientos.md`).
+- Dependencias del documento: RF-12 depende de RF-10; RF-10 habilita el control de acceso de RF-06; todo caso autenticado depende de RF-05.
+
+## 3. Resumen de pasos
+
+| Paso | Qué se hace | Casos de uso | RNF clave | Entrega |
+| --- | --- | --- | --- | --- |
+| P0 | Entorno operativo (Git, Node, pnpm, Docker) | — | RNF-11 | 1 |
+| P1 | Repo nuevo y estructura base del monorepo (`/health`, `.env.example`) | — | RNF-03, RNF-10, RNF-11 | 1 |
+| P2 | Base de datos del Módulo A + migración 1 | (soporte de RF-01 a RF-10) | RNF-12, RNF-15 | 1 → 2 |
+| P3 | Autenticación y control de acceso | RF-05, RF-06 | RNF-01, RNF-02 | 2 |
+| P4 | Captación y registro por invitación | RF-01, RF-02, RF-03, RF-04 | RNF-05 | 2 |
+| P5 | Administración de profesionales y asignaciones | RF-10 | RNF-02 | 2 |
+| P6 | Suscripción con Stripe | RF-07, RF-08, RF-09 | RNF-04 | 2 |
+| P7 | Base de datos del Módulo B + migración 2 | (soporte de RF-11 a RF-16) | RNF-12 | 2 |
+| P8 | Perfil del cliente y clientes asignados | RF-11, RF-12 | RNF-05 | 2 |
+| P9 | Plan de entrenamiento | RF-13, RF-14 | RNF-12 | 2 |
+| P10 | Registro e historial de entrenamientos | RF-15, RF-16 | RNF-02 | 2 |
+| P11 | Base de datos del Módulo C + migración 3 | (soporte de RF-17 a RF-22) | RNF-12 | 3 |
+| P12 | Metas y plan alimenticio | RF-17, RF-18, RF-19 | RNF-12 | 3 |
+| P13 | Registro de comidas y cumplimiento | RF-20, RF-21 | RNF-05 | 3 |
+| P14 | PDF de planes | RF-22 | — | 3 |
+| P15 | Base de datos del Módulo D + migración 4 | (soporte de RF-23 a RF-28) | RNF-12 | 3 |
+| P16 | Check-ins semanales | RF-23, RF-24, RF-25 | RNF-02, RNF-05 | 3 |
+| P17 | Mensajes y citas | RF-26, RF-27, RF-28 | RNF-02 | 3 |
+| P18 | Pruebas, correcciones y cierre | RF-01 a RF-28 (verificación) | RNF-06 a RNF-09, RNF-13 | 3 |
+
+## 4. Detalle de cada paso
+
+### Entrega 1: base del proyecto
+
+**P0. Entorno operativo.** Verificar que estén instalados Git, Node, pnpm y Docker Desktop. *Listo cuando:* `git --version`, `node --version`, `pnpm --version` y `docker --version` responden.
+
+**P1. Repo nuevo y estructura base.** Crear `C:\Proyectos\culturismo-natural` con Git y un monorepo pnpm (`apps/api`, `apps/web`, `packages/shared`, `docs/`); copiar `CLAUDE.md` y `docs/`; levantar la base PostgreSQL con Docker; arrancar la API con una ruta `/health`; crear `.env.example` sin secretos. Se toma el repo `VladFenn22/fitness-naturalCR` solo como referencia y se evitan sus errores (paquete mal ubicado en `packages/src/`, carpeta suelta con nombre raro, falta de `.env.example`). *Listo cuando:* el entorno se levanta en 5 comandos o menos (RNF-11), `/health` responde y `.env` está excluido del control de versiones (RNF-03).
+
+**P2. Base de datos del Módulo A.** *Requisito previo:* que Julissa apruebe las "Decisiones abiertas" de `@docs/modelo-datos.md`. Crear o ajustar en `schema.prisma`: `Lead`, `Profile`, `ProfessionalProfile`, `ProfessionalAssignment`, `Plan`, `Subscription`, `StripeEvent`. Escribir los índices filtrados y CHECK a mano en el SQL de la migración. *Listo cuando:* `prisma migrate dev` corre en una base limpia y las restricciones rechazan datos inválidos y duplicados (RNF-12).
+
+### Entrega 2: acceso, suscripción, perfil y entrenamiento (RF-01 a RF-16)
+
+**P3. Autenticación y control de acceso.** Integrar Clerk (`/sign-in`, `/sign-up`), sincronizar el usuario con `Profile` y su `role`, y crear el middleware y las validaciones de la API que bloquean rutas sin sesión o sin rol. *Cubre:* RF-05, RF-06. *Listo cuando:* credenciales válidas llevan al panel del rol; sin sesión no se accede a `/app` ni a servicios protegidos.
+
+**P4. Captación y registro por invitación.** Páginas públicas `/` y `/servicios`; formulario `/aplicar`; lista de solicitudes y aprobación para el Administrador con generación de token; canje del token. *Cubre:* RF-01, RF-02, RF-03, RF-04. *Listo cuando:* una solicitud válida se crea en estado "nuevo", el administrador la aprueba y obtiene un enlace, y ese enlace se puede usar una sola vez.
+
+**P5. Profesionales y asignaciones.** Alta de coaches y nutricionistas y asignación de cada cliente. Desde aquí se aplica en la API la regla "cada profesional ve solo a sus clientes". *Cubre:* RF-10. *Listo cuando:* cada cliente queda con un coach y un nutricionista.
+
+**P6. Suscripción con Stripe.** Sesión de pago en modo suscripción (modo pruebas), páginas de éxito y cancelación, webhook con verificación de firma, y `/client/billing`. Requiere cargar un `Plan` (precio y `stripe_price_id` por definir). *Cubre:* RF-07, RF-08, RF-09. *Listo cuando:* un evento firmado actualiza la suscripción, uno con firma inválida se rechaza, y el cliente ve "activa" o "inactiva" con su fecha de renovación.
+
+**P7. Base de datos del Módulo B.** `ClientProfile`, `Exercise`, `TrainingPlan`, `TrainingDay`, `TrainingExercise`, `WorkoutLog`, `WorkoutLogSet`; migración 2 con el índice de un solo plan activo y los CHECK de rangos; carga inicial de `Exercise`.
+
+**P8. Perfil del cliente y clientes asignados.** Flujo `/onboarding` y edición de perfil con validación de rangos; lista de clientes asignados para coach y nutricionista. *Cubre:* RF-11, RF-12.
+
+**P9. Plan de entrenamiento.** El coach crea el plan (días, ejercicios, series, repeticiones, RIR, descanso, tempo, notas), la API desactiva el plan anterior y el cliente consulta su plan activo. *Cubre:* RF-13, RF-14. *Listo cuando:* queda un único plan activo por cliente y, si no hay plan, se informa.
+
+**P10. Registro e historial de entrenamientos.** El cliente registra lo realizado; cliente y coach consultan el historial con las restricciones de propiedad. *Cubre:* RF-15, RF-16.
+
+> **Cierre de la Entrega 2:** RF-01 a RF-16 funcionando en interfaz web y API.
+
+### Entrega 3: nutrición, seguimiento, pruebas y cierre (RF-17 a RF-28)
+
+**P11. Base de datos del Módulo C.** `MacroTarget`, `Food`, `MealPlan`, `MealPlanDay`, `MealPlanMeal`, `MealPlanItem`, `MealLog`; migración 3; carga inicial de `Food`. Estas son las tablas que el código de la API ya llama (`macroTarget`, `mealLog`) pero que no existían.
+
+**P12. Metas y plan alimenticio.** El nutricionista define la meta de macronutrientes y arma el plan; el cliente los consulta. *Cubre:* RF-17, RF-18, RF-19.
+
+**P13. Comidas y cumplimiento.** Registro de comidas del cliente; consulta con totales por día y porcentaje de cumplimiento (consulta o vista `DailyMacroSummary`). *Cubre:* RF-20, RF-21. *Listo cuando:* los totales coinciden con la suma de los registros del día.
+
+**P14. PDF de planes.** Generar el PDF del plan de entrenamiento y del alimenticio. La librería (`pdfmake` o `@react-pdf/renderer`) está por decidir. *Cubre:* RF-22.
+
+**P15. Base de datos del Módulo D.** `WeeklyCheckIn`, `CheckInPhoto`, `CheckInComment`, `Conversation`, `Message`, `Appointment`; migración 4. Decidir dónde se guardan las fotos (la BD solo guarda la referencia).
+
+**P16. Check-ins semanales.** Envío del check-in (uno por cliente y semana), historial y revisión con comentario por el profesional. *Cubre:* RF-23, RF-24, RF-25.
+
+**P17. Mensajes y citas.** Conversación cliente–profesional con indicador de visto; agenda de citas con fecha futura y cambio de estado con transiciones válidas. *Cubre:* RF-26, RF-27, RF-28.
+
+**P18. Pruebas, correcciones y cierre.** Recorrer los criterios de aceptación de los 28 RF y los métodos de validación de los RNF: acceso sin sesión y entre roles (RNF-01, RNF-02), revisión de secretos (RNF-03), carga básica (RNF-06), `/health` (RNF-07), pantallas entre 360 y 1920 px (RNF-08), navegadores (RNF-09), respaldo y restauración (RNF-13). Preparar la presentación final.
+
+## 5. Pendientes que bloquean pasos
+
+| Bloquea | Pendiente |
+| --- | --- |
+| P2 | Aprobar el modelo de datos (decisiones abiertas). |
+| P1 | Decidir el nombre definitivo del repo y cómo se da acceso al resto del grupo en GitHub. |
+| P3 | Crear la cuenta de Clerk y las claves (en `.env`, nunca en el repo). |
+| P4 | Definir cómo se crea el primer usuario `ADMIN`. |
+| P6 | Definir el precio y el id de Stripe del `Plan`; crear la cuenta de Stripe en modo pruebas. |
+| P14 | Elegir `pdfmake` o `@react-pdf/renderer`. |
+| P15 | Elegir dónde se guardan las fotos de los check-ins. |
+| Todas | Confirmar fechas de entrega con el profesor. |

@@ -1,0 +1,22 @@
+# Dependencias
+node_modules/
+.pnpm-store/
+
+# Secretos: nunca se suben (RNF-03)
+.env
+.env.*
+!.env.example
+
+# Compilados
+.next/
+dist/
+build/
+*.tsbuildinfo
+
+# Logs y pruebas
+*.log
+coverage/
+
+# Sistema operativo
+.DS_Store
+Thumbs.db
