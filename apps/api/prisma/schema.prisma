@@ -1,0 +1,143 @@
+// Esquema de la base de datos. Fuente de verdad del diseño: docs/modelo-datos.md
+// Convenciones: tablas en PascalCase singular, columnas en snake_case (@map),
+// llaves uuid generadas por PostgreSQL y fechas timestamptz.
+// Los índices únicos filtrados y los CHECK no se declaran aquí: van a mano en el SQL de la migración.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enumeraciones ───────────────────────────────────────────────
+
+enum Role {
+  CLIENT
+  COACH
+  NUTRITIONIST
+  ADMIN
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  APPROVED
+  REJECTED
+}
+
+// PAST_DUE e INCOMPLETE son valores propuestos (ver modelo-datos.md, sección 2).
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  INCOMPLETE
+}
+
+// ─── Módulo A. Acceso y suscripción (RF-01 a RF-10) ──────────────
+
+// Solicitud de acceso (RF-02, RF-03, RF-04).
+// Migración: índice único filtrado en email donde status es NEW o CONTACTED.
+model Lead {
+  id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  fullName     String     @map("full_name")
+  email        String
+  whatsapp     String
+  goal         String
+  experience   String
+  availability String
+  injuries     String?
+  message      String?
+  status       LeadStatus @default(NEW)
+  inviteToken  String?    @unique @map("invite_token")
+  approvedAt   DateTime?  @map("approved_at") @db.Timestamptz(6)
+  redeemedAt   DateTime?  @map("redeemed_at") @db.Timestamptz(6)
+  createdAt    DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  profile Profile?
+}
+
+// Usuario (RF-04, RF-05, RF-06). La contraseña la maneja Clerk.
+model Profile {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clerkUserId String   @unique @map("clerk_user_id")
+  email       String   @unique
+  fullName    String   @map("full_name")
+  phone       String?
+  role        Role
+  isActive    Boolean  @default(true) @map("is_active")
+  leadId      String?  @unique @map("lead_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  lead                    Lead?                    @relation(fields: [leadId], references: [id])
+  professionalProfile     ProfessionalProfile?
+  clientAssignments       ProfessionalAssignment[] @relation("AssignmentClient")
+  professionalAssignments ProfessionalAssignment[] @relation("AssignmentProfessional")
+  subscriptions           Subscription[]
+}
+
+// Datos del coach o nutricionista (RF-10). 1 a 1 con Profile.
+model ProfessionalProfile {
+  profileId     String  @id @map("profile_id") @db.Uuid
+  specialty     String?
+  bio           String?
+  licenseNumber String? @map("license_number")
+
+  profile Profile @relation(fields: [profileId], references: [id])
+}
+
+// Asignación cliente–profesional (RF-10, RF-12).
+// Migración: CHECK professional_role IN (COACH, NUTRITIONIST) e índice único
+// filtrado en (client_id, professional_role) donde ended_at es nulo.
+model ProfessionalAssignment {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId         String    @map("client_id") @db.Uuid
+  professionalId   String    @map("professional_id") @db.Uuid
+  professionalRole Role      @map("professional_role")
+  assignedAt       DateTime  @default(now()) @map("assigned_at") @db.Timestamptz(6)
+  endedAt          DateTime? @map("ended_at") @db.Timestamptz(6)
+
+  client       Profile @relation("AssignmentClient", fields: [clientId], references: [id])
+  professional Profile @relation("AssignmentProfessional", fields: [professionalId], references: [id])
+}
+
+// Catálogo de planes de suscripción (RF-07).
+// Migración: CHECK price_cents > 0.
+model Plan {
+  id              String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name            String  @unique
+  description     String?
+  priceCents      Int     @map("price_cents")
+  currency        String  @default("USD")
+  billingInterval String  @default("month") @map("billing_interval")
+  stripePriceId   String  @unique @map("stripe_price_id")
+  isActive        Boolean @default(true) @map("is_active")
+
+  subscriptions Subscription[]
+}
+
+// Suscripción (RF-07, RF-08, RF-09).
+model Subscription {
+  id                   String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  clientId             String             @map("client_id") @db.Uuid
+  planId               String             @map("plan_id") @db.Uuid
+  stripeCustomerId     String             @map("stripe_customer_id")
+  stripeSubscriptionId String             @unique @map("stripe_subscription_id")
+  status               SubscriptionStatus
+  currentPeriodEnd     DateTime           @map("current_period_end") @db.Timestamptz(6)
+  cancelAtPeriodEnd    Boolean            @default(false) @map("cancel_at_period_end")
+  createdAt            DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  client Profile @relation(fields: [clientId], references: [id])
+  plan   Plan    @relation(fields: [planId], references: [id])
+}
+
+// Eventos de Stripe ya procesados (RF-09). La PK es el id del evento en Stripe.
+model StripeEvent {
+  id          String   @id
+  type        String
+  processedAt DateTime @default(now()) @map("processed_at") @db.Timestamptz(6)
+}

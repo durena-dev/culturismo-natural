@@ -20,7 +20,8 @@ Estado actual (15/10/2026):
 
 - El documento de requerimientos (v1.0) y la presentación ya se hicieron, y al profesor le gustaron la idea y el documento.
 - **P0 y P1 completados** (octubre de 2026): repo `culturismo-natural` en GitHub, monorepo pnpm, API con `/health`, web con Next.js y PostgreSQL en Docker. Detalle en `@docs/bitacora-instalacion.md`.
-- El **modelo de datos está aprobado como base de trabajo** (15/10/2026), con sus 9 decisiones de diseño resueltas (ver `@docs/modelo-datos.md`, sección 9). **Siguiente paso: P2.**
+- El **modelo de datos está aprobado como base de trabajo** (15/10/2026), con sus 9 decisiones de diseño resueltas (ver `@docs/modelo-datos.md`, sección 9).
+- **P2 completado** (octubre de 2026): Prisma 6.19.3 instalado, migración 1 (`init_modulo_a`) aplicada con las 7 tablas del Módulo A, y las restricciones probadas con `pnpm db:test` (27 casos correctos). Detalle en `@docs/bitacora-instalacion.md`, sección 11. **Siguiente paso: P3.**
 
 ## 2. Reglas para ordenar el trabajo
 
@@ -62,7 +63,7 @@ Estado actual (15/10/2026):
 
 **P1. Repo nuevo y estructura base.** Crear `C:\Proyectos\culturismo-natural` con Git y un monorepo pnpm (`apps/api`, `apps/web`, `packages/shared`, `docs/`); copiar `CLAUDE.md` y `docs/`; levantar la base PostgreSQL con Docker; arrancar la API con una ruta `/health`; crear `.env.example` sin secretos. Se toma el repo `VladFenn22/fitness-naturalCR` solo como referencia y se evitan sus errores (paquete mal ubicado en `packages/src/`, carpeta suelta con nombre raro, falta de `.env.example`). *Listo cuando:* el entorno se levanta en 5 comandos o menos (RNF-11), `/health` responde y `.env` está excluido del control de versiones (RNF-03).
 
-**P2. Base de datos del Módulo A.** *Requisito previo:* ya cumplido; las 9 decisiones de `@docs/modelo-datos.md` están resueltas (sección 9). Se instala Prisma 6 en `apps/api` y se crea `prisma/schema.prisma`. Crear o ajustar en `schema.prisma`: `Lead`, `Profile`, `ProfessionalProfile`, `ProfessionalAssignment`, `Plan`, `Subscription`, `StripeEvent`. Escribir los índices filtrados y CHECK a mano en el SQL de la migración. *Listo cuando:* `prisma migrate dev` corre en una base limpia y las restricciones rechazan datos inválidos y duplicados (RNF-12).
+**P2. Base de datos del Módulo A.** **Completado.** *Requisito previo:* ya cumplido; las 9 decisiones de `@docs/modelo-datos.md` están resueltas (sección 9). Se instala Prisma 6 en `apps/api` y se crea `prisma/schema.prisma`. Crear o ajustar en `schema.prisma`: `Lead`, `Profile`, `ProfessionalProfile`, `ProfessionalAssignment`, `Plan`, `Subscription`, `StripeEvent`. Escribir los índices filtrados y CHECK a mano en el SQL de la migración. *Listo cuando:* `prisma migrate dev` corre en una base limpia y las restricciones rechazan datos inválidos y duplicados (RNF-12).
 
 ### Entrega 2: acceso, suscripción, perfil y entrenamiento (RF-01 a RF-16)
 
@@ -106,7 +107,7 @@ Estado actual (15/10/2026):
 
 | Bloquea | Pendiente |
 | --- | --- |
-| P2 | ~~Aprobar el modelo de datos~~ Resuelto el 15/10/2026. Pendiente menor: la lista inicial de `Exercise` y `Food` (puede esperar a P7 y P11). |
+| P7, P11 | La lista inicial de `Exercise` y `Food`. (P2 ya no tiene pendientes: el modelo se aprobó el 15/10/2026 y el paso está completado.) |
 | P1 | Nombre del repo decidido (`culturismo-natural`). Pendiente: dar acceso al resto del grupo en GitHub (Settings, Collaborators) y probar `@docs/guia-instalacion.md` en un equipo limpio (RNF-11). |
 | P3 | Crear la cuenta de Clerk y las claves (en `.env`, nunca en el repo). |
 | P4 | Definir cómo se crea el primer usuario `ADMIN`. |

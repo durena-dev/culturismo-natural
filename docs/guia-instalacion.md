@@ -39,6 +39,14 @@ En macOS o Linux, el cuarto comando es `cp .env.example .env`.
 
 Antes de seguir, abre el archivo `.env` y cambia `cambiar_esta_clave` por una clave tuya, **en las dos líneas** donde aparece (`POSTGRES_PASSWORD` y `DATABASE_URL`). Usa solo letras y números. Esa clave es solo de tu computadora.
 
+Crea las tablas en tu base aplicando las migraciones de Prisma:
+
+```
+pnpm db:migrate
+```
+
+Debe terminar con `Your database is now in sync with your schema` (o `Already in sync` si ya estaban aplicadas).
+
 Después arranca la API y la web a la vez:
 
 ```
@@ -64,6 +72,14 @@ docker exec culturismo_db psql -U culturismo -d culturismo -c "select version();
 
 Debe responder una línea que empieza con `PostgreSQL 16`.
 
+Para comprobar las tablas y sus restricciones:
+
+```
+pnpm db:test
+```
+
+Todas las líneas deben decir `OK` (ninguna `FALLA`). La prueba no deja datos en la base. Para ver las tablas en el navegador: `pnpm db:studio`.
+
 `http://localhost:4000/` sin `/health` muestra `Cannot GET /`. No es un error: esa ruta no existe.
 
 ## 4. Detener todo
@@ -85,11 +101,13 @@ Cada día que trabajes:
 git pull
 pnpm install
 pnpm db:up
+pnpm db:migrate
 pnpm dev
 ```
 
 - `git pull` trae los cambios de tus compañeros.
 - `pnpm install` solo hace algo si alguien agregó dependencias.
+- `pnpm db:migrate` solo hace algo si alguien agregó una migración nueva.
 - Las pruebas de tipos y de estilo se ejecutan con `pnpm --filter @culturismo/api typecheck` y `pnpm --filter @culturismo/web lint`.
 
 Reglas básicas del repositorio:
@@ -121,6 +139,8 @@ Reglas básicas del repositorio:
 | `Cannot GET /` en el puerto 4000 | Estás en la raíz de la API, que no tiene ruta | Entra a `/health` |
 | Avisos `LF will be replaced by CRLF` al hacer `git add` | Git en Windows convierte saltos de línea | Son informativos; no hacen falta cambios |
 | Los commits salen con otro nombre | La identidad global de Git de la computadora es de otra persona | Dentro del repo: `git config user.name "Tu Nombre"` y `git config user.email "tu-correo@ejemplo.com"` (sin `--global`) |
+| `P1001: Can't reach database server` al correr `pnpm db:migrate` | La base no está levantada o `DATABASE_URL` tiene otro puerto | `pnpm db:up` y revisa que `DATABASE_URL` en `.env` use `localhost:5433` |
+| `P1000: Authentication failed` | La clave de `DATABASE_URL` no coincide con `POSTGRES_PASSWORD` | Usa la misma clave en las dos líneas del `.env` |
 | Error al arrancar por puerto 3000 o 4000 ocupado | Hay otro programa o una copia anterior corriendo | Cierra la terminal anterior con `Ctrl + C` o cambia el puerto con la variable `PORT` |
 
 Si algo no aparece en esta tabla, copia el mensaje de error completo y compártelo con el grupo.

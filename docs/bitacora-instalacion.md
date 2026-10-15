@@ -1,6 +1,6 @@
-# Bitácora de configuración del entorno (P0 y P1)
+# Bitácora de configuración del entorno (P0, P1 y P2)
 
-Registro de lo que se hizo para dejar listo el repositorio nuevo de **Culturismo Natural**, en el orden real en que ocurrió, con los problemas que aparecieron y cómo se resolvieron. Corresponde a los pasos **P0** (entorno operativo) y **P1** (repo nuevo y estructura base) de `docs/plan-desarrollo.md`.
+Registro de lo que se hizo para dejar listo el repositorio nuevo de **Culturismo Natural**, en el orden real en que ocurrió, con los problemas que aparecieron y cómo se resolvieron. Corresponde a los pasos **P0** (entorno operativo), **P1** (repo nuevo y estructura base) y **P2** (base de datos del Módulo A con Prisma, sección 11) de `docs/plan-desarrollo.md`.
 
 Máquina de trabajo: Windows, PowerShell, Visual Studio Code. Ruta del proyecto: `C:\Proyectos\culturismo-natural`.
 
@@ -16,6 +16,7 @@ Máquina de trabajo: Windows, PowerShell, Visual Studio Code. Ruta del proyecto:
 | Web Next.js + Tailwind | Listo | Página de bienvenida de Next.js en `localhost:3000`; `lint` sin errores |
 | `.env.example` y `.env` fuera de Git | Listo | `git status` no muestra `.env` |
 | Arranque conjunto con `pnpm db:up` y `pnpm dev` | Listo | Web "Ready" en el puerto 3000 y API escuchando en el 4000, a la vez, desde la raíz |
+| Prisma 6 y migración 1 del Módulo A (P2) | Listo | `prisma migrate dev` aplicó `init_modulo_a`; `pnpm db:test` con 27 casos correctos |
 | Prueba en equipo limpio (RNF-11) | **Por verificar** | Falta clonar en otra carpeta o con otra persona |
 | `packages/shared` | Pendiente | Carpeta creada pero vacía; se llena cuando haya código compartido |
 
@@ -333,4 +334,94 @@ Dos decisiones que quedaron registradas:
 - Al detener `pnpm dev` con `Ctrl + C`, Windows pregunta "¿Desea terminar el trabajo por lotes (S/N)?" y la API muestra `Failed`. Es el comportamiento normal de la terminal al interrumpir; se responde `S`.
 - Probar la guía `docs/guia-instalacion.md` en una carpeta limpia o con otra persona (validación de RNF-11).
 - Dar acceso al repositorio al resto del grupo en GitHub (Settings, Collaborators).
-- Aprobar las decisiones abiertas de `docs/modelo-datos.md` para comenzar el **P2** (base de datos del Módulo A con Prisma).
+- ~~Aprobar las decisiones abiertas de `docs/modelo-datos.md` para comenzar el P2~~. Hecho; P2 completado (sección 11). Sigue el **P3** (autenticación con Clerk).
+
+## 11. Base de datos del Módulo A con Prisma (P2)
+
+### 11.1 Instalación
+
+Se autorizaron en `allowBuilds` de `pnpm-workspace.yaml` los scripts de instalación de Prisma (descargan su motor nativo):
+
+```
+  prisma: true
+  "@prisma/client": true
+  "@prisma/engines": true
+```
+
+Y se instaló, fijando la versión mayor 6:
+
+```
+pnpm --filter @culturismo/api add -D prisma@6
+pnpm --filter @culturismo/api add @prisma/client@6
+pnpm --filter @culturismo/api add -D dotenv
+pnpm --filter @culturismo/api exec prisma --version
+```
+
+Quedaron `prisma` y `@prisma/client` 6.19.3 y `dotenv` 18.0.7. Con esto se resolvió la pregunta abierta sobre la versión de Prisma: el proyecto usa Prisma 6 con `schema.prisma` clásico.
+
+### 11.2 Configuración
+
+- `apps/api/prisma.config.ts`: indica dónde están el esquema y las migraciones, y carga el `.env` de la **raíz** con `dotenv`. Cuando existe este archivo, Prisma ya no lee `.env` por su cuenta (lo avisa con "Prisma config detected, skipping environment variable loading").
+- `apps/api/prisma/schema.prisma`: `datasource` PostgreSQL con `env("DATABASE_URL")` y `generator` `prisma-client-js`.
+- No se usó `prisma init` porque crea otro `.env` dentro de `apps/api`.
+- `DATABASE_URL` en `.env` y `.env.example` quedó con el puerto 5433 y `?schema=public`:
+
+```
+DATABASE_URL=postgresql://culturismo:cambiar_esta_clave@localhost:5433/culturismo?schema=public
+```
+
+Comprobación de la conexión: `pnpm --filter @culturismo/api exec prisma migrate status` respondió `Datasource "db": PostgreSQL database "culturismo", schema "public" at "localhost:5433"` y `No migration found`.
+
+### 11.3 Esquema y migración 1
+
+`schema.prisma` tiene los enums `Role`, `LeadStatus` y `SubscriptionStatus` y las tablas `Lead`, `Profile`, `ProfessionalProfile`, `ProfessionalAssignment`, `Plan`, `Subscription` y `StripeEvent`, según `docs/modelo-datos.md`. Convenciones aplicadas:
+
+- Campos en camelCase en el código y columnas en snake_case con `@map`.
+- Llaves `uuid` generadas por la base con `@default(dbgenerated("gen_random_uuid()"))`, para que también los `INSERT` escritos a mano reciban su `id`.
+- Fechas `@db.Timestamptz(6)`; `Subscription.updated_at` con `@default(now()) @updatedAt`.
+
+```
+pnpm --filter @culturismo/api exec prisma validate
+pnpm --filter @culturismo/api exec prisma migrate dev --create-only --name init_modulo_a
+```
+
+Al SQL generado (`prisma/migrations/20261015030013_init_modulo_a/migration.sql`) se agregaron a mano, al final, las reglas que Prisma no declara:
+
+| Regla | Objeto |
+| --- | --- |
+| Un correo por solicitud abierta (RF-02, decisión 9) | Índice único filtrado `Lead_email_open_key` en `email` donde `status IN ('NEW','CONTACTED')` |
+| Un coach y un nutricionista vigentes por cliente (RF-10) | Índice único filtrado `ProfessionalAssignment_client_role_current_key` en (`client_id`, `professional_role`) donde `ended_at IS NULL` |
+| Asignación solo de COACH o NUTRITIONIST (RF-10) | CHECK `ProfessionalAssignment_professional_role_check` |
+| Precio positivo (RF-07) | CHECK `Plan_price_cents_check` (`price_cents > 0`) |
+
+Luego se aplicó con `pnpm --filter @culturismo/api exec prisma migrate dev`, que también generó el Prisma Client.
+
+Las migraciones futuras no "ven" estas reglas pero tampoco las borran. Hay que revisar el SQL de cada migración nueva antes de aplicarla (generarla con `--create-only`).
+
+### 11.4 Prueba de las restricciones (RNF-12)
+
+`apps/api/prisma/tests/modulo-a-restricciones.sql` ejecuta 27 casos dentro de `BEGIN ... ROLLBACK` (no deja datos). Cada caso imprime `OK` o `FALLA`. Se corre con:
+
+```
+pnpm db:test
+```
+
+Resultado: 27 `OK`. Se rechazan correos repetidos en solicitudes abiertas, valores fuera de los enums, `invite_token`, correo y `clerk_user_id` repetidos, un segundo coach vigente, `professional_role = CLIENT`, FK inexistentes, precios 0 o negativos, `stripe_price_id` repetido y el mismo evento de Stripe dos veces. Se aceptan una solicitud REJECTED con un correo que tiene otra abierta y una asignación terminada como historial.
+
+### 11.5 Atajos agregados
+
+| Comando (raíz) | Qué hace |
+| --- | --- |
+| `pnpm db:migrate` | Aplica las migraciones pendientes y genera el Prisma Client (`prisma migrate dev`) |
+| `pnpm db:studio` | Abre Prisma Studio para ver los datos en el navegador |
+| `pnpm db:test` | Corre la prueba de restricciones del Módulo A |
+
+En `apps/api` también existe `db:generate` (`prisma generate`).
+
+### 11.6 Problemas de P2
+
+| # | Problema | Causa | Solución |
+| --- | --- | --- | --- |
+| 10 | `DATABASE_URL` con el puerto 5432 en `.env.example` | Quedó el puerto interno del contenedor | Cambiar a 5433 en `.env` y `.env.example` |
+| 11 | `prisma migrate status` termina con `ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL` | Con la base sin migraciones, Prisma responde "not managed by Prisma Migrate" y sale con código de error; pnpm lo reporta como falla | Es normal antes de la primera migración |
+| 12 | Tildes mostradas como `??` al pasar el SQL con `Get-Content ... \| docker exec` | PowerShell vuelve a codificar el texto al enviarlo por la tubería | Usar `pnpm db:test`, que pasa el archivo sin convertirlo |

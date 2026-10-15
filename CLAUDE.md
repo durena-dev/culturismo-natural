@@ -6,7 +6,7 @@ Plataforma web de asesoría personalizada en entrenamiento y nutrición. Proyect
 
 **Estado:** el análisis terminó (documento de requerimientos v1.0 y presentación; al profesor le gustaron la idea y el documento). El desarrollo se hace en un **repositorio nuevo desde cero**, `culturismo-natural`, en `C:\Proyectos` y en GitHub (privado). El profesor aceptó la *idea* del proyecto de un compañero, no su código; el repo `VladFenn22/fitness-naturalCR` queda solo como **referencia de contexto**.
 
-**Completado: P0 y P1** (ver `@docs/plan-desarrollo.md`). Funcionan en local el monorepo pnpm, la API con `/health`, la web con Next.js y PostgreSQL en Docker. Registro detallado en `@docs/bitacora-instalacion.md`. El **modelo de datos está aprobado como base de trabajo** (15/10/2026): el equipo resolvió sus 9 decisiones de diseño (ver `@docs/modelo-datos.md`, sección 9). **Siguiente: P2** (base de datos del Módulo A con Prisma).
+**Completado: P0, P1 y P2** (ver `@docs/plan-desarrollo.md`). Funcionan en local el monorepo pnpm, la API con `/health`, la web con Next.js y PostgreSQL en Docker. El **modelo de datos está aprobado como base de trabajo** (15/10/2026): el equipo resolvió sus 9 decisiones de diseño (ver `@docs/modelo-datos.md`, sección 9). En P2 se instaló Prisma 6 y se aplicó la migración 1 (`init_modulo_a`) con las 7 tablas del Módulo A; sus restricciones se prueban con `pnpm db:test`. Registro detallado en `@docs/bitacora-instalacion.md`. **Siguiente: P3** (autenticación y control de acceso con Clerk).
 
 ## Documentación (leer antes de programar)
 
@@ -26,8 +26,12 @@ Usa siempre los nombres exactos de esos archivos para tablas, campos, actores y 
 pnpm install                 # instala dependencias de todo el monorepo
 Copy-Item .env.example .env  # una sola vez; luego cambiar la clave en .env
 pnpm db:up                   # levanta PostgreSQL en Docker (docker compose up -d)
+pnpm db:migrate              # aplica migraciones pendientes y genera Prisma Client
 pnpm dev                     # arranca API y web a la vez
 pnpm db:down                 # apaga la base de datos (no borra los datos)
+pnpm db:test                 # prueba las restricciones del Módulo A (BEGIN ... ROLLBACK)
+pnpm db:studio               # Prisma Studio para ver los datos
+pnpm --filter @culturismo/api exec prisma migrate dev --create-only --name <nombre>  # nueva migración sin aplicar
 pnpm --filter @culturismo/api typecheck
 pnpm --filter @culturismo/web lint
 ```
@@ -47,7 +51,7 @@ El stack lo define el documento de requerimientos (Tabla 3). Versiones:
 - Monorepo con **pnpm** workspaces (pnpm 12.11.2). Usar pnpm, no npm, para no chocar con el lockfile. Paquetes: `@culturismo/api` y `@culturismo/web`.
 - Web: **Next.js 16.1.6**, React 19.2.3, Tailwind CSS 4, ESLint 9. Instalado.
 - API: **Express 5.2.1** con **TypeScript 5.9** y `tsx` para desarrollo. Instalado.
-- Base de datos: **PostgreSQL 16** en Docker (contenedor `culturismo_db`, base `culturismo`, volumen `db_data`). Instalado. **Prisma 6** (`schema.prisma` clásico, `prisma migrate dev`) todavía **no instalado**: se agrega en P2.
+- Base de datos: **PostgreSQL 16** en Docker (contenedor `culturismo_db`, base `culturismo`, volumen `db_data`). Instalado. **Prisma 6.19.3** (`schema.prisma` clásico, `prisma migrate dev`). Instalado en `apps/api`; `prisma.config.ts` carga el `.env` de la raíz con `dotenv`, porque con ese archivo Prisma no lee `.env` por su cuenta. Las llaves `uuid` las genera la base (`gen_random_uuid()`).
 - Autenticación: **Clerk**. Pagos: **Stripe 20** (modo pruebas). Validación: **Zod 4**. Todavía no instalados.
 - PDF: `pdfmake` o `@react-pdf/renderer` (sin decidir).
 - Node.js: la máquina de desarrollo usa v24.21.0. Editor: Visual Studio Code. Git y GitHub.
@@ -55,7 +59,8 @@ El stack lo define el documento de requerimientos (Tabla 3). Versiones:
 ## Estructura de carpetas
 
 ```
-apps/api/        Express + TypeScript (src/index.ts, tsconfig.json). Aquí irá prisma/ en P2
+apps/api/        Express + TypeScript (src/index.ts, tsconfig.json) y prisma.config.ts
+apps/api/prisma/ schema.prisma, migrations/ (una por módulo) y tests/ (pruebas SQL de restricciones)
 apps/web/        Next.js (src/app). Páginas públicas y /app por rol más adelante
 packages/shared/ Esquemas Zod compartidos entre web y api (carpeta vacía por ahora)
 docs/            Los documentos de arriba
@@ -69,14 +74,14 @@ No hay `apps/mobile`: la app móvil está descartada. Errores del repo de refere
 ## Estándar de código (derivado de los RNF)
 
 - Todo el código en **TypeScript** (RNF-10).
-- Cambios de esquema **siempre con migración** de Prisma, versionada (RNF-10). Los índices únicos filtrados y los CHECK se escriben a mano en el SQL de la migración.
+- Cambios de esquema **siempre con migración** de Prisma, versionada (RNF-10). Los índices únicos filtrados y los CHECK se escriben a mano en el SQL de la migración: generarla con `--create-only`, revisar el SQL, agregar las reglas y luego aplicarla. Cada migración de módulo lleva su prueba SQL en `apps/api/prisma/tests/`.
 - Validar entradas con **Zod** en la API y dejar restricciones en la base (RNF-12).
 - Secretos solo en variables de entorno; `.env` nunca se sube al repo (RNF-03). Si se agrega una variable, actualizar también `.env.example` sin valores reales. No guardar datos de tarjeta (RNF-04).
 - Toda ruta privada exige sesión y rol; el cliente ve solo lo suyo y el profesional solo a sus clientes (RF-06, RNF-01, RNF-02).
 - Colores, estados y componentes según `@docs/guia-estilos.md` (los colores de estado se reservan para estados y el color nunca es el único indicador).
 - Interfaz en **español** y responsiva de 360 a 1920 px (RNF-08). **Indicación del profesor: la app debe poder usarse en móvil.** Se resuelve con web responsiva (sin app nativa). Propuesta, no decidido: diseñar *mobile-first* con Tailwind (partir de 360 px y ampliar) y probar cada pantalla en celular.
 - Tablas en inglés PascalCase singular, columnas en snake_case, llaves `uuid`, fechas `timestamptz` (ver `modelo-datos.md`).
-- pnpm 12 bloquea por defecto los scripts de instalación de los paquetes. Los autorizados quedan en `allowBuilds` de `pnpm-workspace.yaml` (hoy `esbuild` y `sharp` en `true`, `unrs-resolver` en `false`). Para autorizar otro: `pnpm approve-builds`.
+- pnpm 12 bloquea por defecto los scripts de instalación de los paquetes. Los autorizados quedan en `allowBuilds` de `pnpm-workspace.yaml` (hoy `esbuild`, `sharp`, `prisma`, `@prisma/client` y `@prisma/engines` en `true`, `unrs-resolver` en `false`). Para autorizar otro: `pnpm approve-builds`.
 - Los generadores (por ejemplo `create-next-app`) crean su propio `pnpm-lock.yaml`, `pnpm-workspace.yaml` y `node_modules`. Dentro de `apps/` hay que borrarlos y ejecutar `pnpm install` desde la raíz.
 - Si cambia un RF, un caso de uso o una tabla, actualizar el documento correspondiente en el mismo cambio.
 
@@ -102,7 +107,7 @@ Acuerdos de las conversaciones de análisis (válidos mientras el bloque de arri
 6. **Fechas del curso:** semanas 5, 10 y 15 las propuso el equipo; el profesor no las ha confirmado. Tampoco se confirmó si se entregan juntos el Word y el PowerPoint.
 7. **Equipo:** nombres de los integrantes y quién es Product Owner y Scrum Master están "por asignar".
 8. **Librería de PDF:** `pdfmake` o `@react-pdf/renderer`.
-9. **Versión de Prisma:** la máquina del laboratorio usó el CLI de Prisma 8.0.0-rc (flujo distinto: `contract.prisma`), pero el proyecto usa **Prisma 6**. Confirmar al instalarlo en P2. Tampoco hay versión mínima de Node definida.
+9. **Versión de Prisma: resuelto en P2.** Se instaló Prisma 6.19.3 fijando `prisma@6` (no el CLI 8.0.0-rc del laboratorio). Sigue sin definirse una versión mínima de Node.
 10. **Plan de suscripción:** precio, moneda y `stripe_price_id` sin definir. Tampoco cómo se crea el primer usuario `ADMIN`.
 11. **Citas (RF-28):** qué transiciones de estado son válidas (por ejemplo, desde CANCELED).
 12. **Check-in:** `avg_daily_steps` es el promedio diario (decidido). Los rangos de peso, cintura y altura siguen siendo propuestos, no definidos.

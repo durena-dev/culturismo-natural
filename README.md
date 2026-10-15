@@ -18,6 +18,7 @@ cd culturismo-natural
 pnpm install
 Copy-Item .env.example .env
 pnpm db:up
+pnpm db:migrate
 pnpm dev
 ```
 
@@ -33,7 +34,7 @@ Después de copiar `.env.example` a `.env`, cambia `cambiar_esta_clave` por una 
 
 ## Estructura
 
-- `apps/api`: Express + TypeScript
+- `apps/api`: Express + TypeScript + Prisma 6 (`prisma/schema.prisma` y migraciones)
 - `apps/web`: Next.js + Tailwind
 - `packages/shared`: código compartido (pendiente)
 - `docs/`: requerimientos, casos de uso, modelo de datos y plan de desarrollo
