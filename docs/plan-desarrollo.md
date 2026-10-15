@@ -1,6 +1,6 @@
 # Plan de desarrollo: Culturismo Natural
 
-> **Qué está definido y qué no.** Lo definido: los 28 RF, los 15 RNF y su reparto por entrega del curso (Tabla 1 del documento de requerimientos). Lo que es **propuesta, no decidido**: el orden fino de los pasos, la división en pasos pequeños y las fechas exactas. Ajustar con Julissa antes de empezar cada entrega.
+> **Qué está definido y qué no.** Lo definido: los 28 RF, los 15 RNF y su reparto por entrega del curso (Tabla 1 del documento de requerimientos). Lo que es **propuesta, no decidido**: el orden fino de los pasos, la división en pasos pequeños y las fechas exactas. Ajustar con el equipo antes de empezar cada entrega.
 
 ## 1. Entregas del curso
 
@@ -14,9 +14,13 @@ Del documento de requerimientos (Tabla 1, "Planificación del proyecto por etapa
 
 **Las semanas 5, 10 y 15 las propuso el equipo en el documento; el profesor no las ha confirmado.** Confirmar fechas reales, la hora de exposición y si se entregan juntos el Word y el PowerPoint.
 
-Reparto del equipo: Julissa lidera el **desarrollo**; los demás integrantes hacen los trabajos escritos, la investigación y los laboratorios. El repo es nuevo y el del compañero (`VladFenn22/fitness-naturalCR`) es solo referencia: el profesor aceptó la idea, no el código.
+Trabajo en equipo: el desarrollo, la documentación, la investigación y los laboratorios son del equipo. El repo es nuevo y el del compañero (`VladFenn22/fitness-naturalCR`) es solo referencia: el profesor aceptó la idea, no el código.
 
-Estado actual: el documento de requerimientos (v1.0) y la presentación ya se hicieron, y al profesor le gustaron la idea y el documento. El modelo de datos está **propuesto** (ver `@docs/modelo-datos.md`), pendiente de retroalimentación.
+Estado actual (15/10/2026):
+
+- El documento de requerimientos (v1.0) y la presentación ya se hicieron, y al profesor le gustaron la idea y el documento.
+- **P0 y P1 completados** (octubre de 2026): repo `culturismo-natural` en GitHub, monorepo pnpm, API con `/health`, web con Next.js y PostgreSQL en Docker. Detalle en `@docs/bitacora-instalacion.md`.
+- El **modelo de datos está aprobado como base de trabajo** (15/10/2026), con sus 9 decisiones de diseño resueltas (ver `@docs/modelo-datos.md`, sección 9). **Siguiente paso: P2.**
 
 ## 2. Reglas para ordenar el trabajo
 
@@ -58,7 +62,7 @@ Estado actual: el documento de requerimientos (v1.0) y la presentación ya se hi
 
 **P1. Repo nuevo y estructura base.** Crear `C:\Proyectos\culturismo-natural` con Git y un monorepo pnpm (`apps/api`, `apps/web`, `packages/shared`, `docs/`); copiar `CLAUDE.md` y `docs/`; levantar la base PostgreSQL con Docker; arrancar la API con una ruta `/health`; crear `.env.example` sin secretos. Se toma el repo `VladFenn22/fitness-naturalCR` solo como referencia y se evitan sus errores (paquete mal ubicado en `packages/src/`, carpeta suelta con nombre raro, falta de `.env.example`). *Listo cuando:* el entorno se levanta en 5 comandos o menos (RNF-11), `/health` responde y `.env` está excluido del control de versiones (RNF-03).
 
-**P2. Base de datos del Módulo A.** *Requisito previo:* que Julissa apruebe las "Decisiones abiertas" de `@docs/modelo-datos.md`. Crear o ajustar en `schema.prisma`: `Lead`, `Profile`, `ProfessionalProfile`, `ProfessionalAssignment`, `Plan`, `Subscription`, `StripeEvent`. Escribir los índices filtrados y CHECK a mano en el SQL de la migración. *Listo cuando:* `prisma migrate dev` corre en una base limpia y las restricciones rechazan datos inválidos y duplicados (RNF-12).
+**P2. Base de datos del Módulo A.** *Requisito previo:* ya cumplido; las 9 decisiones de `@docs/modelo-datos.md` están resueltas (sección 9). Se instala Prisma 6 en `apps/api` y se crea `prisma/schema.prisma`. Crear o ajustar en `schema.prisma`: `Lead`, `Profile`, `ProfessionalProfile`, `ProfessionalAssignment`, `Plan`, `Subscription`, `StripeEvent`. Escribir los índices filtrados y CHECK a mano en el SQL de la migración. *Listo cuando:* `prisma migrate dev` corre en una base limpia y las restricciones rechazan datos inválidos y duplicados (RNF-12).
 
 ### Entrega 2: acceso, suscripción, perfil y entrenamiento (RF-01 a RF-16)
 
@@ -102,8 +106,8 @@ Estado actual: el documento de requerimientos (v1.0) y la presentación ya se hi
 
 | Bloquea | Pendiente |
 | --- | --- |
-| P2 | Aprobar el modelo de datos (decisiones abiertas). |
-| P1 | Decidir el nombre definitivo del repo y cómo se da acceso al resto del grupo en GitHub. |
+| P2 | ~~Aprobar el modelo de datos~~ Resuelto el 15/10/2026. Pendiente menor: la lista inicial de `Exercise` y `Food` (puede esperar a P7 y P11). |
+| P1 | Nombre del repo decidido (`culturismo-natural`). Pendiente: dar acceso al resto del grupo en GitHub (Settings, Collaborators) y probar `@docs/guia-instalacion.md` en un equipo limpio (RNF-11). |
 | P3 | Crear la cuenta de Clerk y las claves (en `.env`, nunca en el repo). |
 | P4 | Definir cómo se crea el primer usuario `ADMIN`. |
 | P6 | Definir el precio y el id de Stripe del `Plan`; crear la cuenta de Stripe en modo pruebas. |

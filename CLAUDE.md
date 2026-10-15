@@ -1,54 +1,83 @@
 # Culturismo Natural
 
-Plataforma web de asesoría personalizada en entrenamiento y nutrición. Proyecto del curso **Programación de Aplicaciones y Servicios Web** (ULACIT), grupo 1, profesor Ing. Mauricio Rivera Villalobos, Lic. Responsable de esta sesión: Julissa (estudiante; trabaja con .NET Core y SQL Server, está aprendiendo este stack). Ella lidera el **desarrollo**; el resto del equipo se encarga de los trabajos escritos, la investigación y los laboratorios.
+Plataforma web de asesoría personalizada en entrenamiento y nutrición. Proyecto del curso **Programación de Aplicaciones y Servicios Web** (ULACIT), grupo 1, profesor Ing. Mauricio Rivera Villalobos, Lic. Es un proyecto del **equipo**. Quien trabaje con Claude Code en el desarrollo viene de .NET Core y SQL Server y está aprendiendo este stack.
 
 **Objetivo:** centralizar captación, suscripción, planificación de entrenamiento y nutrición, seguimiento semanal y comunicación entre coaches, nutricionistas y clientes. **Solo web**; la app móvil está descartada.
 
-**Estado:** el análisis terminó (documento de requerimientos v1.0 y presentación; al profesor le gustaron la idea y el documento). Ahora se pasa a desarrollo. **Decidido por Julissa:** se programa en un **repositorio nuevo desde cero** en `C:\Proyectos`. El profesor aceptó la *idea* del proyecto de un compañero, no su código; el repo `VladFenn22/fitness-naturalCR` queda solo como **referencia de contexto**. El modelo de datos es una **propuesta aún sin aprobar**.
+**Estado:** el análisis terminó (documento de requerimientos v1.0 y presentación; al profesor le gustaron la idea y el documento). El desarrollo se hace en un **repositorio nuevo desde cero**, `culturismo-natural`, en `C:\Proyectos` y en GitHub (privado). El profesor aceptó la *idea* del proyecto de un compañero, no su código; el repo `VladFenn22/fitness-naturalCR` queda solo como **referencia de contexto**.
+
+**Completado: P0 y P1** (ver `@docs/plan-desarrollo.md`). Funcionan en local el monorepo pnpm, la API con `/health`, la web con Next.js y PostgreSQL en Docker. Registro detallado en `@docs/bitacora-instalacion.md`. El **modelo de datos está aprobado como base de trabajo** (15/10/2026): el equipo resolvió sus 9 decisiones de diseño (ver `@docs/modelo-datos.md`, sección 9). **Siguiente: P2** (base de datos del Módulo A con Prisma).
 
 ## Documentación (leer antes de programar)
 
 - @docs/requerimientos.md: RF-01 a RF-28, RNF-01 a RNF-15, reglas de negocio y roles. **Aprobado.**
 - @docs/casos-de-uso.md: un caso de uso por RF (mismo código), con flujos.
-- @docs/modelo-datos.md: 27 tablas, relaciones y diagrama Mermaid. **Propuesta, no decidido.**
+- @docs/modelo-datos.md: 27 tablas, relaciones y diagrama Mermaid. **Aprobado como base de trabajo (15/10/2026); fuente de verdad del esquema.**
 - @docs/plan-desarrollo.md: pasos P0 a P18 y entregas del curso.
+- @docs/guia-estilos.md: paleta (azul petróleo + naranja), estados, componentes y tokens de Tailwind 4. **Propuesta, aún no aplicada a `apps/web`.**
+- @docs/guia-instalacion.md: cómo levantar el proyecto en otro equipo (RNF-11).
+- @docs/bitacora-instalacion.md: qué se hizo en P0 y P1, y los problemas resueltos.
 
 Usa siempre los nombres exactos de esos archivos para tablas, campos, actores y casos de uso.
 
+## Comandos (desde la raíz, PowerShell en Windows)
+
+```
+pnpm install                 # instala dependencias de todo el monorepo
+Copy-Item .env.example .env  # una sola vez; luego cambiar la clave en .env
+pnpm db:up                   # levanta PostgreSQL en Docker (docker compose up -d)
+pnpm dev                     # arranca API y web a la vez
+pnpm db:down                 # apaga la base de datos (no borra los datos)
+pnpm --filter @culturismo/api typecheck
+pnpm --filter @culturismo/web lint
+```
+
+| Servicio | Dirección |
+| --- | --- |
+| Web (Next.js) | http://localhost:3000 |
+| API (Express) | http://localhost:4000, salud en `/health` |
+| PostgreSQL | puerto **5433** de la máquina, 5432 dentro del contenedor `culturismo_db` |
+
+El puerto 5433 se eligió para no chocar con otro PostgreSQL local (en la máquina de desarrollo el 5432 lo usaba un contenedor de un laboratorio). El puerto 4000 de la API es una propuesta (`PORT` en `.env`).
+
 ## Tecnología
 
-El stack lo define el documento de requerimientos (Tabla 3). Las **versiones** se toman del repo de referencia (`VladFenn22/fitness-naturalCR`) y son propuesta, no decidido; en el repo nuevo se pueden revisar:
+El stack lo define el documento de requerimientos (Tabla 3). Versiones:
 
-- Monorepo con **pnpm** workspaces. Usar pnpm, no npm, para no chocar con el lockfile.
-- Web: **Next.js 16.1.6**, React 19.2.3, Tailwind CSS 4.
-- API: **Express 5.2.1** con **TypeScript 5.9**.
-- Base de datos: **PostgreSQL 16** en Docker (contenedor `culturismo_db`, base `culturismo`, volumen `db_data`) con **Prisma 6** (`schema.prisma` clásico, `prisma migrate dev`).
-- Autenticación: **Clerk**. Pagos: **Stripe 20** (modo pruebas). Validación: **Zod 4**.
+- Monorepo con **pnpm** workspaces (pnpm 12.11.2). Usar pnpm, no npm, para no chocar con el lockfile. Paquetes: `@culturismo/api` y `@culturismo/web`.
+- Web: **Next.js 16.1.6**, React 19.2.3, Tailwind CSS 4, ESLint 9. Instalado.
+- API: **Express 5.2.1** con **TypeScript 5.9** y `tsx` para desarrollo. Instalado.
+- Base de datos: **PostgreSQL 16** en Docker (contenedor `culturismo_db`, base `culturismo`, volumen `db_data`). Instalado. **Prisma 6** (`schema.prisma` clásico, `prisma migrate dev`) todavía **no instalado**: se agrega en P2.
+- Autenticación: **Clerk**. Pagos: **Stripe 20** (modo pruebas). Validación: **Zod 4**. Todavía no instalados.
 - PDF: `pdfmake` o `@react-pdf/renderer` (sin decidir).
-- Editor: Visual Studio Code. Git y GitHub.
+- Node.js: la máquina de desarrollo usa v24.21.0. Editor: Visual Studio Code. Git y GitHub.
 
 ## Estructura de carpetas
 
-Propuesta para el repo nuevo `C:\Proyectos\culturismo-natural`, basada en la del repo de referencia (no decidido):
-
 ```
-apps/api/        Express + TypeScript + Prisma (src/index.ts, prisma/schema.prisma, prisma/migrations)
-apps/web/        Next.js (páginas públicas, /app por rol)
-packages/shared/ Esquemas Zod compartidos entre web y api
-docs/            Los 4 documentos de arriba
+apps/api/        Express + TypeScript (src/index.ts, tsconfig.json). Aquí irá prisma/ en P2
+apps/web/        Next.js (src/app). Páginas públicas y /app por rol más adelante
+packages/shared/ Esquemas Zod compartidos entre web y api (carpeta vacía por ahora)
+docs/            Los documentos de arriba
+docker-compose.yml   PostgreSQL
+.env.example         Plantilla de variables (se sube); .env real nunca se sube
+pnpm-workspace.yaml  Workspace y paquetes autorizados a ejecutar scripts (allowBuilds)
 ```
 
-No hay `apps/mobile`: la app móvil está descartada. Errores del repo de referencia que **no hay que repetir**: un paquete suelto en `packages/src/` fuera de `packages/shared/src`, una carpeta con nombre raro (`prisma apps/api/prisma/schema.prisma`) y la falta de `.env.example`. Ver P1 en el plan.
+No hay `apps/mobile`: la app móvil está descartada. Errores del repo de referencia que **no hay que repetir**: un paquete suelto en `packages/src/` fuera de `packages/shared/src`, una carpeta con nombre raro (`prisma apps/api/prisma/schema.prisma`) y la falta de `.env.example`.
 
 ## Estándar de código (derivado de los RNF)
 
 - Todo el código en **TypeScript** (RNF-10).
 - Cambios de esquema **siempre con migración** de Prisma, versionada (RNF-10). Los índices únicos filtrados y los CHECK se escriben a mano en el SQL de la migración.
 - Validar entradas con **Zod** en la API y dejar restricciones en la base (RNF-12).
-- Secretos solo en variables de entorno; `.env` nunca se sube al repo (RNF-03). No guardar datos de tarjeta (RNF-04).
+- Secretos solo en variables de entorno; `.env` nunca se sube al repo (RNF-03). Si se agrega una variable, actualizar también `.env.example` sin valores reales. No guardar datos de tarjeta (RNF-04).
 - Toda ruta privada exige sesión y rol; el cliente ve solo lo suyo y el profesional solo a sus clientes (RF-06, RNF-01, RNF-02).
+- Colores, estados y componentes según `@docs/guia-estilos.md` (los colores de estado se reservan para estados y el color nunca es el único indicador).
 - Interfaz en **español** y responsiva de 360 a 1920 px (RNF-08). **Indicación del profesor: la app debe poder usarse en móvil.** Se resuelve con web responsiva (sin app nativa). Propuesta, no decidido: diseñar *mobile-first* con Tailwind (partir de 360 px y ampliar) y probar cada pantalla en celular.
-- Tablas en inglés PascalCase singular, columnas en snake_case, llaves `uuid`, fechas `timestamptz` (propuesta, ver `modelo-datos.md`).
+- Tablas en inglés PascalCase singular, columnas en snake_case, llaves `uuid`, fechas `timestamptz` (ver `modelo-datos.md`).
+- pnpm 12 bloquea por defecto los scripts de instalación de los paquetes. Los autorizados quedan en `allowBuilds` de `pnpm-workspace.yaml` (hoy `esbuild` y `sharp` en `true`, `unrs-resolver` en `false`). Para autorizar otro: `pnpm approve-builds`.
+- Los generadores (por ejemplo `create-next-app`) crean su propio `pnpm-lock.yaml`, `pnpm-workspace.yaml` y `node_modules`. Dentro de `apps/` hay que borrarlos y ejecutar `pnpm install` desde la raíz.
 - Si cambia un RF, un caso de uso o una tabla, actualizar el documento correspondiente en el mismo cambio.
 
 ## Forma de trabajar
@@ -57,29 +86,29 @@ No hay `apps/mobile`: la app móvil está descartada. Errores del repo de refere
 
 Acuerdos de las conversaciones de análisis (válidos mientras el bloque de arriba no diga otra cosa):
 
-- **Julissa está aprendiendo.** No construir el proyecto completo de una vez. Ir **paso a paso** (un paso del plan a la vez), explicando el porqué.
+- **Quien programa está aprendiendo.** No construir el proyecto completo de una vez. Ir **paso a paso** (un paso del plan a la vez), explicando el porqué.
 - Explicar con **analogías de .NET Core y SQL Server** (por ejemplo, Prisma como Entity Framework, `uuid` como `uniqueidentifier`).
-- Dar **comandos exactos** y esperar el resultado que ella pegue antes de seguir.
-- El repo del compañero es solo **referencia**: no copiar su código sin revisarlo antes con ella.
+- Dar **comandos exactos** y esperar el resultado que la persona pegue antes de seguir.
+- El repo del compañero es solo **referencia**: no copiar su código sin revisarlo antes con quien desarrolla.
 - No inventar requisitos: lo no definido va a "Preguntas abiertas".
 
 ## Preguntas abiertas
 
 1. **Bloque "MI FORMA DE TRABAJAR":** no se pegó en el pedido; falta incluirlo arriba.
-2. **Modelo de datos sin aprobar:** hay 9 decisiones abiertas (tabla única `Profile` con rol, catálogos `Exercise` y `Food`, mensajería por pareja, etc.). Ver `modelo-datos.md`, sección 9.
-3. **Correo de `Lead`:** ¿puede la misma persona enviar dos solicitudes con el mismo correo? Hoy no es único.
-4. **Modelo `Coach`:** el repo de referencia lo tiene; el diseño nuevo lo reemplaza por `Profile` + `ProfessionalProfile` + `ProfessionalAssignment`. Como el repo es nuevo, ya no choca con nadie; queda pendiente solo la aprobación del modelo.
+2. **Resuelto el 15/10/2026:** las 9 decisiones del modelo de datos (tabla `Profile` con rol, un coach y un nutricionista vigentes, catálogos `Exercise` y `Food`, mensajería por pareja, `CheckInComment`, `MealLog` con macros directos, `reps` como texto validado, `avg_daily_steps`, correo de `Lead` único mientras la solicitud esté abierta). Ver `modelo-datos.md`, sección 9.
+3. **Valores aún propuestos dentro del modelo:** `PAST_DUE` e `INCOMPLETE` de `SubscriptionStatus`, los tipos de `AppointmentType` y los rangos de validación (peso, cintura, pasos). Se pueden ajustar durante el desarrollo.
+4. **Modelo `Coach`:** el repo de referencia lo tiene; el diseño aprobado lo reemplaza por `Profile` + `ProfessionalProfile` + `ProfessionalAssignment`.
 5. **Repo de referencia incompleto:** su API (`src/index.ts`, 29 rutas) llama `macroTarget`, `mealLog`, `conversation`, `message` y `appointment`, que no existen en su esquema ni en sus migraciones. No copiar su esquema tal cual.
 6. **Fechas del curso:** semanas 5, 10 y 15 las propuso el equipo; el profesor no las ha confirmado. Tampoco se confirmó si se entregan juntos el Word y el PowerPoint.
 7. **Equipo:** nombres de los integrantes y quién es Product Owner y Scrum Master están "por asignar".
 8. **Librería de PDF:** `pdfmake` o `@react-pdf/renderer`.
-9. **Versiones:** la máquina del laboratorio usó el CLI de Prisma 8.0.0-rc (flujo distinto: `contract.prisma`), pero el proyecto usa **Prisma 6**. No definida la versión de Node. Confirmar.
-10. **Comandos de arranque** (`pnpm dev`, scripts de `package.json`, puertos): no se documentaron; revisar el repo.
-11. **Plan de suscripción:** precio, moneda y `stripe_price_id` sin definir. Tampoco cómo se crea el primer usuario `ADMIN`.
-12. **Citas (RF-28):** qué transiciones de estado son válidas (por ejemplo, desde CANCELED).
-13. **Check-in:** `steps` es total semanal o promedio diario; rangos de peso, cintura y altura son propuestos, no definidos.
-14. **Fotos del check-in:** dónde se almacenan los archivos (la base solo guarda la referencia).
-15. **Respaldo (RNF-13):** se exige respaldo diario pero no se definió el mecanismo.
-16. **Datos de catálogo iniciales:** no se definieron (`Plan`, `Exercise`, `Food`).
-17. **Repo nuevo (decidido) con detalles pendientes:** nombre definitivo (`culturismo-natural` es propuesta), dónde se aloja en GitHub y cómo se da acceso a los demás integrantes, que aportan trabajo escrito, investigación y laboratorios. Conviene que el repo sea visible para todo el grupo.
-18. **Estilos:** se ajustarán después; no hay guía visual definida.
+9. **Versión de Prisma:** la máquina del laboratorio usó el CLI de Prisma 8.0.0-rc (flujo distinto: `contract.prisma`), pero el proyecto usa **Prisma 6**. Confirmar al instalarlo en P2. Tampoco hay versión mínima de Node definida.
+10. **Plan de suscripción:** precio, moneda y `stripe_price_id` sin definir. Tampoco cómo se crea el primer usuario `ADMIN`.
+11. **Citas (RF-28):** qué transiciones de estado son válidas (por ejemplo, desde CANCELED).
+12. **Check-in:** `avg_daily_steps` es el promedio diario (decidido). Los rangos de peso, cintura y altura siguen siendo propuestos, no definidos.
+13. **Fotos del check-in:** dónde se almacenan los archivos (la base solo guarda la referencia).
+14. **Respaldo (RNF-13):** se exige respaldo diario pero no se definió el mecanismo.
+15. **Datos de catálogo iniciales:** los catálogos `Exercise` y `Food` están decididos, pero falta la lista inicial (aprox. 30 ejercicios y 50 alimentos con valores nutricionales; puede prepararla el equipo). Tampoco se definió `Plan`.
+16. **Acceso al repositorio:** falta agregar como colaboradores en GitHub a todo el grupo y, si lo pide, al profesor.
+17. **Validación de RNF-11:** falta probar `docs/guia-instalacion.md` en una carpeta o equipo limpio.
+18. **Estilos:** la paleta (petróleo + naranja) está propuesta en `guia-estilos.md` y falta aplicarla a `apps/web`. Pendientes: modo oscuro, fuente, logo e íconos.

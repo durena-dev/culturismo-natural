@@ -1,13 +1,13 @@
 # Modelo de datos: Culturismo Natural
 
-> **ESTADO: PROPUESTA, NO DECIDIDO.** Este modelo se diseñó a partir de los requerimientos (`@docs/requerimientos.md`) y se presentó a Julissa para su retroalimentación. **Todavía no tiene comentarios ni aprobación.** Los RF/RNF sí están aprobados; las tablas y columnas de este archivo no. Antes de crear migraciones, confirmar con ella las "Decisiones abiertas" del final.
-> Una vez aprobado, este archivo es la fuente de verdad del esquema y debe mantenerse sincronizado con `apps/api/prisma/schema.prisma`.
+> **ESTADO: APROBADO COMO BASE DE TRABAJO (15/10/2026).** Este modelo se diseñó a partir de los requerimientos (`@docs/requerimientos.md`) y el equipo resolvió sus 9 decisiones de diseño (ver sección 9). Es la fuente de verdad del esquema y debe mantenerse sincronizado con `apps/api/prisma/schema.prisma`. Los cambios posteriores se hacen con una migración y actualizando este archivo en el mismo cambio.
+> Lo que sigue marcado como "propuesta" (algunos valores de enumeraciones, rangos de validación y convenciones de nombres) no fue discutido en detalle y se puede ajustar durante el desarrollo.
 
 **Base de datos:** PostgreSQL (16 en Docker), accedida con Prisma 6. **27 tablas** en 4 módulos (A, B, C, D) más una zona central de usuarios.
 
 ## 1. Convenciones
 
-| Aspecto | Decisión (propuesta) |
+| Aspecto | Decisión |
 | --- | --- |
 | Nombres de tablas | Inglés, PascalCase, singular: `Lead`, `TrainingPlan`. Coinciden con el repo actual. |
 | Nombres de columnas | Inglés, snake_case: `client_id`, `created_at` (en Prisma se mapean a camelCase). |
@@ -45,7 +45,7 @@ Leyenda de **Llave**: PK = llave primaria; FK = llave foránea; UQ = única. **O
 | --- | --- | --- | --- | --- |
 | `id` | uuid | Sí | PK | |
 | `full_name` | text | Sí | | |
-| `email` | text | Sí | | Formato validado en la API. No es único hoy (ver decisiones abiertas). |
+| `email` | text | Sí | | Formato validado en la API. Se guarda en minúsculas y sin espacios. **Índice único filtrado** (`email`) donde `status` es NEW o CONTACTED: no puede haber dos solicitudes abiertas con el mismo correo (decisión 9). |
 | `whatsapp` | text | Sí | | |
 | `goal` | text | Sí | | Objetivo del visitante. |
 | `experience` | text | Sí | | |
@@ -185,7 +185,7 @@ Regla: índice único filtrado sobre `client_id` donde `is_active` = true. La AP
 | `exercise_id` | uuid | Sí | FK → Exercise.id | |
 | `position` | smallint | Sí | | UQ (`day_id`, `position`). |
 | `sets` | smallint | Sí | | CHECK > 0. |
-| `reps` | text | Sí | | Texto para admitir rangos como "8-10". |
+| `reps` | text | Sí | | Texto para admitir rangos como "8-10". La API valida el formato con Zod: un número, un rango (`8-10`), una serie con guiones (`12-10-8`) o la palabra "fallo" (decisión 7). |
 | `rir` | smallint | No | | CHECK entre 0 y 10. Repeticiones en reserva. |
 | `rest_seconds` | integer | No | | |
 | `tempo` | text | No | | Por ejemplo "3-1-1". |
@@ -309,7 +309,7 @@ Guarda los valores estimados directamente, para que el registro no cambie si lue
 | `weight_kg` | numeric(5,1) | No | | CHECK entre 30 y 300 (rango propuesto). |
 | `waist_cm` | numeric(5,1) | No | | CHECK entre 40 y 250 (rango propuesto). |
 | `sleep_hours` | numeric(3,1) | No | | CHECK entre 0 y 24. |
-| `steps` | integer | No | | CHECK ≥ 0. Total semanal o promedio diario: por definir. |
+| `avg_daily_steps` | integer | No | | **Promedio diario** de pasos de la semana (decisión 8). CHECK entre 0 y 100000 (rango propuesto). |
 | `adherence` | smallint | No | | CHECK entre 0 y 100 (definido en RF-23). |
 | `mood` | smallint | No | | CHECK entre 1 y 5 (definido en RF-23). |
 | `notes` | text | No | | |
@@ -579,11 +579,13 @@ erDiagram
 
 | Regla | RF | Dónde se garantiza |
 | --- | --- | --- |
+| No hay dos solicitudes abiertas con el mismo correo | RF-02 | BD: índice único filtrado en `Lead.email` donde `status` es NEW o CONTACTED. La API normaliza el correo a minúsculas. |
 | La invitación se usa una sola vez | RF-04 | BD: `invite_token` UNIQUE. La API lo canjea y llena `redeemed_at` en una transacción. |
 | Un coach y un nutricionista vigentes por cliente | RF-10 | BD: índice único filtrado en `ProfessionalAssignment`. |
 | Un solo plan de entrenamiento activo por cliente | RF-13 | BD: índice único filtrado en `TrainingPlan`. |
 | Una sola meta de macronutrientes vigente por cliente | RF-17 | BD: índice único filtrado en `MacroTarget`. |
 | Un solo plan alimenticio vigente por cliente | RF-18 | BD: índice único filtrado en `MealPlan`. |
+| Formato de repeticiones del plan | RF-13 | API: validación con Zod (número, rango, serie con guiones o "fallo"). |
 | Un check-in por cliente y semana | RF-23 | BD: UNIQUE (`client_id`, `week_start`). |
 | Valores dentro de rango | RF-11, 17, 20, 23 | BD: restricciones CHECK. |
 | Un evento de Stripe se procesa una vez | RF-09 | BD: PK de `StripeEvent`. |
@@ -599,7 +601,7 @@ erDiagram
 **No se definieron datos de catálogo iniciales.** Lo que sí se sabe:
 
 - Las enumeraciones (sección 2) son parte del esquema, no son datos.
-- Tablas que necesitarán datos antes de usar el sistema (propuesta, no decidido): `Plan` (al menos un plan mensual; **el precio y el id de Stripe no están definidos**), `Exercise` y `Food` (catálogos), y un usuario `ADMIN` inicial (cómo se crea no está definido).
+- Tablas que necesitarán datos antes de usar el sistema: `Plan` (al menos un plan mensual; **el precio y el id de Stripe no están definidos**), `Exercise` y `Food` (catálogos decididos; falta la lista inicial, aprox. 30 ejercicios y 50 alimentos con sus valores nutricionales, que puede preparar el equipo) y un usuario `ADMIN` inicial (cómo se crea no está definido).
 - Los contenidos concretos de `Exercise` y `Food` no se definieron.
 
 ## 8. Comparación con el repo de referencia
@@ -614,16 +616,20 @@ El repo nuevo se crea desde cero; el de un compañero (`VladFenn22/fitness-natur
 
 El repo de referencia tiene además un modelo `Coach` propio. Este diseño lo reemplaza por `Profile` (rol) + `ProfessionalProfile` + `ProfessionalAssignment`. Como el repo nuevo es independiente, no hay conflicto con el trabajo del compañero.
 
-## 9. Decisiones abiertas (pendientes de retroalimentación)
+## 9. Decisiones tomadas (15/10/2026)
 
-| Decisión | Lo propuesto | Alternativa |
-| --- | --- | --- |
-| Usuarios por rol | Una tabla `Profile` con `role` | Una tabla por rol |
-| Profesionales por cliente | Un coach y un nutricionista vigentes, con historial | Varios sin límite |
-| Ejercicios y alimentos | Catálogos `Exercise` y `Food` | Texto libre en cada plan |
-| Mensajería | Una conversación por pareja cliente–profesional | Un chat grupal por cliente |
-| Comentarios del check-in | Tabla `CheckInComment` | Un solo campo de comentario |
-| Comidas consumidas | `MealLog` guarda macros directamente | Calcularlos desde `Food` y cantidad |
-| Repeticiones del plan | Texto ("8-10") | `reps_min` y `reps_max` numéricos |
-| Pasos del check-in | Entero | Definir si es total semanal o promedio diario |
-| Correo de `Lead` | No único (permite dos solicitudes con el mismo correo) | Único, o único mientras haya una solicitud abierta |
+Las 9 decisiones de diseño que estaban abiertas fueron resueltas por el equipo. En todos los casos se eligió lo propuesto, salvo en el correo de `Lead`, donde se eligió una de las alternativas.
+
+| # | Decisión | Elegido | Alternativa descartada | Razón principal |
+| --- | --- | --- | --- | --- |
+| 1 | Usuarios por rol | Una tabla `Profile` con `role`, más `ClientProfile` y `ProfessionalProfile` 1 a 1 | Una tabla por rol | Un solo lugar para identificar a la persona al iniciar sesión (Clerk) y una sola llave foránea hacia "una persona" desde mensajes, citas y comentarios. El costo: la regla "solo un cliente tiene `ClientProfile`" la cuida la API |
+| 2 | Profesionales por cliente | Un coach y un nutricionista vigentes, con historial en `ProfessionalAssignment` | Varios sin límite | Coincide con RF-10 y simplifica las consultas. Si hiciera falta más de uno, basta quitar el índice único filtrado |
+| 3 | Ejercicios y alimentos | Catálogos `Exercise` y `Food` | Texto libre en cada plan | Sin duplicados, macros calculables e historial por ejercicio. Requiere cargar una lista inicial |
+| 4 | Mensajería | Una conversación por pareja cliente–profesional | Un chat grupal por cliente | El indicador de "visto" es un solo campo (`read_at`) y cada tema va con su profesional. El costo: coach y nutricionista no comparten chat |
+| 5 | Comentarios del check-in | Tabla `CheckInComment` | Un solo campo de comentario | Coach y nutricionista revisan el mismo check-in (RF-25) y sus comentarios no deben pisarse. El estado pasa a REVISADO cuando comenta el primer profesional |
+| 6 | Comidas consumidas | `MealLog` guarda los macros directamente | Calcularlos desde `Food` y cantidad | Es lo que define RF-20 (valores estimados por el cliente) y el historial no cambia si se edita el catálogo. Más adelante se puede agregar un `food_id` opcional |
+| 7 | Repeticiones del plan | Texto (`reps`) con validación de formato en la API | `reps_min` y `reps_max` numéricos | Admite rangos, pirámides y "fallo". Es barato migrar a dos columnas si se necesita comparar |
+| 8 | Pasos del check-in | **Promedio diario**: la columna se llama `avg_daily_steps` | Total semanal | Es lo que muestran las apps de salud y como se fijan las metas |
+| 9 | Correo de `Lead` | **Único mientras la solicitud esté abierta** (NEW o CONTACTED), con correo normalizado a minúsculas | Sin restricción (lo propuesto) o único siempre | Evita duplicados en la lista del administrador y permite que quien fue rechazado vuelva a aplicar |
+
+Lo que sigue pendiente a nivel de datos está en la sección 7 (datos iniciales) y en las preguntas abiertas de `CLAUDE.md`.

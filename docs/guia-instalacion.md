@@ -1,0 +1,135 @@
+# Guía de instalación: Culturismo Natural
+
+Esta guía sirve para que cualquier integrante del grupo, o el profesor, deje el proyecto funcionando en su computadora. Pensada para Windows con PowerShell; en macOS o Linux los pasos son los mismos salvo donde se indica.
+
+Responde al requisito **RNF-11** (entorno reproducible, 5 comandos o menos, con base de datos en Docker y dependencias con pnpm).
+
+## 1. Qué necesitas instalado
+
+| Herramienta | Para qué | Cómo comprobarla |
+| --- | --- | --- |
+| Git | Descargar y versionar el código | `git --version` |
+| Node.js | Ejecutar la API y la web (el proyecto se probó con v24) | `node --version` |
+| pnpm | Instalar las dependencias del monorepo | `pnpm --version` |
+| Docker Desktop | Levantar la base de datos PostgreSQL | `docker --version` |
+
+Si te falta pnpm:
+
+```
+npm install -g pnpm
+```
+
+Docker Desktop debe estar **abierto y ya iniciado** antes de levantar la base de datos.
+
+También necesitas acceso al repositorio de GitHub. Si no lo ves, pide a quien administra el repositorio que te agregue como colaborador (Settings, Collaborators).
+
+## 2. Instalar y levantar el proyecto
+
+Son cinco comandos. Reemplaza `USUARIO` por el usuario de GitHub dueño del repositorio.
+
+```
+git clone https://github.com/USUARIO/culturismo-natural.git
+cd culturismo-natural
+pnpm install
+Copy-Item .env.example .env
+pnpm db:up
+```
+
+En macOS o Linux, el cuarto comando es `cp .env.example .env`.
+
+Antes de seguir, abre el archivo `.env` y cambia `cambiar_esta_clave` por una clave tuya, **en las dos líneas** donde aparece (`POSTGRES_PASSWORD` y `DATABASE_URL`). Usa solo letras y números. Esa clave es solo de tu computadora.
+
+Después arranca la API y la web a la vez:
+
+```
+pnpm dev
+```
+
+La terminal queda ocupada mostrando los mensajes de los dos servicios. Es normal.
+
+## 3. Comprobar que funciona
+
+| Qué | Dirección | Resultado esperado |
+| --- | --- | --- |
+| Web | http://localhost:3000 | Página de bienvenida de Next.js |
+| API | http://localhost:4000/health | `{"status":"ok","timestamp":"..."}` |
+| Base de datos | Puerto 5433 de tu computadora | Contenedor `culturismo_db` en estado `Up` |
+
+Para comprobar la base de datos:
+
+```
+docker ps
+docker exec culturismo_db psql -U culturismo -d culturismo -c "select version();"
+```
+
+Debe responder una línea que empieza con `PostgreSQL 16`.
+
+`http://localhost:4000/` sin `/health` muestra `Cannot GET /`. No es un error: esa ruta no existe.
+
+## 4. Detener todo
+
+1. En la terminal donde corre `pnpm dev`, presiona `Ctrl + C`.
+2. Para apagar la base de datos:
+
+```
+pnpm db:down
+```
+
+Esto **no borra los datos**: quedan guardados en el volumen `db_data` y vuelven al ejecutar `pnpm db:up`.
+
+## 5. Uso diario
+
+Cada día que trabajes:
+
+```
+git pull
+pnpm install
+pnpm db:up
+pnpm dev
+```
+
+- `git pull` trae los cambios de tus compañeros.
+- `pnpm install` solo hace algo si alguien agregó dependencias.
+- Las pruebas de tipos y de estilo se ejecutan con `pnpm --filter @culturismo/api typecheck` y `pnpm --filter @culturismo/web lint`.
+
+Reglas básicas del repositorio:
+
+- **Nunca** subas el archivo `.env`; contiene tu clave. El `.gitignore` ya lo excluye.
+- Si cambias o agregas una variable de entorno, actualiza también `.env.example`, sin poner valores reales.
+- Usa **pnpm**, no npm ni yarn, para no generar otro archivo de bloqueo de versiones.
+- Los cambios de un documento de `docs/` (requerimientos, casos de uso, modelo de datos, plan) deben ir en el mismo cambio que el código que los afecta.
+
+## 6. Qué contiene el proyecto
+
+| Carpeta | Contenido |
+| --- | --- |
+| `apps/api` | API con Express y TypeScript (puerto 4000) |
+| `apps/web` | Sitio web con Next.js y Tailwind (puerto 3000) |
+| `packages/shared` | Código compartido entre web y API (todavía vacío) |
+| `docs/` | Requerimientos, casos de uso, modelo de datos, plan de desarrollo y esta guía |
+| `CLAUDE.md` | Contexto del proyecto para Claude Code |
+
+## 7. Problemas frecuentes
+
+| Qué ves | Qué significa | Qué hacer |
+| --- | --- | --- |
+| `pnpm` no se reconoce | pnpm no está instalado | `npm install -g pnpm`; cierra y vuelve a abrir la terminal |
+| `ERR_PNPM_IGNORED_BUILDS` al instalar | pnpm bloquea scripts de instalación que no están autorizados | Ejecuta `pnpm approve-builds`, marca con la barra espaciadora el paquete que aparezca, confirma con Enter y repite `pnpm install`. Avísale al grupo, porque el cambio queda en `pnpm-workspace.yaml` |
+| `docker compose up` falla con "port is already allocated" en el 5433 | Otro programa usa ese puerto | En `docker-compose.yml` cambia el primer número de `"5433:5432"` por uno libre (por ejemplo `5434`) y usa el mismo número en `DATABASE_URL` de tu `.env` |
+| `culturismo_db` aparece como `Restarting` | El contenedor no recibe la contraseña | `docker logs culturismo_db`; si dice "superuser password is not specified", revisa que el archivo se llame exactamente `.env`, esté en la raíz y tenga `POSTGRES_PASSWORD` con valor. Luego `pnpm db:down` y `pnpm db:up` |
+| Cambié la clave en `.env` y la base sigue con la anterior | PostgreSQL guarda la clave dentro del volumen la primera vez | Si no hay datos que conservar: `docker compose down -v` y luego `pnpm db:up`. El `-v` **borra los datos** |
+| `Cannot GET /` en el puerto 4000 | Estás en la raíz de la API, que no tiene ruta | Entra a `/health` |
+| Avisos `LF will be replaced by CRLF` al hacer `git add` | Git en Windows convierte saltos de línea | Son informativos; no hacen falta cambios |
+| Los commits salen con otro nombre | La identidad global de Git de la computadora es de otra persona | Dentro del repo: `git config user.name "Tu Nombre"` y `git config user.email "tu-correo@ejemplo.com"` (sin `--global`) |
+| Error al arrancar por puerto 3000 o 4000 ocupado | Hay otro programa o una copia anterior corriendo | Cierra la terminal anterior con `Ctrl + C` o cambia el puerto con la variable `PORT` |
+
+Si algo no aparece en esta tabla, copia el mensaje de error completo y compártelo con el grupo.
+
+## 8. Cómo validar esta guía (RNF-11)
+
+La forma de comprobar que esta guía cumple el requisito es seguirla en un equipo limpio, o en una carpeta nueva de la misma computadora:
+
+1. Clonar el repositorio en una carpeta distinta (por ejemplo `C:\Temp\prueba-clone`).
+2. Seguir las secciones 2 y 3 sin ayuda extra.
+3. Anotar cuántos comandos hicieron falta, si apareció algún error y cuánto tardó.
+4. Corregir esta guía con lo que no estuviera claro.
