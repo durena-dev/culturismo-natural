@@ -37,7 +37,10 @@ pnpm db:up
 
 En macOS o Linux, el cuarto comando es `cp .env.example .env`.
 
-Antes de seguir, abre el archivo `.env` y cambia `cambiar_esta_clave` por una clave tuya, **en las dos líneas** donde aparece (`POSTGRES_PASSWORD` y `DATABASE_URL`). Usa solo letras y números. Esa clave es solo de tu computadora.
+Antes de seguir, abre el archivo `.env` y:
+
+1. Cambia `cambiar_esta_clave` por una clave tuya, **en las dos líneas** donde aparece (`POSTGRES_PASSWORD` y `DATABASE_URL`). Usa solo letras y números. Esa clave es solo de tu computadora.
+2. Llena las claves de **Clerk** (`NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `CLERK_PUBLISHABLE_KEY` y `CLERK_SECRET_KEY`). Pídelas a quien administra la aplicación de Clerk del grupo, o cópialas de dashboard.clerk.com → **Configure → API keys**. La publishable key (`pk_test_...`) va en las dos primeras; la secret key (`sk_test_...`) en la tercera. **No las compartas por chat público ni las subas al repo.**
 
 Crea las tablas en tu base aplicando las migraciones de Prisma:
 
@@ -79,6 +82,18 @@ pnpm db:test
 ```
 
 Todas las líneas deben decir `OK` (ninguna `FALLA`). La prueba no deja datos en la base. Para ver las tablas en el navegador: `pnpm db:studio`.
+
+Para entrar a la parte privada (`/app`):
+
+1. Abre http://localhost:3000/sign-in y entra (o regístrate en `/sign-up`; en desarrollo el registro todavía es abierto).
+2. La primera vez, `/app` dirá "Acceso denegado" y mostrará tu **Id de Clerk** (`user_...`): todavía no tienes perfil en tu base local.
+3. Créalo con el rol que quieras probar (`CLIENT`, `COACH`, `NUTRITIONIST` o `ADMIN`):
+
+```
+pnpm dev:profile user_TuIdDeClerk ADMIN
+```
+
+4. Recarga `/app`: te lleva al panel de ese rol. Para probar otro rol, repite el comando con otro rol.
 
 `http://localhost:4000/` sin `/health` muestra `Cannot GET /`. No es un error: esa ruta no existe.
 
@@ -141,6 +156,8 @@ Reglas básicas del repositorio:
 | Los commits salen con otro nombre | La identidad global de Git de la computadora es de otra persona | Dentro del repo: `git config user.name "Tu Nombre"` y `git config user.email "tu-correo@ejemplo.com"` (sin `--global`) |
 | `P1001: Can't reach database server` al correr `pnpm db:migrate` | La base no está levantada o `DATABASE_URL` tiene otro puerto | `pnpm db:up` y revisa que `DATABASE_URL` en `.env` use `localhost:5433` |
 | `P1000: Authentication failed` | La clave de `DATABASE_URL` no coincide con `POSTGRES_PASSWORD` | Usa la misma clave en las dos líneas del `.env` |
+| `Clerk keys are missing from your environment` | Faltan las claves de Clerk en `.env` | Revisa las tres variables `..._CLERK_...` del `.env` de la raíz |
+| `/app` muestra "Acceso denegado" | Tu usuario de Clerk no tiene `Profile` en tu base local | `pnpm dev:profile <tu Id de Clerk> <ROL>` (ver sección 3) |
 | Error al arrancar por puerto 3000 o 4000 ocupado | Hay otro programa o una copia anterior corriendo | Cierra la terminal anterior con `Ctrl + C` o cambia el puerto con la variable `PORT` |
 
 Si algo no aparece en esta tabla, copia el mensaje de error completo y compártelo con el grupo.

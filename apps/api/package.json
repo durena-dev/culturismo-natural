@@ -3,6 +3,7 @@
     "version": "0.1.0",
     "private": true,
     "dependencies": {
+        "@clerk/express": "^2.1.78",
         "@prisma/client": "^6.19.3",
         "express": "5.2.1"
     },
@@ -15,12 +16,13 @@
         "typescript": "~5.9.3"
     },
     "scripts": {
-        "dev": "tsx watch src/index.ts",
+        "dev": "tsx watch --env-file=../../.env src/index.ts",
         "build": "tsc",
-        "start": "node dist/index.js",
+        "start": "node --env-file-if-exists=../../.env dist/index.js",
         "typecheck": "tsc --noEmit",
         "db:migrate": "prisma migrate dev",
         "db:generate": "prisma generate",
-        "db:studio": "prisma studio"
+        "db:studio": "prisma studio",
+        "dev:profile": "tsx --env-file=../../.env scripts/create-profile.ts"
     }
 }

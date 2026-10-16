@@ -9,6 +9,7 @@
     "db:down": "docker compose down",
     "db:migrate": "pnpm --filter @culturismo/api db:migrate",
     "db:studio": "pnpm --filter @culturismo/api db:studio",
+    "dev:profile": "pnpm --filter @culturismo/api dev:profile",
     "db:test": "docker exec -i culturismo_db psql -U culturismo -d culturismo < apps/api/prisma/tests/modulo-a-restricciones.sql"
   }
 }

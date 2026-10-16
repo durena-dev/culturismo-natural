@@ -118,7 +118,7 @@ Reglas de propiedad de datos (RF-06, RF-10, RF-12, RNF-02): el cliente ve solo s
 - **Proceso:** Consulta la suscripción asociada al usuario.
 - **Salida:** Estado y fecha de fin del periodo actual.
 - **Criterio de aceptación:** Se muestra "activa" o "inactiva" con la fecha de renovación correcta.
-- **Observaciones:** Página `/client/billing`.
+- **Observaciones:** Página `/app/client/billing` (todas las rutas privadas cuelgan de `/app`, ver RF-06; ajuste de P3).
 
 #### RF-09: Procesar confirmación de pago
 - **Actor:** Stripe (sistema) · **Prioridad:** Alta

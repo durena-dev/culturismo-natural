@@ -130,7 +130,7 @@ Relaciones entre casos de uso mencionadas en el documento: RF-12 depende de RF-1
 - **Actor:** Cliente
 - **Precondiciones:** Sesión iniciada como Cliente.
 - **Flujo principal:**
-  1. El cliente abre `/client/billing`.
+  1. El cliente abre `/app/client/billing`.
   2. El sistema consulta la suscripción asociada al usuario.
   3. El sistema muestra "activa" o "inactiva" y la fecha de fin del periodo actual (renovación).
 - **Flujos alternos:** Si no tiene suscripción, se muestra "inactiva" *(derivado del criterio; el texto exacto no está definido)*.

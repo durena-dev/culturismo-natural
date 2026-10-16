@@ -1,6 +1,6 @@
-# Bitácora de configuración del entorno (P0, P1 y P2)
+# Bitácora de configuración del entorno (P0 a P3)
 
-Registro de lo que se hizo para dejar listo el repositorio nuevo de **Culturismo Natural**, en el orden real en que ocurrió, con los problemas que aparecieron y cómo se resolvieron. Corresponde a los pasos **P0** (entorno operativo), **P1** (repo nuevo y estructura base) y **P2** (base de datos del Módulo A con Prisma, sección 11) de `docs/plan-desarrollo.md`.
+Registro de lo que se hizo para dejar listo el repositorio nuevo de **Culturismo Natural**, en el orden real en que ocurrió, con los problemas que aparecieron y cómo se resolvieron. Corresponde a los pasos **P0** (entorno operativo), **P1** (repo nuevo y estructura base), **P2** (base de datos del Módulo A con Prisma, sección 11) y **P3** (autenticación y control de acceso con Clerk, sección 12) de `docs/plan-desarrollo.md`.
 
 Máquina de trabajo: Windows, PowerShell, Visual Studio Code. Ruta del proyecto: `C:\Proyectos\culturismo-natural`.
 
@@ -17,6 +17,7 @@ Máquina de trabajo: Windows, PowerShell, Visual Studio Code. Ruta del proyecto:
 | `.env.example` y `.env` fuera de Git | Listo | `git status` no muestra `.env` |
 | Arranque conjunto con `pnpm db:up` y `pnpm dev` | Listo | Web "Ready" en el puerto 3000 y API escuchando en el 4000, a la vez, desde la raíz |
 | Prisma 6 y migración 1 del Módulo A (P2) | Listo | `prisma migrate dev` aplicó `init_modulo_a`; `pnpm db:test` con 27 casos correctos |
+| Clerk en web y API, paneles por rol (P3) | Listo | Pruebas manuales de la sección 12.6: sin sesión, sin perfil, rol correcto y rol equivocado |
 | Prueba en equipo limpio (RNF-11) | **Por verificar** | Falta clonar en otra carpeta o con otra persona |
 | `packages/shared` | Pendiente | Carpeta creada pero vacía; se llena cuando haya código compartido |
 
@@ -334,7 +335,7 @@ Dos decisiones que quedaron registradas:
 - Al detener `pnpm dev` con `Ctrl + C`, Windows pregunta "¿Desea terminar el trabajo por lotes (S/N)?" y la API muestra `Failed`. Es el comportamiento normal de la terminal al interrumpir; se responde `S`.
 - Probar la guía `docs/guia-instalacion.md` en una carpeta limpia o con otra persona (validación de RNF-11).
 - Dar acceso al repositorio al resto del grupo en GitHub (Settings, Collaborators).
-- ~~Aprobar las decisiones abiertas de `docs/modelo-datos.md` para comenzar el P2~~. Hecho; P2 completado (sección 11). Sigue el **P3** (autenticación con Clerk).
+- ~~Aprobar las decisiones abiertas de `docs/modelo-datos.md` para comenzar el P2~~. Hecho; P2 completado (sección 11) y P3 completado (sección 12). Sigue el **P4** (captación y registro por invitación).
 
 ## 11. Base de datos del Módulo A con Prisma (P2)
 
@@ -425,3 +426,72 @@ En `apps/api` también existe `db:generate` (`prisma generate`).
 | 10 | `DATABASE_URL` con el puerto 5432 en `.env.example` | Quedó el puerto interno del contenedor | Cambiar a 5433 en `.env` y `.env.example` |
 | 11 | `prisma migrate status` termina con `ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL` | Con la base sin migraciones, Prisma responde "not managed by Prisma Migrate" y sale con código de error; pnpm lo reporta como falla | Es normal antes de la primera migración |
 | 12 | Tildes mostradas como `??` al pasar el SQL con `Get-Content ... \| docker exec` | PowerShell vuelve a codificar el texto al enviarlo por la tubería | Usar `pnpm db:test`, que pasa el archivo sin convertirlo |
+
+## 12. Autenticación y control de acceso con Clerk (P3)
+
+### 12.1 Cuenta y claves
+
+En dashboard.clerk.com se creó la aplicación (instancia **Development**) con correo y contraseña. De **Configure → API keys** se copiaron dos claves al `.env` (y solo los nombres a `.env.example`):
+
+```
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=pk_test_...   # web (llega al navegador)
+CLERK_PUBLISHABLE_KEY=pk_test_...               # API
+CLERK_SECRET_KEY=sk_test_...                    # API y servidor de Next; nunca al navegador
+```
+
+### 12.2 Carga del `.env` de la raíz
+
+| Paquete | Cómo carga el `.env` | Por qué |
+| --- | --- | --- |
+| `apps/api` | `tsx watch --env-file=../../.env` (opción de Node 24) en `dev`; `--env-file-if-exists` en `start` | Sin código extra; en producción las variables vienen del servidor |
+| `apps/web` | `dotenv -e ../../.env -- next dev -p 3000` (paquete `dotenv-cli`) | Ver problemas 13 a 15 |
+
+### 12.3 Paquetes
+
+```
+pnpm --filter @culturismo/web add @clerk/nextjs @clerk/localizations
+pnpm --filter @culturismo/web add -D dotenv-cli
+pnpm --filter @culturismo/api add @clerk/express
+```
+
+Versiones: `@clerk/nextjs` 7.9.15 (Clerk "Core 3"), `@clerk/localizations` 4.23.0, `@clerk/express` 2.1.78, `dotenv-cli` 11.0.0. En Clerk 7, `<SignedIn>` y `<SignedOut>` se reemplazaron por `<Show when="signed-in">`, `createRouteMatcher` está obsoleto (se recomienda revisar la sesión en cada página o layout) y en Express `requireAuth` está obsoleto (se usa `clerkMiddleware()` con `getAuth()`).
+
+### 12.4 Web (`apps/web`)
+
+- `src/proxy.ts`: `clerkMiddleware()` (en Next 16 "middleware" se llama "proxy").
+- `src/app/layout.tsx`: `<ClerkProvider>` con textos en español (`esES`), rutas `/sign-in` y `/sign-up`, destino `/app` después de entrar y `/` después de salir.
+- `src/app/sign-in/[[...sign-in]]` y `src/app/sign-up/[[...sign-up]]`: formularios de Clerk. `/sign-up` queda público hasta P4.
+- `src/app/app/layout.tsx`: si no hay sesión, redirige a `/sign-in`. Muestra el `UserButton` (cerrar sesión).
+- `src/lib/api.ts`: `getMe()` llama a la API desde el servidor de Next con el token de sesión en `Authorization: Bearer`. La dirección sale de `API_URL` (por defecto `http://localhost:4000`).
+- `src/app/app/page.tsx`: redirige según el rol (`/app/client`, `/app/coach`, `/app/nutritionist`, `/app/admin`); sin perfil muestra "Acceso denegado" y el Id de Clerk.
+- `src/components/role-guard.tsx`: en el `layout.tsx` de cada panel; si el rol no corresponde, muestra "Acceso denegado". Es comodidad de la interfaz: la protección real de los datos está en la API.
+
+### 12.5 API (`apps/api`)
+
+- `src/db.ts`: una sola instancia de `PrismaClient`.
+- `src/index.ts`: `app.use(clerkMiddleware())`; `/health` sigue pública; `GET /me` devuelve `id`, `email`, `fullName` y `role`.
+- `src/auth.ts`: `requireRole(...roles)`. Sin sesión válida responde **401** `{"error":"No autenticado"}`; sin `Profile`, con `Profile` inactivo o con rol no permitido responde **403** `{"error":"Acceso denegado"}`. Sin argumentos acepta cualquier rol. El rol se lee de `Profile.role` (la base es la única fuente; Clerk solo identifica a la persona).
+- `scripts/create-profile.ts` (`pnpm dev:profile <clerk_user_id> <ROL>`): **solo desarrollo**. Lee correo y nombre desde Clerk y crea o actualiza el `Profile`. Volver a correrlo con otro rol cambia el rol. Así se creó el primer `ADMIN` en desarrollo; cómo se hará en producción sigue abierto.
+
+### 12.6 Pruebas
+
+| Caso | Resultado |
+| --- | --- |
+| `/app` sin sesión | Redirige a `/sign-in` (formulario en español) |
+| Iniciar sesión | Llega a `/app` |
+| Cerrar sesión y volver a `/app` | Redirige a `/sign-in` |
+| `curl.exe -i http://localhost:4000/me` sin token | 401 `No autenticado` |
+| Token mal formado | 401 (`x-clerk-auth-reason: token-invalid`) |
+| Con sesión y sin `Profile` | `/app` muestra "Acceso denegado" y el Id de Clerk |
+| `pnpm dev:profile <id> CLIENT` | `/app` lleva a "Panel del cliente"; `/app/admin` muestra "Acceso denegado" |
+| `pnpm dev:profile <id> ADMIN` | `/app` lleva a "Panel de administración"; `/app/client` muestra "Acceso denegado" |
+
+### 12.7 Problemas de P3
+
+| # | Problema | Causa | Solución |
+| --- | --- | --- | --- |
+| 13 | `Clerk keys are missing from your environment` en la web | Se intentó cargar el `.env` de la raíz con `loadEnvConfig` en `next.config.ts`, pero esa función guarda en caché el primer `.env` que carga (el de `apps/web`, vacío) | Cargar el `.env` antes de arrancar Next (ver 14 y 15) |
+| 14 | `--env-file= is not allowed in NODE_OPTIONS` | Con `node --env-file ... next dev`, Next pasa las opciones de Node a sus procesos hijos por `NODE_OPTIONS`, donde `--env-file` está prohibido | Usar `dotenv-cli` |
+| 15 | `EADDRINUSE :::4000` en la web | Next también usa la variable `PORT` (que en el `.env` es de la API) | Fijar `-p 3000` en los scripts de la web |
+| 16 | `Not Found` / mensaje de uso en `pnpm dev:profile` | Se escribió el texto de ejemplo `user_TU_ID` o faltó el rol | Copiar el Id real (`user_...`) desde `/app` o desde Clerk (Users) y poner el rol al final |
+| 17 | Copiar el token a mano para probar la API con `curl` era confuso (60 s de vigencia, el portapapeles se sobrescribe, Chrome bloquea pegar en la consola) | Prueba manual poco práctica | Probar el 403 y el 200 desde la web, que envía el token sola |
