@@ -1,6 +1,6 @@
-# Bitácora de configuración del entorno (P0 a P3)
+# Bitácora de configuración del entorno (P0 a P4)
 
-Registro de lo que se hizo para dejar listo el repositorio nuevo de **Culturismo Natural**, en el orden real en que ocurrió, con los problemas que aparecieron y cómo se resolvieron. Corresponde a los pasos **P0** (entorno operativo), **P1** (repo nuevo y estructura base), **P2** (base de datos del Módulo A con Prisma, sección 11) y **P3** (autenticación y control de acceso con Clerk, sección 12) de `docs/plan-desarrollo.md`.
+Registro de lo que se hizo para dejar listo el repositorio nuevo de **Culturismo Natural**, en el orden real en que ocurrió, con los problemas que aparecieron y cómo se resolvieron. Corresponde a los pasos **P0** (entorno operativo), **P1** (repo nuevo y estructura base), **P2** (base de datos del Módulo A con Prisma, sección 11), **P3** (autenticación y control de acceso con Clerk, sección 12) y **P4** (captación y registro por invitación, sección 13) de `docs/plan-desarrollo.md`.
 
 Máquina de trabajo: Windows, PowerShell, Visual Studio Code. Ruta del proyecto: `C:\Proyectos\culturismo-natural`.
 
@@ -18,6 +18,7 @@ Máquina de trabajo: Windows, PowerShell, Visual Studio Code. Ruta del proyecto:
 | Arranque conjunto con `pnpm db:up` y `pnpm dev` | Listo | Web "Ready" en el puerto 3000 y API escuchando en el 4000, a la vez, desde la raíz |
 | Prisma 6 y migración 1 del Módulo A (P2) | Listo | `prisma migrate dev` aplicó `init_modulo_a`; `pnpm db:test` con 27 casos correctos |
 | Clerk en web y API, paneles por rol (P3) | Listo | Pruebas manuales de la sección 12.6: sin sesión, sin perfil, rol correcto y rol equivocado |
+| Captación, solicitudes e invitación (P4) | Listo | Pruebas manuales de la sección 13.6, con una cuenta nueva de correo temporal |
 | Prueba en equipo limpio (RNF-11) | **Por verificar** | Falta clonar en otra carpeta o con otra persona |
 | `packages/shared` | Pendiente | Carpeta creada pero vacía; se llena cuando haya código compartido |
 
@@ -335,7 +336,7 @@ Dos decisiones que quedaron registradas:
 - Al detener `pnpm dev` con `Ctrl + C`, Windows pregunta "¿Desea terminar el trabajo por lotes (S/N)?" y la API muestra `Failed`. Es el comportamiento normal de la terminal al interrumpir; se responde `S`.
 - Probar la guía `docs/guia-instalacion.md` en una carpeta limpia o con otra persona (validación de RNF-11).
 - Dar acceso al repositorio al resto del grupo en GitHub (Settings, Collaborators).
-- ~~Aprobar las decisiones abiertas de `docs/modelo-datos.md` para comenzar el P2~~. Hecho; P2 completado (sección 11) y P3 completado (sección 12). Sigue el **P4** (captación y registro por invitación).
+- ~~Aprobar las decisiones abiertas de `docs/modelo-datos.md` para comenzar el P2~~. Hecho; P2, P3 y P4 completados (secciones 11 a 13). Sigue el **P5** (profesionales y asignaciones).
 
 ## 11. Base de datos del Módulo A con Prisma (P2)
 
@@ -495,3 +496,65 @@ Versiones: `@clerk/nextjs` 7.9.15 (Clerk "Core 3"), `@clerk/localizations` 4.23.
 | 15 | `EADDRINUSE :::4000` en la web | Next también usa la variable `PORT` (que en el `.env` es de la API) | Fijar `-p 3000` en los scripts de la web |
 | 16 | `Not Found` / mensaje de uso en `pnpm dev:profile` | Se escribió el texto de ejemplo `user_TU_ID` o faltó el rol | Copiar el Id real (`user_...`) desde `/app` o desde Clerk (Users) y poner el rol al final |
 | 17 | Copiar el token a mano para probar la API con `curl` era confuso (60 s de vigencia, el portapapeles se sobrescribe, Chrome bloquea pegar en la consola) | Prueba manual poco práctica | Probar el 403 y el 200 desde la web, que envía el token sola |
+
+## 13. Captación y registro por invitación (P4)
+
+### 13.1 Decisiones acordadas
+
+| # | Decisión |
+| --- | --- |
+| 1 | Invitación con token propio (`Lead.invite_token`), no con las invitaciones de Clerk |
+| 2 | Transiciones: NEW → CONTACTED, APPROVED o REJECTED; CONTACTED → APPROVED o REJECTED; APPROVED y REJECTED son finales |
+| 3 | Textos provisionales en `/`, `/servicios` y el aviso de privacidad, marcados como tales |
+| 4 | El correo verificado de la cuenta de Clerk debe coincidir con el de la solicitud |
+
+Además, propuestas no definidas en los requerimientos: WhatsApp con 8 a 15 dígitos y largos máximos por campo (ver RF-02 en `requerimientos.md`).
+
+### 13.2 API
+
+`pnpm --filter @culturismo/api add zod@4` (quedó Zod 4.6.7).
+
+| Ruta | Acceso | Qué hace |
+| --- | --- | --- |
+| `POST /leads` | Pública | Valida con Zod (`src/schemas/lead.ts`), normaliza el correo, guarda con estado NEW. 400 con errores por campo; 409 si ya hay una solicitud abierta con ese correo (índice `Lead_email_open_key`, Prisma lo reporta como `P2002`) |
+| `GET /admin/leads?status=` | ADMIN | Lista las solicitudes, las más nuevas primero. El token solo se devuelve si la solicitud está aprobada y sin canjear |
+| `PATCH /admin/leads/:id` | ADMIN | Cambia el estado con `updateMany` filtrado por los estados de origen permitidos (409 si no se permite). Al aprobar: `approved_at` y token de 32 bytes (`crypto.randomBytes`, base64url) |
+| `GET /invitations/:token` | Pública | Dice si el token sirve; devuelve nombre y correo para el formulario |
+| `POST /invitations/:token/redeem` | Sesión de Clerk, sin `Profile` | Comprueba el correo verificado y, en una transacción, marca `redeemed_at` (solo si sigue vacío) y crea el `Profile` CLIENT con `lead_id`. Idempotente para la misma cuenta |
+
+`express.json()` se agregó en `src/index.ts` para leer cuerpos JSON.
+
+### 13.3 Web
+
+- Route group `src/app/(public)/` con encabezado y pie comunes: `/`, `/servicios`, `/aplicar`, `/registro` y `/registro/completar`. Se borró la página de bienvenida de Next.
+- `/aplicar`: Server Action (`actions.ts`) que envía a la API; el formulario (`apply-form.tsx`, componente de cliente con `useActionState`) muestra errores por campo, conserva lo escrito, limita los largos con `maxLength` y muestra contador en los textos largos. Usa `noValidate`: las reglas son las de la API.
+- `/app/admin/solicitudes`: tarjetas con filtro por estado, píldora de estado, detalles, botones según la transición permitida (aprobar y rechazar piden confirmación) y enlace de invitación con "Copiar enlace".
+- `/registro?token=...`: valida el token y muestra `<SignUp routing="hash">` con el correo ya escrito; al terminar va a `/registro/completar`, que llama al canje.
+- `/sign-up`: ya no muestra el formulario de Clerk; dice que el registro es solo por invitación. No se activó el modo "Restringido" de Clerk porque bloquearía también `/registro`. Una cuenta creada por fuera no entra a nada porque no tiene `Profile`.
+
+### 13.4 Estilos
+
+Se aplicó `docs/guia-estilos.md`: tokens de la sección 7 en `globals.css`, fondo blanco, solo modo claro (se quitó el cambio automático a oscuro), fuente Geist de la plantilla, y clases de componentes en `src/components/ui.ts`. Píldoras de estado en `src/components/status-pill.tsx`. Los formularios de Clerk conservan su estilo propio (pendiente).
+
+### 13.5 Cómo probar el registro con otro correo
+
+El correo de la cuenta ADMIN ya existe en Clerk, así que para probar el canje hace falta otro correo:
+
+- Un correo temporal (por ejemplo, de tempmail): Clerk envía el código y se lee en esa página. Así se probó.
+- O un correo inventado que contenga `+clerk_test` (por ejemplo `cliente+clerk_test@example.com`): en modo desarrollo Clerk no envía nada y el código es siempre `424242`.
+
+Conviene usar una ventana de incógnito para no mezclar la sesión de ADMIN.
+
+### 13.6 Pruebas
+
+| Caso | Resultado |
+| --- | --- |
+| `/aplicar` vacío, correo malo, WhatsApp `8888` | Error por campo; se conserva lo escrito |
+| `/aplicar` dos veces con el mismo correo | La segunda: "Ya tienes una solicitud en revisión con este correo." |
+| Admin: filtros, contactado, rechazado, aprobado | Estados y botones correctos; aprobado muestra el enlace |
+| CLIENT abre `/app/admin/solicitudes` | "Acceso denegado" |
+| `/registro?token=inventado` | "Invitación no válida" |
+| Enlace válido en incógnito, registro con el correo de la solicitud | "¡Registro completo!" y luego "Panel del cliente" |
+| Mismo enlace después de canjearlo, sin sesión | "Invitación no válida" |
+| Admin, filtro Aprobadas | "Invitación usada el ..." y sin enlace |
+| `/sign-up` y el enlace "Regístrate" de `/sign-in` | "El registro es solo por invitación" |

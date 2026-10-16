@@ -1,9 +1,15 @@
 import express from "express";
 import { clerkMiddleware } from "@clerk/express";
 import { requireRole } from "./auth";
+import { leadsRouter } from "./routes/leads";
+import { adminLeadsRouter } from "./routes/admin-leads";
+import { invitationsRouter } from "./routes/invitations";
 
 const app = express();
 const port = Number(process.env.PORT ?? 4000);
+
+// Convierte el cuerpo JSON de la solicitud en req.body.
+app.use(express.json());
 
 // Lee el token de sesión de Clerk (Authorization: Bearer ...) en cada solicitud.
 // No bloquea nada por sí solo: las rutas privadas usan requireRole.
@@ -19,6 +25,15 @@ app.get("/me", requireRole(), (req, res) => {
   const { id, email, fullName, role } = req.profile!;
   res.json({ id, email, fullName, role });
 });
+
+// Públicas: solicitudes de acceso (RF-02).
+app.use("/leads", leadsRouter);
+
+// Canje de invitación (RF-04): validar es público; canjear exige sesión de Clerk.
+app.use("/invitations", invitationsRouter);
+
+// Solo ADMIN: gestión de solicitudes (RF-03).
+app.use("/admin/leads", adminLeadsRouter);
 
 app.listen(port, () => {
   console.log(`API escuchando en http://localhost:${port}`);

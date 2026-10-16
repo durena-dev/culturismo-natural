@@ -1,6 +1,6 @@
 import { auth } from "@clerk/nextjs/server";
 
-// Llamadas a la API desde el servidor de Next (Server Components).
+// Llamadas a la API desde el servidor de Next (Server Components y Server Actions).
 // El token de sesión de Clerk viaja en Authorization: Bearer; la API lo verifica (RF-06).
 
 export type Role = "CLIENT" | "COACH" | "NUTRITIONIST" | "ADMIN";
@@ -12,13 +12,22 @@ export type Me = {
   role: Role;
 };
 
-const API_URL = process.env.API_URL ?? "http://localhost:4000";
+export const API_URL = process.env.API_URL ?? "http://localhost:4000";
 
-export async function apiFetch(path: string) {
+export async function apiFetch(
+  path: string,
+  init: { method?: string; body?: unknown } = {},
+) {
   const { getToken } = await auth();
   const token = await getToken();
+  const hasBody = init.body !== undefined;
   return fetch(`${API_URL}${path}`, {
-    headers: { Authorization: `Bearer ${token}` },
+    method: init.method ?? "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(hasBody ? { "Content-Type": "application/json" } : {}),
+    },
+    body: hasBody ? JSON.stringify(init.body) : undefined,
     cache: "no-store",
   });
 }

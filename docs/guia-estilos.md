@@ -1,6 +1,6 @@
 # Guía de estilos: Culturismo Natural
 
-> **Estado: propuesta.** La dirección de color (azul petróleo + naranja) fue elegida por el equipo. Los valores exactos, la tipografía y el modo oscuro están por confirmar. Todavía **no está aplicada** a `apps/web`. La vista previa visual está en `preview-paleta.html`.
+> **Estado: aplicada en P4 (octubre de 2026).** La dirección de color (azul petróleo + naranja) fue elegida por el equipo. Los tokens de la sección 7 están en `apps/web/src/app/globals.css` y las clases de los componentes de la sección 5 en `apps/web/src/components/ui.ts`. Por ahora solo modo claro y la fuente Geist de la plantilla. Los detalles visuales se revisarán más adelante. La vista previa visual está en `preview-paleta.html`.
 
 El diseño se rige por el RNF-08 (interfaz en español, clara y responsiva de 360 a 1920 px, con Tailwind CSS) y por la indicación del profesor de que la app debe poder usarse en móvil.
 
@@ -238,9 +238,10 @@ Se hará en un paso aparte y pequeño, con su propio commit:
 
 ## 9. Decisiones abiertas
 
-1. **Modo oscuro.** La plantilla de Next.js cambia a oscuro según el sistema operativo (por eso la página de bienvenida se veía negra). **Propuesta:** solo modo claro por ahora, y decidir el modo oscuro más adelante.
-2. **Fuente.** No se ha elegido ninguna. Propuesta: la del sistema o la que trae la plantilla.
+1. **Modo oscuro.** Aplicado en P4: solo modo claro (se quitó el cambio automático a oscuro de la plantilla). El modo oscuro se decide más adelante.
+2. **Fuente.** Aplicado en P4: Geist, la que trae la plantilla. Se puede cambiar más adelante.
 3. **Logo y nombre visual.** No existe todavía; la vista previa usa solo texto.
 4. **Alto contraste.** Esta guía cumple AA. Un modo de alto contraste (AAA) queda fuera del alcance actual.
 5. **Íconos.** No se eligió librería. Propuesta: una librería de íconos compatible con React que se agregue cuando haga falta, siempre acompañando al texto.
 6. **Imágenes de ejercicios y de comida.** No se definió cómo se mostrarán (depende de las decisiones de catálogos en `modelo-datos.md`).
+7. **Formularios de Clerk.** `/sign-in` y el registro usan el estilo propio de Clerk; falta adaptarlos a la paleta.

@@ -22,7 +22,8 @@ Estado actual (15/10/2026):
 - **P0 y P1 completados** (octubre de 2026): repo `culturismo-natural` en GitHub, monorepo pnpm, API con `/health`, web con Next.js y PostgreSQL en Docker. Detalle en `@docs/bitacora-instalacion.md`.
 - El **modelo de datos está aprobado como base de trabajo** (15/10/2026), con sus 9 decisiones de diseño resueltas (ver `@docs/modelo-datos.md`, sección 9).
 - **P2 completado** (octubre de 2026): Prisma 6.19.3 instalado, migración 1 (`init_modulo_a`) aplicada con las 7 tablas del Módulo A, y las restricciones probadas con `pnpm db:test` (27 casos correctos). Detalle en `@docs/bitacora-instalacion.md`, sección 11.
-- **P3 completado** (octubre de 2026): Clerk en la web (`/sign-in`, `/sign-up`, `/app` protegida) y en la API (`requireRole`, `GET /me`), con paneles por rol bajo `/app`. Detalle en `@docs/bitacora-instalacion.md`, sección 12. **Siguiente paso: P4.**
+- **P3 completado** (octubre de 2026): Clerk en la web (`/sign-in`, `/sign-up`, `/app` protegida) y en la API (`requireRole`, `GET /me`), con paneles por rol bajo `/app`. Detalle en `@docs/bitacora-instalacion.md`, sección 12.
+- **P4 completado** (octubre de 2026): páginas públicas, formulario `/aplicar`, gestión de solicitudes del administrador y canje de invitación en `/registro`; `/sign-up` cerrado. Se aplicó la paleta de `@docs/guia-estilos.md`. Detalle en `@docs/bitacora-instalacion.md`, sección 13. **Siguiente paso: P5.**
 
 ## 2. Reglas para ordenar el trabajo
 
@@ -70,7 +71,7 @@ Estado actual (15/10/2026):
 
 **P3. Autenticación y control de acceso.** **Completado.** Integrar Clerk (`/sign-in`, `/sign-up`), sincronizar el usuario con `Profile` y su `role`, y crear el middleware y las validaciones de la API que bloquean rutas sin sesión o sin rol. *Cubre:* RF-05, RF-06. *Listo cuando:* credenciales válidas llevan al panel del rol; sin sesión no se accede a `/app` ni a servicios protegidos.
 
-**P4. Captación y registro por invitación.** Páginas públicas `/` y `/servicios`; formulario `/aplicar`; lista de solicitudes y aprobación para el Administrador con generación de token; canje del token. *Cubre:* RF-01, RF-02, RF-03, RF-04. *Listo cuando:* una solicitud válida se crea en estado "nuevo", el administrador la aprueba y obtiene un enlace, y ese enlace se puede usar una sola vez.
+**P4. Captación y registro por invitación.** **Completado.** Páginas públicas `/` y `/servicios`; formulario `/aplicar`; lista de solicitudes y aprobación para el Administrador con generación de token; canje del token. *Cubre:* RF-01, RF-02, RF-03, RF-04. *Listo cuando:* una solicitud válida se crea en estado "nuevo", el administrador la aprueba y obtiene un enlace, y ese enlace se puede usar una sola vez.
 
 **P5. Profesionales y asignaciones.** Alta de coaches y nutricionistas y asignación de cada cliente. Desde aquí se aplica en la API la regla "cada profesional ve solo a sus clientes". *Cubre:* RF-10. *Listo cuando:* cada cliente queda con un coach y un nutricionista.
 
@@ -110,7 +111,8 @@ Estado actual (15/10/2026):
 | --- | --- |
 | P7, P11 | La lista inicial de `Exercise` y `Food`. (P2 ya no tiene pendientes: el modelo se aprobó el 15/10/2026 y el paso está completado.) |
 | P1 | Nombre del repo decidido (`culturismo-natural`). Pendiente: dar acceso al resto del grupo en GitHub (Settings, Collaborators) y probar `@docs/guia-instalacion.md` en un equipo limpio (RNF-11). |
-| P4 | Definir cómo se crea el primer usuario `ADMIN` en producción (en desarrollo se usa `pnpm dev:profile`). Cerrar el registro público de `/sign-up` (RF-04: solo por invitación). |
+| Despliegue | Definir cómo se crea el primer usuario `ADMIN` en producción (en desarrollo se usa `pnpm dev:profile`). |
+| P4 (contenido) | Textos comerciales de `/` y `/servicios` y el aviso de privacidad de la Ley 8968 (RNF-05): hoy son provisionales. |
 | P6 | Definir el precio y el id de Stripe del `Plan`; crear la cuenta de Stripe en modo pruebas. |
 | P14 | Elegir `pdfmake` o `@react-pdf/renderer`. |
 | P15 | Elegir dónde se guardan las fotos de los check-ins. |

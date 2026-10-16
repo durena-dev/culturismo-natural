@@ -1,26 +1,61 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* Tokens de docs/guia-estilos.md, sección 7. Solo modo claro por ahora (guía, decisión abierta 1). */
+@theme {
+  /* Principal: azul petróleo */
+  --color-primary-50: #F0F7F9;
+  --color-primary-100: #DCEDF2;
+  --color-primary-200: #B5D8E2;
+  --color-primary-300: #84BCCB;
+  --color-primary-400: #4C99AE;
+  --color-primary-500: #2A7A90;
+  --color-primary-600: #17627A;
+  --color-primary-700: #104E62;
+  --color-primary-800: #0B3B4B;
+  --color-primary-900: #082B37;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Acento: naranja */
+  --color-accent-50: #FFF4EC;
+  --color-accent-100: #FFE5D1;
+  --color-accent-200: #FFC9A0;
+  --color-accent-300: #FDA566;
+  --color-accent-400: #F98A3D;
+  --color-accent-500: #F2711C;
+  --color-accent-600: #C24E0F;
+  --color-accent-700: #9C4010;
+  --color-accent-800: #7A330F;
+  --color-accent-900: #5C270D;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  /* Neutros (reemplazan la escala neutral de Tailwind) */
+  --color-neutral-50: #F7F8FA;
+  --color-neutral-100: #F0F2F5;
+  --color-neutral-200: #E3E6EB;
+  --color-neutral-300: #CBD2D9;
+  --color-neutral-400: #848F9C;
+  --color-neutral-500: #616E7C;
+  --color-neutral-600: #4A5663;
+  --color-neutral-700: #3A4552;
+  --color-neutral-800: #27303B;
+  --color-neutral-900: #1A2029;
+
+  /* Estados: texto y fondo suave */
+  --color-success: #1E6B45;
+  --color-success-bg: #E6F4EC;
+  --color-warning: #7A4E08;
+  --color-warning-bg: #FFF1D0;
+  --color-danger: #A3262F;
+  --color-danger-hover: #8A1F28;
+  --color-danger-bg: #FBE8EA;
+  --color-info: #1D5A99;
+  --color-info-bg: #E5F0FA;
+  --color-neutral-state: #3A4552;
+  --color-neutral-state-bg: #EEF0F3;
+
+  /* Fuente: la que trae la plantilla (Geist), guía decisión abierta 2. */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  @apply bg-white font-sans text-neutral-800;
 }

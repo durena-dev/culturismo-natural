@@ -6,7 +6,7 @@ Plataforma web de asesoría personalizada en entrenamiento y nutrición. Proyect
 
 **Estado:** el análisis terminó (documento de requerimientos v1.0 y presentación; al profesor le gustaron la idea y el documento). El desarrollo se hace en un **repositorio nuevo desde cero**, `culturismo-natural`, en `C:\Proyectos` y en GitHub (privado). El profesor aceptó la *idea* del proyecto de un compañero, no su código; el repo `VladFenn22/fitness-naturalCR` queda solo como **referencia de contexto**.
 
-**Completado: P0, P1, P2 y P3** (ver `@docs/plan-desarrollo.md`). Funcionan en local el monorepo pnpm, la API con `/health`, la web con Next.js y PostgreSQL en Docker. El **modelo de datos está aprobado como base de trabajo** (15/10/2026): el equipo resolvió sus 9 decisiones de diseño (ver `@docs/modelo-datos.md`, sección 9). En P2 se instaló Prisma 6 y se aplicó la migración 1 (`init_modulo_a`) con las 7 tablas del Módulo A; sus restricciones se prueban con `pnpm db:test`. En P3 se integró Clerk: la web exige sesión en `/app` y lleva a cada rol a su panel; la API verifica la sesión y el rol con `requireRole` y expone `GET /me`. Registro detallado en `@docs/bitacora-instalacion.md`. **Siguiente: P4** (captación y registro por invitación).
+**Completado: P0 a P4** (ver `@docs/plan-desarrollo.md`). Funcionan en local el monorepo pnpm, la API con `/health`, la web con Next.js y PostgreSQL en Docker. El **modelo de datos está aprobado como base de trabajo** (15/10/2026): el equipo resolvió sus 9 decisiones de diseño (ver `@docs/modelo-datos.md`, sección 9). En P2 se instaló Prisma 6 y se aplicó la migración 1 (`init_modulo_a`) con las 7 tablas del Módulo A; sus restricciones se prueban con `pnpm db:test`. En P3 se integró Clerk: la web exige sesión en `/app` y lleva a cada rol a su panel; la API verifica la sesión y el rol con `requireRole` y expone `GET /me`. En P4 se hicieron las páginas públicas, `/aplicar`, la gestión de solicitudes del administrador y el registro por invitación (`/registro`); `/sign-up` quedó cerrado y se aplicó la paleta de la guía de estilos. Registro detallado en `@docs/bitacora-instalacion.md`. **Siguiente: P5** (profesionales y asignaciones).
 
 ## Documentación (leer antes de programar)
 
@@ -14,9 +14,9 @@ Plataforma web de asesoría personalizada en entrenamiento y nutrición. Proyect
 - @docs/casos-de-uso.md: un caso de uso por RF (mismo código), con flujos.
 - @docs/modelo-datos.md: 27 tablas, relaciones y diagrama Mermaid. **Aprobado como base de trabajo (15/10/2026); fuente de verdad del esquema.**
 - @docs/plan-desarrollo.md: pasos P0 a P18 y entregas del curso.
-- @docs/guia-estilos.md: paleta (azul petróleo + naranja), estados, componentes y tokens de Tailwind 4. **Propuesta, aún no aplicada a `apps/web`.**
+- @docs/guia-estilos.md: paleta (azul petróleo + naranja), estados, componentes y tokens de Tailwind 4. **Aplicada en P4** (tokens en `globals.css`, clases en `src/components/ui.ts`); los detalles visuales se revisarán después.
 - @docs/guia-instalacion.md: cómo levantar el proyecto en otro equipo (RNF-11).
-- @docs/bitacora-instalacion.md: qué se hizo en P0 a P3, y los problemas resueltos.
+- @docs/bitacora-instalacion.md: qué se hizo en P0 a P4, y los problemas resueltos.
 
 Usa siempre los nombres exactos de esos archivos para tablas, campos, actores y casos de uso.
 
@@ -54,7 +54,8 @@ El stack lo define el documento de requerimientos (Tabla 3). Versiones:
 - API: **Express 5.2.1** con **TypeScript 5.9** y `tsx` para desarrollo. Instalado.
 - Base de datos: **PostgreSQL 16** en Docker (contenedor `culturismo_db`, base `culturismo`, volumen `db_data`). Instalado. **Prisma 6.19.3** (`schema.prisma` clásico, `prisma migrate dev`). Instalado en `apps/api`; `prisma.config.ts` carga el `.env` de la raíz con `dotenv`, porque con ese archivo Prisma no lee `.env` por su cuenta. Las llaves `uuid` las genera la base (`gen_random_uuid()`).
 - Autenticación: **Clerk**, instalado en P3: `@clerk/nextjs` 7.9.15 (Clerk Core 3: usar `<Show when="signed-in">`, no `<SignedIn>`; `createRouteMatcher` está obsoleto, revisar la sesión en cada página o layout), `@clerk/localizations` (español) y `@clerk/express` 2.1.78 (`clerkMiddleware()` + `getAuth()`; `requireAuth` está obsoleto). El rol vive solo en `Profile.role`; Clerk solo identifica a la persona.
-- Pagos: **Stripe 20** (modo pruebas). Validación: **Zod 4**. Todavía no instalados.
+- Validación: **Zod 4.6.7**, instalado en `apps/api` en P4 (esquemas en `src/schemas/`; errores por campo con `z.flattenError`).
+- Pagos: **Stripe 20** (modo pruebas). Todavía no instalado.
 - Carga del `.env` de la raíz: la API con `--env-file` de Node en sus scripts; la web con `dotenv-cli` (`dotenv -e ../../.env -- next dev -p 3000`). En la web no sirven `loadEnvConfig` (caché) ni `node --env-file` (Next lo rechaza en `NODE_OPTIONS`), y el `-p 3000` evita que Next tome el `PORT` de la API.
 - PDF: `pdfmake` o `@react-pdf/renderer` (sin decidir).
 - Node.js: la máquina de desarrollo usa v24.21.0. Editor: Visual Studio Code. Git y GitHub.
@@ -62,12 +63,15 @@ El stack lo define el documento de requerimientos (Tabla 3). Versiones:
 ## Estructura de carpetas
 
 ```
-apps/api/        Express + TypeScript (src/index.ts, src/auth.ts con requireRole, src/db.ts) y prisma.config.ts
+apps/api/        Express + TypeScript (src/index.ts, src/auth.ts con requireRole, src/db.ts,
+                 src/routes/ con un Router por recurso, src/schemas/ con Zod) y prisma.config.ts
 apps/api/prisma/ schema.prisma, migrations/ (una por módulo) y tests/ (pruebas SQL de restricciones)
 apps/api/scripts/ Scripts de desarrollo (create-profile.ts)
 apps/web/        Next.js (src/app). src/proxy.ts (Clerk), src/lib/api.ts (llamadas a la API con token),
-                 src/components/role-guard.tsx. Privado bajo /app: /app/client, /app/coach,
-                 /app/nutritionist, /app/admin
+                 src/components/ (ui.ts con clases de la guía, role-guard, status-pill).
+                 Público en src/app/(public)/: /, /servicios, /aplicar, /registro.
+                 Privado bajo /app: /app/client, /app/coach, /app/nutritionist,
+                 /app/admin (y /app/admin/solicitudes)
 packages/shared/ Esquemas Zod compartidos entre web y api (carpeta vacía por ahora)
 docs/            Los documentos de arriba
 docker-compose.yml   PostgreSQL
@@ -115,7 +119,10 @@ Acuerdos de las conversaciones de análisis (válidos mientras el bloque de arri
 8. **Librería de PDF:** `pdfmake` o `@react-pdf/renderer`.
 9. **Versión de Prisma: resuelto en P2.** Se instaló Prisma 6.19.3 fijando `prisma@6` (no el CLI 8.0.0-rc del laboratorio). Sigue sin definirse una versión mínima de Node.
 10. **Plan de suscripción:** precio, moneda y `stripe_price_id` sin definir. El primer `ADMIN` en **desarrollo** se crea con `pnpm dev:profile` (P3); en **producción** sigue sin definirse.
-19. **Registro abierto:** `/sign-up` es público desde P3; RF-04 exige registro solo por invitación. Se cierra en P4 (falta decidir cómo: modo restringido de Clerk o validar el token antes de mostrar el formulario).
+19. **Resuelto en P4:** `/sign-up` ya no registra; el registro es solo por `/registro?token=...` y exige que el correo de la cuenta coincida con el de la solicitud.
+20. **Contenido provisional (P4):** textos de `/` y `/servicios`, precio del plan y aviso de privacidad de la Ley 8968 (RNF-05) en `/aplicar`.
+21. **Propuestas de validación (P4):** formato de WhatsApp (8 a 15 dígitos) y largos máximos de la solicitud. Hoy los máximos están duplicados en la API y en el formulario; se pueden mover a `packages/shared`.
+22. **Correo de invitación:** el administrador copia el enlace a mano; no se envía correo automático (no lo pide RF-03).
 11. **Citas (RF-28):** qué transiciones de estado son válidas (por ejemplo, desde CANCELED).
 12. **Check-in:** `avg_daily_steps` es el promedio diario (decidido). Los rangos de peso, cintura y altura siguen siendo propuestos, no definidos.
 13. **Fotos del check-in:** dónde se almacenan los archivos (la base solo guarda la referencia).
@@ -123,4 +130,4 @@ Acuerdos de las conversaciones de análisis (válidos mientras el bloque de arri
 15. **Datos de catálogo iniciales:** los catálogos `Exercise` y `Food` están decididos, pero falta la lista inicial (aprox. 30 ejercicios y 50 alimentos con valores nutricionales; puede prepararla el equipo). Tampoco se definió `Plan`.
 16. **Acceso al repositorio:** falta agregar como colaboradores en GitHub a todo el grupo y, si lo pide, al profesor.
 17. **Validación de RNF-11:** falta probar `docs/guia-instalacion.md` en una carpeta o equipo limpio.
-18. **Estilos:** la paleta (petróleo + naranja) está propuesta en `guia-estilos.md` y falta aplicarla a `apps/web`. Pendientes: modo oscuro, fuente, logo e íconos.
+18. **Estilos:** la paleta se aplicó en P4 (solo modo claro, fuente Geist). Pendientes: revisión visual en detalle, modo oscuro, logo, íconos y el estilo de los formularios de Clerk.

@@ -1,3 +1,4 @@
+import { ui } from "@/components/ui";
 import { getMe, type Role } from "@/lib/api";
 
 // Muestra el contenido solo si quien inició sesión tiene el rol indicado.
@@ -13,8 +14,8 @@ export async function RoleGuard({
   if (me?.role !== role) {
     return (
       <section>
-        <h1 className="text-xl font-semibold">Acceso denegado</h1>
-        <p className="mt-2">No tienes permiso para ver esta sección.</p>
+        <h1 className={ui.h1}>Acceso denegado</h1>
+        <p className="mt-2 text-neutral-600">No tienes permiso para ver esta sección.</p>
       </section>
     );
   }

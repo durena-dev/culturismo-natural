@@ -1,3 +1,4 @@
+import { ui } from "@/components/ui";
 import { redirect } from "next/navigation";
 import { auth } from "@clerk/nextjs/server";
 import { getMe, type Role } from "@/lib/api";
@@ -20,7 +21,7 @@ export default async function AppHomePage() {
   const { userId } = await auth();
   return (
     <section>
-      <h1 className="text-xl font-semibold">Acceso denegado</h1>
+      <h1 className={ui.h1}>Acceso denegado</h1>
       <p className="mt-2">
         Tu usuario no tiene un perfil activo en la plataforma. Pide al
         administrador que lo active.

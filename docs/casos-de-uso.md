@@ -51,8 +51,8 @@ Relaciones entre casos de uso mencionadas en el documento: RF-12 depende de RF-1
   4. El sistema registra la solicitud con estado "nuevo".
   5. El sistema muestra un mensaje de confirmación.
 - **Flujos alternos:**
-  - 3a. Faltan datos obligatorios o el correo es inválido: el sistema indica el error por campo y no registra la solicitud.
-  - *Pregunta abierta:* si el mismo correo puede enviar dos solicitudes (ver `CLAUDE.md`).
+  - 3a. Faltan datos obligatorios, el correo o el WhatsApp son inválidos, o un texto supera su máximo: el sistema indica el error por campo y no registra la solicitud.
+  - 4a. Ya existe una solicitud abierta (nuevo o contactado) con el mismo correo: el sistema lo indica y no registra la solicitud (decisión 9 del modelo de datos). Quien fue rechazado puede volver a aplicar.
 - **Postcondiciones:** Existe una solicitud en estado "nuevo".
 - **Cubre:** RF-02. **Relacionado:** RNF-05 (se informa el uso de los datos en el formulario).
 
@@ -68,6 +68,7 @@ Relaciones entre casos de uso mencionadas en el documento: RF-12 depende de RF-1
 - **Flujos alternos:**
   - 2a. El administrador marca la solicitud como "contactado" sin aprobar (estado definido en las observaciones del RF).
   - 4a. Si rechaza: no se genera token.
+  - 3a. Cambio de estado no permitido: el sistema lo rechaza. Transiciones permitidas (acordadas en P4): nuevo → contactado, aprobado o rechazado; contactado → aprobado o rechazado. Aprobado y rechazado son finales.
   - Acceso denegado si el usuario no es Administrador.
 - **Postcondiciones:** La solicitud tiene su nuevo estado. Si fue aprobada, tiene un token único y una fecha de aprobación.
 - **Cubre:** RF-03. **Relacionado:** RF-06.
@@ -76,13 +77,16 @@ Relaciones entre casos de uso mencionadas en el documento: RF-12 depende de RF-1
 - **Actor:** Cliente (solicitud aprobada); Clerk
 - **Precondiciones:** La solicitud fue aprobada y la persona tiene su enlace de invitación con token.
 - **Flujo principal:**
-  1. La persona abre el enlace e ingresa sus datos de registro.
+  1. La persona abre el enlace (`/registro?token=...`).
   2. El sistema valida que el token exista y no se haya usado.
-  3. El sistema crea la cuenta en Clerk.
-  4. El sistema crea el perfil con rol de cliente y lo vincula con la solicitud.
-  5. El token queda marcado como usado.
+  3. La persona crea su cuenta en Clerk; el correo de la solicitud aparece ya escrito y Clerk lo verifica con un código.
+  4. El sistema comprueba que el correo verificado de la cuenta sea el de la solicitud (acordado en P4).
+  5. El sistema crea el perfil con rol de cliente, lo vincula con la solicitud y marca el token como usado, en una sola transacción.
 - **Flujos alternos:**
   - 2a. Token inexistente, inválido o ya usado: el sistema rechaza el registro con un mensaje.
+  - 4a. El correo de la cuenta no coincide con el de la solicitud: el sistema lo indica (con el correo enmascarado) y no crea el perfil.
+  - 5a. La cuenta ya tiene perfil: si es el de esta misma invitación, se informa que el registro está completo; si no, se rechaza.
+  - El registro abierto (`/sign-up`) no existe: indica que es solo por invitación.
 - **Postcondiciones:** Existe una cuenta de cliente (en Clerk y en la base de datos) vinculada a la solicitud. El token no se puede reutilizar.
 - **Cubre:** RF-04. **Relacionado:** RF-05 (el cliente luego inicia sesión), RF-03 (origen del token).
 

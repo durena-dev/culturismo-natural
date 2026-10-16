@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
@@ -16,11 +17,15 @@ export default async function AppLayout({
 
   return (
     <div className="min-h-screen">
-      <header className="flex items-center justify-between border-b p-4">
-        <span className="font-semibold">Culturismo Natural</span>
-        <UserButton />
+      <header className="bg-primary-800 text-white">
+        <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3">
+          <Link href="/app" className="text-lg font-bold">
+            Culturismo Natural
+          </Link>
+          <UserButton />
+        </div>
       </header>
-      <main className="p-4">{children}</main>
+      <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
     </div>
   );
 }

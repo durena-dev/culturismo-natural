@@ -95,6 +95,8 @@ pnpm dev:profile user_TuIdDeClerk ADMIN
 
 4. Recarga `/app`: te lleva al panel de ese rol. Para probar otro rol, repite el comando con otro rol.
 
+Para probar el registro por invitación (`/aplicar` → aprobar en `/app/admin/solicitudes` → abrir el enlace) necesitas un correo distinto al de tu cuenta. Usa un correo temporal o uno inventado con `+clerk_test` (por ejemplo `cliente+clerk_test@example.com`): en modo desarrollo Clerk acepta siempre el código `424242`. Abre el enlace en una ventana de incógnito.
+
 `http://localhost:4000/` sin `/health` muestra `Cannot GET /`. No es un error: esa ruta no existe.
 
 ## 4. Detener todo

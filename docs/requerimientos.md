@@ -64,7 +64,7 @@ Reglas de propiedad de datos (RF-06, RF-10, RF-12, RNF-02): el cliente ve solo s
 - **Proceso:** Valida campos obligatorios y formato de correo; registra la solicitud con estado "nuevo".
 - **Salida:** Mensaje de confirmación y solicitud registrada.
 - **Criterio de aceptación:** Con datos válidos se crea la solicitud; con datos faltantes se indica el error por campo.
-- **Observaciones:** Ruta pública `/aplicar`.
+- **Observaciones:** Ruta pública `/aplicar`. Propuestas de P4 (no estaban definidas): WhatsApp con 8 a 15 dígitos (se aceptan espacios, guiones, paréntesis y "+" inicial) y largos máximos de 120 (nombre), 254 (correo), 30 (WhatsApp), 500 (objetivo, experiencia y disponibilidad) y 1000 (lesiones y mensaje).
 
 #### RF-03: Gestionar solicitudes de acceso
 - **Actor:** Administrador · **Prioridad:** Alta
@@ -82,7 +82,7 @@ Reglas de propiedad de datos (RF-06, RF-10, RF-12, RNF-02): el cliente ve solo s
 - **Proceso:** Valida que el token exista y no se haya usado; crea la cuenta en Clerk y vincula el perfil con la solicitud.
 - **Salida:** Cuenta creada con rol de cliente.
 - **Criterio de aceptación:** Un token válido permite registrarse una sola vez; uno inválido o reutilizado se rechaza con mensaje.
-- **Observaciones:** Token de un solo uso.
+- **Observaciones:** Token de un solo uso. Acordado en P4: el correo verificado de la cuenta debe coincidir con el de la solicitud, para que un enlace reenviado no sirva a otra persona.
 
 #### RF-05: Iniciar y cerrar sesión
 - **Actor:** Cliente, Coach, Nutricionista, Administrador; Clerk · **Prioridad:** Alta
