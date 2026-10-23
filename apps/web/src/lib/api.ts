@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { auth } from "@clerk/nextjs/server";
 
 // Llamadas a la API desde el servidor de Next (Server Components y Server Actions).
@@ -33,8 +34,10 @@ export async function apiFetch(
 }
 
 // Perfil de quien inició sesión, o null si la API responde 401 o 403.
-export async function getMe(): Promise<Me | null> {
+// cache(): dentro de una misma carga de página, el layout, el RoleGuard y la página
+// comparten una sola llamada a /me.
+export const getMe = cache(async (): Promise<Me | null> => {
   const res = await apiFetch("/me");
   if (!res.ok) return null;
   return res.json();
-}
+});

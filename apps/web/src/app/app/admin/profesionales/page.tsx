@@ -1,5 +1,6 @@
 import { apiFetch } from "@/lib/api";
 import { ui } from "@/components/ui";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import {
   ActiveToggle,
   CreateProfessionalForm,
@@ -24,6 +25,7 @@ export default async function ProfessionalsPage() {
 
   return (
     <>
+      <Breadcrumbs items={[{ label: "Panel", href: "/app/admin" }, { label: "Profesionales" }]} />
       <h1 className={ui.h1}>Profesionales</h1>
 
       <details className={`${ui.card} mt-6`}>

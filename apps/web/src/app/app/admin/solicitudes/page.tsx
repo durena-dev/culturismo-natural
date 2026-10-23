@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import { ui } from "@/components/ui";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { LeadStatusPill, type LeadStatus } from "@/components/status-pill";
 import { LeadActions } from "./lead-actions";
 
@@ -54,6 +55,7 @@ export default async function LeadsPage({
 
   return (
     <>
+      <Breadcrumbs items={[{ label: "Panel", href: "/app/admin" }, { label: "Solicitudes" }]} />
       <h1 className={ui.h1}>Solicitudes de acceso</h1>
 
       <nav aria-label="Filtrar por estado" className="mt-4 flex flex-wrap gap-2">

@@ -1,5 +1,6 @@
 import { apiFetch } from "@/lib/api";
 import { ui } from "@/components/ui";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { AssignmentForm } from "./assignment-form";
 
 // RF-10: cada cliente queda asignado a un coach y a un nutricionista.
@@ -39,6 +40,7 @@ export default async function ClientsPage() {
 
   return (
     <>
+      <Breadcrumbs items={[{ label: "Panel", href: "/app/admin" }, { label: "Clientes" }]} />
       <h1 className={ui.h1}>Clientes y asignaciones</h1>
       <p className="mt-2 text-neutral-600">
         Cada cliente debe tener un coach y un nutricionista.

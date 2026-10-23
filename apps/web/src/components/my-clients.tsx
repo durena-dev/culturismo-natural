@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import { ui } from "@/components/ui";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 
 // Mis clientes (versión mínima de RF-12): la API devuelve solo los asignados a quien llama.
 type AssignedClient = {
@@ -71,6 +72,9 @@ export async function ClientDetail({
 
   return (
     <section>
+      <Breadcrumbs
+        items={[{ label: "Mis clientes", href: basePath }, { label: client.fullName }]}
+      />
       <h1 className={ui.h1}>{client.fullName}</h1>
       <dl className={`${ui.card} mt-4 grid gap-2`}>
         <div>
@@ -85,9 +89,6 @@ export async function ClientDetail({
       <p className="mt-4 text-sm text-neutral-500">
         El perfil completo del cliente se agrega en un paso posterior.
       </p>
-      <Link href={basePath} className={`${ui.btnOutline} mt-4`}>
-        Volver a mis clientes
-      </Link>
     </section>
   );
 }

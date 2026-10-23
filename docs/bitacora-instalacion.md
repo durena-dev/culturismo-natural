@@ -338,7 +338,7 @@ Dos decisiones que quedaron registradas:
 - Al detener `pnpm dev` con `Ctrl + C`, Windows pregunta "¿Desea terminar el trabajo por lotes (S/N)?" y la API muestra `Failed`. Es el comportamiento normal de la terminal al interrumpir; se responde `S`.
 - Probar la guía `docs/guia-instalacion.md` en una carpeta limpia o con otra persona (validación de RNF-11).
 - Dar acceso al repositorio al resto del grupo en GitHub (Settings, Collaborators).
-- ~~Aprobar las decisiones abiertas de `docs/modelo-datos.md` para comenzar el P2~~. Hecho; P2 a P6 completados (secciones 11 a 15). Sigue un paso corto de **navegación** y luego el **P7** (base de datos del Módulo B).
+- ~~Aprobar las decisiones abiertas de `docs/modelo-datos.md` para comenzar el P2~~. Hecho; P2 a P6 y la navegación completados (secciones 11 a 16). Sigue el **P7** (base de datos del Módulo B).
 
 ## 11. Base de datos del Módulo A con Prisma (P2)
 
@@ -684,3 +684,15 @@ Muestra el **webhook signing secret** (`whsec_...`), que va en `.env` como `STRI
 | Cancelar al final del periodo (panel de Stripe) | Sigue "activa" con "Se cancela el ..." |
 | Cancelar de inmediato | "inactiva", píldora "Cancelada" y vuelve el aviso |
 | Suscribirse de nuevo | "Activa" otra vez, con el mismo cliente de Stripe |
+
+## 16. Navegación de `/app` (entre P6 y P7)
+
+Pedida al probar P6: para moverse había que escribir direcciones, y el botón Atrás del navegador sigue el historial, no la estructura de la app.
+
+| Pieza | Qué hace |
+| --- | --- |
+| `src/components/app-nav.tsx` | Menú en la barra superior según el rol (cliente: Inicio, Mi suscripción; coach y nutricionista: Mis clientes; admin: Inicio, Solicitudes, Profesionales, Clientes). Resalta la sección actual (`usePathname`, `aria-current`). En móvil baja a su propia fila y se desplaza de lado |
+| `src/components/breadcrumbs.tsx` | Ruta arriba de cada página interna (`Panel › Profesionales`, `Mis clientes › nombre`). En móvil muestra solo "← Volver a ...". Siempre lleva a la vista de arriba, no al historial |
+| `getMe` con `cache()` de React | El layout, el `RoleGuard` y la página comparten una sola llamada a `/me` por carga |
+
+Probado como admin, cliente y coach, en escritorio y a 360 px.

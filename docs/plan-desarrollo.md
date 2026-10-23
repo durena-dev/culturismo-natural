@@ -26,7 +26,7 @@ Estado actual (15/10/2026):
 - **P4 completado** (octubre de 2026): páginas públicas, formulario `/aplicar`, gestión de solicitudes del administrador y canje de invitación en `/registro`; `/sign-up` cerrado. Se aplicó la paleta de `@docs/guia-estilos.md`. Detalle en `@docs/bitacora-instalacion.md`, sección 13.
 - **P5 completado** (octubre de 2026): alta y edición de coaches y nutricionistas, asignación de cada cliente con historial, y la regla "cada profesional ve solo a sus clientes" en la API (`hasActiveAssignment`), con una lista mínima de "Mis clientes" (adelanto de RF-12). Detalle en `@docs/bitacora-instalacion.md`, sección 14.
 - **P6 completado** (octubre de 2026): pago con Stripe Checkout en modo de prueba, webhook firmado que crea y actualiza `Subscription`, página `/app/client/billing` y la regla de acceso sin suscripción activa. Plan provisional de 25 USD al mes. Detalle en `@docs/bitacora-instalacion.md`, sección 15.
-- **Siguiente:** un paso corto de **navegación** (menú por rol en `/app` y botón "Volver" a la vista de arriba), pedido al probar P6; luego **P7**.
+- **Navegación completada** (octubre de 2026), pedida al probar P6: menú por rol en `/app` y ruta de migas con "Volver" a la vista de arriba. Detalle en `@docs/bitacora-instalacion.md`, sección 16. **Siguiente paso: P7.**
 
 ## 2. Reglas para ordenar el trabajo
 

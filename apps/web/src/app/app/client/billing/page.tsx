@@ -1,4 +1,5 @@
 import { ui } from "@/components/ui";
+import { Breadcrumbs } from "@/components/breadcrumbs";
 import { SubscriptionStatusPill } from "@/components/status-pill";
 import {
   dateFormat,
@@ -23,6 +24,7 @@ export default async function BillingPage() {
 
   return (
     <>
+      <Breadcrumbs items={[{ label: "Inicio", href: "/app/client" }, { label: "Mi suscripción" }]} />
       <h1 className={ui.h1}>Mi suscripción</h1>
 
       <section className={`${ui.card} mt-6`}>
