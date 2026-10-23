@@ -1,6 +1,6 @@
-# Bitácora de configuración del entorno (P0 a P4)
+# Bitácora de configuración del entorno (P0 a P5)
 
-Registro de lo que se hizo para dejar listo el repositorio nuevo de **Culturismo Natural**, en el orden real en que ocurrió, con los problemas que aparecieron y cómo se resolvieron. Corresponde a los pasos **P0** (entorno operativo), **P1** (repo nuevo y estructura base), **P2** (base de datos del Módulo A con Prisma, sección 11), **P3** (autenticación y control de acceso con Clerk, sección 12) y **P4** (captación y registro por invitación, sección 13) de `docs/plan-desarrollo.md`.
+Registro de lo que se hizo para dejar listo el repositorio nuevo de **Culturismo Natural**, en el orden real en que ocurrió, con los problemas que aparecieron y cómo se resolvieron. Corresponde a los pasos **P0** (entorno operativo), **P1** (repo nuevo y estructura base), **P2** (base de datos del Módulo A con Prisma, sección 11), **P3** (autenticación y control de acceso con Clerk, sección 12), **P4** (captación y registro por invitación, sección 13) y **P5** (profesionales y asignaciones, sección 14) de `docs/plan-desarrollo.md`.
 
 Máquina de trabajo: Windows, PowerShell, Visual Studio Code. Ruta del proyecto: `C:\Proyectos\culturismo-natural`.
 
@@ -19,6 +19,7 @@ Máquina de trabajo: Windows, PowerShell, Visual Studio Code. Ruta del proyecto:
 | Prisma 6 y migración 1 del Módulo A (P2) | Listo | `prisma migrate dev` aplicó `init_modulo_a`; `pnpm db:test` con 27 casos correctos |
 | Clerk en web y API, paneles por rol (P3) | Listo | Pruebas manuales de la sección 12.6: sin sesión, sin perfil, rol correcto y rol equivocado |
 | Captación, solicitudes e invitación (P4) | Listo | Pruebas manuales de la sección 13.6, con una cuenta nueva de correo temporal |
+| Profesionales y asignaciones (P5) | Listo | Pruebas manuales de la sección 14.5, con cuentas `+clerk_test` |
 | Prueba en equipo limpio (RNF-11) | **Por verificar** | Falta clonar en otra carpeta o con otra persona |
 | `packages/shared` | Pendiente | Carpeta creada pero vacía; se llena cuando haya código compartido |
 
@@ -336,7 +337,7 @@ Dos decisiones que quedaron registradas:
 - Al detener `pnpm dev` con `Ctrl + C`, Windows pregunta "¿Desea terminar el trabajo por lotes (S/N)?" y la API muestra `Failed`. Es el comportamiento normal de la terminal al interrumpir; se responde `S`.
 - Probar la guía `docs/guia-instalacion.md` en una carpeta limpia o con otra persona (validación de RNF-11).
 - Dar acceso al repositorio al resto del grupo en GitHub (Settings, Collaborators).
-- ~~Aprobar las decisiones abiertas de `docs/modelo-datos.md` para comenzar el P2~~. Hecho; P2, P3 y P4 completados (secciones 11 a 13). Sigue el **P5** (profesionales y asignaciones).
+- ~~Aprobar las decisiones abiertas de `docs/modelo-datos.md` para comenzar el P2~~. Hecho; P2 a P5 completados (secciones 11 a 14). Sigue el **P6** (suscripción con Stripe).
 
 ## 11. Base de datos del Módulo A con Prisma (P2)
 
@@ -558,3 +559,55 @@ Conviene usar una ventana de incógnito para no mezclar la sesión de ADMIN.
 | Mismo enlace después de canjearlo, sin sesión | "Invitación no válida" |
 | Admin, filtro Aprobadas | "Invitación usada el ..." y sin enlace |
 | `/sign-up` y el enlace "Regístrate" de `/sign-in` | "El registro es solo por invitación" |
+
+## 14. Profesionales y asignaciones (P5)
+
+### 14.1 Decisiones acordadas
+
+| # | Decisión |
+| --- | --- |
+| 1 | El alta de un profesional crea su cuenta en Clerk desde la API (`clerkClient.users.createUser`) con una contraseña aleatoria que nadie conoce; el profesional define la suya con "¿Olvidaste tu contraseña?" en `/sign-in`. Se usa contraseña aleatoria porque Clerk no permite crear usuarios sin contraseña cuando la contraseña es el único método de entrada |
+| 2 | No se puede desactivar a un profesional con clientes asignados; primero se reasignan |
+| 3 | Se adelanta una lista mínima de "Mis clientes" (parte de RF-12) para poder probar el criterio de RF-10 |
+
+### 14.2 API
+
+| Ruta | Acceso | Qué hace |
+| --- | --- | --- |
+| `GET /admin/professionals` | ADMIN | Coaches y nutricionistas con su número de clientes asignados hoy |
+| `POST /admin/professionals` | ADMIN | Crea la cuenta en Clerk, el `Profile` y el `ProfessionalProfile`. Si falla la base, borra la cuenta de Clerk (acción compensatoria). 409 si el correo ya existe |
+| `PATCH /admin/professionals/:id` | ADMIN | Edita datos (no correo ni rol) y activa o desactiva; 409 si se desactiva con clientes |
+| `GET /admin/clients` | ADMIN | Clientes con su coach y su nutricionista vigentes |
+| `PUT /admin/clients/:id/assignments` | ADMIN | `{ role, professionalId }`: valida rol y actividad del profesional; en una transacción cierra la asignación vigente (`ended_at`) y crea la nueva. `null` deja "Sin asignar" |
+| `GET /professional/clients` | COACH, NUTRITIONIST | Solo los clientes con asignación vigente del profesional que llama |
+| `GET /professional/clients/:id` | COACH, NUTRITIONIST | Detalle mínimo; 403 si el cliente no está asignado |
+
+`src/access.ts` tiene `hasActiveAssignment(professionalId, clientId)`: toda ruta futura de profesional que reciba un cliente debe usarla (RNF-02). Las validaciones repetidas pasaron a `src/schemas/common.ts`.
+
+### 14.3 Web
+
+- `/app/admin/profesionales`: alta (tarjeta plegable), edición, activar o desactivar.
+- `/app/admin/clientes`: cada cliente con selectores de coach y nutricionista (solo activos del rol correcto) y píldora "Asignado" o "Asignación incompleta".
+- `/app/coach` y `/app/nutritionist`: "Mis clientes" y el detalle en `/app/<rol>/clientes/[id]`, con "Acceso denegado" si el cliente no es suyo.
+- `src/components/form-field.tsx`: campo de formulario reutilizable (con `id` propio cuando hay varios formularios iguales en la página).
+
+### 14.4 Problemas de P5
+
+| # | Problema | Causa | Solución |
+| --- | --- | --- | --- |
+| 18 | `/app` se vio vacío la primera vez que un profesional entró después de cambiar su contraseña | La sesión todavía se estaba terminando de abrir | Volver a abrir `/app`; redirige bien. Queda como detalle conocido |
+
+### 14.5 Pruebas
+
+| Caso | Resultado |
+| --- | --- |
+| Crear coach y nutricionista con correos `+clerk_test` | Aparecen como Activo, 0 clientes |
+| Crear otro con el mismo correo | "Ya existe una cuenta con este correo." |
+| Profesional entra con "¿Olvidaste tu contraseña?" (código 424242) | Llega a su panel |
+| Profesional inactivo entra | "Acceso denegado" |
+| Asignar coach y nutricionista | "Asignado"; cada profesional suma 1 cliente |
+| Desactivar a un profesional con clientes | Rechazado: "Reasígnalos antes de desactivarlo" |
+| Cambiar de coach | El anterior queda con 0 clientes; el nuevo con 1 |
+| Profesional inactivo en el selector | No aparece |
+| Coach ve "Mis clientes" | Solo su cliente asignado |
+| Se le quita el cliente y abre la dirección del detalle | "Acceso denegado" (RNF-02) |

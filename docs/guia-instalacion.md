@@ -97,6 +97,8 @@ pnpm dev:profile user_TuIdDeClerk ADMIN
 
 Para probar el registro por invitación (`/aplicar` → aprobar en `/app/admin/solicitudes` → abrir el enlace) necesitas un correo distinto al de tu cuenta. Usa un correo temporal o uno inventado con `+clerk_test` (por ejemplo `cliente+clerk_test@example.com`): en modo desarrollo Clerk acepta siempre el código `424242`. Abre el enlace en una ventana de incógnito.
 
+Los coaches y nutricionistas los crea el ADMIN en `/app/admin/profesionales`. Para entrar como uno de ellos, ve a `/sign-in`, escribe su correo y usa **"¿Olvidaste tu contraseña?"** para definir una contraseña (con un correo `+clerk_test`, el código es `424242`).
+
 `http://localhost:4000/` sin `/health` muestra `Cannot GET /`. No es un error: esa ruta no existe.
 
 ## 4. Detener todo

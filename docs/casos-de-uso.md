@@ -159,12 +159,16 @@ Relaciones entre casos de uso mencionadas en el documento: RF-12 depende de RF-1
 - **Actor:** Administrador
 - **Precondiciones:** Sesión iniciada como Administrador.
 - **Flujo principal:**
-  1. El administrador registra o actualiza los datos de un coach o nutricionista.
-  2. Elige un cliente y le asigna un coach y un nutricionista.
-  3. El sistema crea o actualiza el perfil del profesional y la relación cliente–profesional.
+  1. El administrador registra o actualiza los datos de un coach o nutricionista (`/app/admin/profesionales`). Al registrarlo, el sistema crea su cuenta en Clerk; el profesional define su contraseña con "¿Olvidaste tu contraseña?" (acordado en P5).
+  2. Elige un cliente y le asigna un coach y un nutricionista (`/app/admin/clientes`).
+  3. El sistema crea o actualiza el perfil del profesional y la relación cliente–profesional. Al cambiar de profesional, la asignación anterior se cierra (`ended_at`) y se crea una nueva: queda el historial.
   4. El sistema muestra la lista de profesionales y asignaciones.
 - **Flujos alternos:**
+  - 1a. Ya existe una cuenta con ese correo: el sistema lo indica y no registra.
+  - 1b. Desactivar a un profesional con clientes asignados: el sistema lo rechaza; primero hay que reasignarlos (acordado en P5).
+  - 2a. El profesional elegido no tiene el rol correcto o está inactivo: el sistema rechaza la asignación.
   - Acceso denegado si el usuario no es Administrador.
+  - Un profesional que pide los datos de un cliente que no tiene asignado recibe "acceso denegado" (RNF-02).
 - **Postcondiciones:** Cada cliente queda con un coach y un nutricionista; cada profesional ve solo a sus clientes.
 - **Cubre:** RF-10. **Relacionado:** RF-06, RF-12.
 

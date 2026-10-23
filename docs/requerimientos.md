@@ -136,7 +136,7 @@ Reglas de propiedad de datos (RF-06, RF-10, RF-12, RNF-02): el cliente ve solo s
 - **Proceso:** Crea o actualiza el perfil del profesional y la relación cliente–profesional.
 - **Salida:** Lista de profesionales y asignaciones.
 - **Criterio de aceptación:** Cada cliente queda asignado a un coach y a un nutricionista, y cada profesional ve solo a sus clientes.
-- **Observaciones:** Habilita el control de acceso del RF-06.
+- **Observaciones:** Habilita el control de acceso del RF-06. Acordado en P5: el alta crea la cuenta en Clerk y el profesional define su contraseña con "¿Olvidaste tu contraseña?"; no se puede desactivar a un profesional con clientes asignados.
 
 ### Módulo B. Perfil del cliente y entrenamiento
 

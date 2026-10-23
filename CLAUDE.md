@@ -6,7 +6,7 @@ Plataforma web de asesoría personalizada en entrenamiento y nutrición. Proyect
 
 **Estado:** el análisis terminó (documento de requerimientos v1.0 y presentación; al profesor le gustaron la idea y el documento). El desarrollo se hace en un **repositorio nuevo desde cero**, `culturismo-natural`, en `C:\Proyectos` y en GitHub (privado). El profesor aceptó la *idea* del proyecto de un compañero, no su código; el repo `VladFenn22/fitness-naturalCR` queda solo como **referencia de contexto**.
 
-**Completado: P0 a P4** (ver `@docs/plan-desarrollo.md`). Funcionan en local el monorepo pnpm, la API con `/health`, la web con Next.js y PostgreSQL en Docker. El **modelo de datos está aprobado como base de trabajo** (15/10/2026): el equipo resolvió sus 9 decisiones de diseño (ver `@docs/modelo-datos.md`, sección 9). En P2 se instaló Prisma 6 y se aplicó la migración 1 (`init_modulo_a`) con las 7 tablas del Módulo A; sus restricciones se prueban con `pnpm db:test`. En P3 se integró Clerk: la web exige sesión en `/app` y lleva a cada rol a su panel; la API verifica la sesión y el rol con `requireRole` y expone `GET /me`. En P4 se hicieron las páginas públicas, `/aplicar`, la gestión de solicitudes del administrador y el registro por invitación (`/registro`); `/sign-up` quedó cerrado y se aplicó la paleta de la guía de estilos. Registro detallado en `@docs/bitacora-instalacion.md`. **Siguiente: P5** (profesionales y asignaciones).
+**Completado: P0 a P5** (ver `@docs/plan-desarrollo.md`). Funcionan en local el monorepo pnpm, la API con `/health`, la web con Next.js y PostgreSQL en Docker. El **modelo de datos está aprobado como base de trabajo** (15/10/2026): el equipo resolvió sus 9 decisiones de diseño (ver `@docs/modelo-datos.md`, sección 9). En P2 se instaló Prisma 6 y se aplicó la migración 1 (`init_modulo_a`) con las 7 tablas del Módulo A; sus restricciones se prueban con `pnpm db:test`. En P3 se integró Clerk: la web exige sesión en `/app` y lleva a cada rol a su panel; la API verifica la sesión y el rol con `requireRole` y expone `GET /me`. En P4 se hicieron las páginas públicas, `/aplicar`, la gestión de solicitudes del administrador y el registro por invitación (`/registro`); `/sign-up` quedó cerrado y se aplicó la paleta de la guía de estilos. En P5 el administrador da de alta coaches y nutricionistas (la API crea su cuenta en Clerk) y asigna a cada cliente uno de cada uno; la API aplica "cada profesional ve solo a sus clientes" con `hasActiveAssignment` (`src/access.ts`). Registro detallado en `@docs/bitacora-instalacion.md`. **Siguiente: P6** (suscripción con Stripe).
 
 ## Documentación (leer antes de programar)
 
@@ -16,7 +16,7 @@ Plataforma web de asesoría personalizada en entrenamiento y nutrición. Proyect
 - @docs/plan-desarrollo.md: pasos P0 a P18 y entregas del curso.
 - @docs/guia-estilos.md: paleta (azul petróleo + naranja), estados, componentes y tokens de Tailwind 4. **Aplicada en P4** (tokens en `globals.css`, clases en `src/components/ui.ts`); los detalles visuales se revisarán después.
 - @docs/guia-instalacion.md: cómo levantar el proyecto en otro equipo (RNF-11).
-- @docs/bitacora-instalacion.md: qué se hizo en P0 a P4, y los problemas resueltos.
+- @docs/bitacora-instalacion.md: qué se hizo en P0 a P5, y los problemas resueltos.
 
 Usa siempre los nombres exactos de esos archivos para tablas, campos, actores y casos de uso.
 
@@ -64,14 +64,16 @@ El stack lo define el documento de requerimientos (Tabla 3). Versiones:
 
 ```
 apps/api/        Express + TypeScript (src/index.ts, src/auth.ts con requireRole, src/db.ts,
-                 src/routes/ con un Router por recurso, src/schemas/ con Zod) y prisma.config.ts
+                 src/access.ts con hasActiveAssignment, src/routes/ con un Router por recurso,
+                 src/schemas/ con Zod y common.ts compartido) y prisma.config.ts
 apps/api/prisma/ schema.prisma, migrations/ (una por módulo) y tests/ (pruebas SQL de restricciones)
 apps/api/scripts/ Scripts de desarrollo (create-profile.ts)
 apps/web/        Next.js (src/app). src/proxy.ts (Clerk), src/lib/api.ts (llamadas a la API con token),
-                 src/components/ (ui.ts con clases de la guía, role-guard, status-pill).
+                 src/components/ (ui.ts con clases de la guía, form-field, role-guard,
+                 status-pill, my-clients).
                  Público en src/app/(public)/: /, /servicios, /aplicar, /registro.
-                 Privado bajo /app: /app/client, /app/coach, /app/nutritionist,
-                 /app/admin (y /app/admin/solicitudes)
+                 Privado bajo /app: /app/client, /app/coach y /app/nutritionist (con
+                 clientes/[id]), /app/admin (solicitudes, profesionales, clientes)
 packages/shared/ Esquemas Zod compartidos entre web y api (carpeta vacía por ahora)
 docs/            Los documentos de arriba
 docker-compose.yml   PostgreSQL
@@ -87,7 +89,7 @@ No hay `apps/mobile`: la app móvil está descartada. Errores del repo de refere
 - Cambios de esquema **siempre con migración** de Prisma, versionada (RNF-10). Los índices únicos filtrados y los CHECK se escriben a mano en el SQL de la migración: generarla con `--create-only`, revisar el SQL, agregar las reglas y luego aplicarla. Cada migración de módulo lleva su prueba SQL en `apps/api/prisma/tests/`.
 - Validar entradas con **Zod** en la API y dejar restricciones en la base (RNF-12).
 - Secretos solo en variables de entorno; `.env` nunca se sube al repo (RNF-03). Si se agrega una variable, actualizar también `.env.example` sin valores reales. No guardar datos de tarjeta (RNF-04).
-- Toda ruta privada exige sesión y rol; el cliente ve solo lo suyo y el profesional solo a sus clientes (RF-06, RNF-01, RNF-02). En la API, cada ruta privada usa `requireRole(...)`; la revisión de la web (`RoleGuard`) es comodidad, no seguridad. Las páginas privadas cuelgan de `/app`.
+- Toda ruta privada exige sesión y rol; el cliente ve solo lo suyo y el profesional solo a sus clientes (RF-06, RNF-01, RNF-02). En la API, cada ruta privada usa `requireRole(...)`, y toda ruta de profesional que reciba un cliente comprueba `hasActiveAssignment` antes de leer datos; el cliente se identifica con `req.profile`, nunca con un id que mande el navegador. La revisión de la web (`RoleGuard`) es comodidad, no seguridad. Las páginas privadas cuelgan de `/app`.
 - Colores, estados y componentes según `@docs/guia-estilos.md` (los colores de estado se reservan para estados y el color nunca es el único indicador).
 - Interfaz en **español** y responsiva de 360 a 1920 px (RNF-08). **Indicación del profesor: la app debe poder usarse en móvil.** Se resuelve con web responsiva (sin app nativa). Propuesta, no decidido: diseñar *mobile-first* con Tailwind (partir de 360 px y ampliar) y probar cada pantalla en celular.
 - Tablas en inglés PascalCase singular, columnas en snake_case, llaves `uuid`, fechas `timestamptz` (ver `modelo-datos.md`).
@@ -123,6 +125,7 @@ Acuerdos de las conversaciones de análisis (válidos mientras el bloque de arri
 20. **Contenido provisional (P4):** textos de `/` y `/servicios`, precio del plan y aviso de privacidad de la Ley 8968 (RNF-05) en `/aplicar`.
 21. **Propuestas de validación (P4):** formato de WhatsApp (8 a 15 dígitos) y largos máximos de la solicitud. Hoy los máximos están duplicados en la API y en el formulario; se pueden mover a `packages/shared`.
 22. **Correo de invitación:** el administrador copia el enlace a mano; no se envía correo automático (no lo pide RF-03).
+23. **Profesionales (P5):** el correo y el rol de un profesional no se editan (si hay error, se desactiva y se crea otro). No hay aviso automático al profesional cuando se le crea la cuenta: el administrador le indica que use "¿Olvidaste tu contraseña?".
 11. **Citas (RF-28):** qué transiciones de estado son válidas (por ejemplo, desde CANCELED).
 12. **Check-in:** `avg_daily_steps` es el promedio diario (decidido). Los rangos de peso, cintura y altura siguen siendo propuestos, no definidos.
 13. **Fotos del check-in:** dónde se almacenan los archivos (la base solo guarda la referencia).

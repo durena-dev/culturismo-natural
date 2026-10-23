@@ -23,7 +23,8 @@ Estado actual (15/10/2026):
 - El **modelo de datos está aprobado como base de trabajo** (15/10/2026), con sus 9 decisiones de diseño resueltas (ver `@docs/modelo-datos.md`, sección 9).
 - **P2 completado** (octubre de 2026): Prisma 6.19.3 instalado, migración 1 (`init_modulo_a`) aplicada con las 7 tablas del Módulo A, y las restricciones probadas con `pnpm db:test` (27 casos correctos). Detalle en `@docs/bitacora-instalacion.md`, sección 11.
 - **P3 completado** (octubre de 2026): Clerk en la web (`/sign-in`, `/sign-up`, `/app` protegida) y en la API (`requireRole`, `GET /me`), con paneles por rol bajo `/app`. Detalle en `@docs/bitacora-instalacion.md`, sección 12.
-- **P4 completado** (octubre de 2026): páginas públicas, formulario `/aplicar`, gestión de solicitudes del administrador y canje de invitación en `/registro`; `/sign-up` cerrado. Se aplicó la paleta de `@docs/guia-estilos.md`. Detalle en `@docs/bitacora-instalacion.md`, sección 13. **Siguiente paso: P5.**
+- **P4 completado** (octubre de 2026): páginas públicas, formulario `/aplicar`, gestión de solicitudes del administrador y canje de invitación en `/registro`; `/sign-up` cerrado. Se aplicó la paleta de `@docs/guia-estilos.md`. Detalle en `@docs/bitacora-instalacion.md`, sección 13.
+- **P5 completado** (octubre de 2026): alta y edición de coaches y nutricionistas, asignación de cada cliente con historial, y la regla "cada profesional ve solo a sus clientes" en la API (`hasActiveAssignment`), con una lista mínima de "Mis clientes" (adelanto de RF-12). Detalle en `@docs/bitacora-instalacion.md`, sección 14. **Siguiente paso: P6.**
 
 ## 2. Reglas para ordenar el trabajo
 
@@ -73,13 +74,13 @@ Estado actual (15/10/2026):
 
 **P4. Captación y registro por invitación.** **Completado.** Páginas públicas `/` y `/servicios`; formulario `/aplicar`; lista de solicitudes y aprobación para el Administrador con generación de token; canje del token. *Cubre:* RF-01, RF-02, RF-03, RF-04. *Listo cuando:* una solicitud válida se crea en estado "nuevo", el administrador la aprueba y obtiene un enlace, y ese enlace se puede usar una sola vez.
 
-**P5. Profesionales y asignaciones.** Alta de coaches y nutricionistas y asignación de cada cliente. Desde aquí se aplica en la API la regla "cada profesional ve solo a sus clientes". *Cubre:* RF-10. *Listo cuando:* cada cliente queda con un coach y un nutricionista.
+**P5. Profesionales y asignaciones.** **Completado.** Alta de coaches y nutricionistas y asignación de cada cliente. Desde aquí se aplica en la API la regla "cada profesional ve solo a sus clientes". *Cubre:* RF-10. *Listo cuando:* cada cliente queda con un coach y un nutricionista.
 
 **P6. Suscripción con Stripe.** Sesión de pago en modo suscripción (modo pruebas), páginas de éxito y cancelación, webhook con verificación de firma, y `/app/client/billing`. Requiere cargar un `Plan` (precio y `stripe_price_id` por definir). *Cubre:* RF-07, RF-08, RF-09. *Listo cuando:* un evento firmado actualiza la suscripción, uno con firma inválida se rechaza, y el cliente ve "activa" o "inactiva" con su fecha de renovación.
 
 **P7. Base de datos del Módulo B.** `ClientProfile`, `Exercise`, `TrainingPlan`, `TrainingDay`, `TrainingExercise`, `WorkoutLog`, `WorkoutLogSet`; migración 2 con el índice de un solo plan activo y los CHECK de rangos; carga inicial de `Exercise`.
 
-**P8. Perfil del cliente y clientes asignados.** Flujo `/onboarding` y edición de perfil con validación de rangos; lista de clientes asignados para coach y nutricionista. *Cubre:* RF-11, RF-12.
+**P8. Perfil del cliente y clientes asignados.** Flujo `/onboarding` y edición de perfil con validación de rangos; lista de clientes asignados para coach y nutricionista (la versión mínima, con nombre y correo, ya existe desde P5; aquí se agrega el perfil y el estado). *Cubre:* RF-11, RF-12.
 
 **P9. Plan de entrenamiento.** El coach crea el plan (días, ejercicios, series, repeticiones, RIR, descanso, tempo, notas), la API desactiva el plan anterior y el cliente consulta su plan activo. *Cubre:* RF-13, RF-14. *Listo cuando:* queda un único plan activo por cliente y, si no hay plan, se informa.
 

@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState } from "react";
 import { ui } from "@/components/ui";
+import { FormField } from "@/components/form-field";
 import { submitLead, type ApplyState } from "./actions";
 
 const initialState: ApplyState = { status: "idle" };
@@ -29,6 +30,12 @@ export function ApplyForm() {
     );
   }
 
+  const field = (name: string) => ({
+    name,
+    defaultValue: state.values?.[name] ?? "",
+    error: state.fieldErrors?.[name]?.[0],
+  });
+
   // noValidate: los errores por campo los da la API, igual para todos los clientes.
   return (
     <form action={formAction} noValidate className="grid gap-5">
@@ -38,36 +45,33 @@ export function ApplyForm() {
         </p>
       )}
 
-      <Field state={state} name="fullName" label="Nombre completo" max={MAX.fullName} required />
-      <Field state={state} name="email" label="Correo" type="email" max={MAX.email} required />
-      <Field
-        state={state}
-        name="whatsapp"
+      <FormField {...field("fullName")} label="Nombre completo" max={MAX.fullName} required />
+      <FormField {...field("email")} label="Correo" type="email" max={MAX.email} required />
+      <FormField
+        {...field("whatsapp")}
         label="WhatsApp"
         type="tel"
         max={MAX.whatsapp}
         hint="Por ejemplo +506 8888 8888"
         required
       />
-      <Field state={state} name="goal" label="Objetivo" max={MAX.long} multiline required />
-      <Field
-        state={state}
-        name="experience"
+      <FormField {...field("goal")} label="Objetivo" max={MAX.long} multiline required />
+      <FormField
+        {...field("experience")}
         label="Experiencia entrenando"
         max={MAX.long}
         multiline
         required
       />
-      <Field
-        state={state}
-        name="availability"
+      <FormField
+        {...field("availability")}
         label="Disponibilidad (días y horarios)"
         max={MAX.long}
         multiline
         required
       />
-      <Field state={state} name="injuries" label="Lesiones" max={MAX.optional} multiline />
-      <Field state={state} name="message" label="Mensaje" max={MAX.optional} multiline />
+      <FormField {...field("injuries")} label="Lesiones" max={MAX.optional} multiline />
+      <FormField {...field("message")} label="Mensaje" max={MAX.optional} multiline />
 
       {/* RNF-05 (Ley N.º 8968). TEXTO PROVISIONAL: el aviso legal no está definido. */}
       <p className="text-sm text-neutral-500">
@@ -79,74 +83,5 @@ export function ApplyForm() {
         {pending ? "Enviando..." : "Enviar solicitud"}
       </button>
     </form>
-  );
-}
-
-function Field({
-  state,
-  name,
-  label,
-  max,
-  hint,
-  type = "text",
-  multiline = false,
-  required = false,
-}: {
-  state: ApplyState;
-  name: string;
-  label: string;
-  max: number;
-  hint?: string;
-  type?: string;
-  multiline?: boolean;
-  required?: boolean;
-}) {
-  const initial = state.values?.[name] ?? "";
-  const [length, setLength] = useState(initial.length);
-  const error = state.fieldErrors?.[name]?.[0];
-  const errorId = `${name}-error`;
-  const hintId = `${name}-hint`;
-
-  const common = {
-    id: name,
-    name,
-    maxLength: max,
-    defaultValue: initial,
-    onChange: (
-      event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    ) => setLength(event.target.value.length),
-    "aria-invalid": error ? true : undefined,
-    "aria-describedby": error ? errorId : hint ? hintId : undefined,
-    className: `${ui.input} ${error ? ui.inputError : ""}`,
-  };
-
-  return (
-    <div>
-      <label htmlFor={name} className={ui.label}>
-        {label}
-        {required ? " *" : " (opcional)"}:
-      </label>
-      {multiline ? <textarea rows={3} {...common} /> : <input type={type} {...common} />}
-      <div className="mt-1 flex justify-between gap-2 text-sm">
-        <span>
-          {error ? (
-            <span id={errorId} className="text-danger">
-              {error}
-            </span>
-          ) : (
-            hint && (
-              <span id={hintId} className="text-neutral-500">
-                {hint}
-              </span>
-            )
-          )}
-        </span>
-        {multiline && (
-          <span className="shrink-0 text-neutral-500">
-            {length}/{max}
-          </span>
-        )}
-      </div>
-    </div>
   );
 }

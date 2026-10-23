@@ -4,6 +4,9 @@ import { requireRole } from "./auth";
 import { leadsRouter } from "./routes/leads";
 import { adminLeadsRouter } from "./routes/admin-leads";
 import { invitationsRouter } from "./routes/invitations";
+import { adminProfessionalsRouter } from "./routes/admin-professionals";
+import { adminClientsRouter } from "./routes/admin-clients";
+import { professionalRouter } from "./routes/professional";
 
 const app = express();
 const port = Number(process.env.PORT ?? 4000);
@@ -34,6 +37,15 @@ app.use("/invitations", invitationsRouter);
 
 // Solo ADMIN: gestión de solicitudes (RF-03).
 app.use("/admin/leads", adminLeadsRouter);
+
+// Solo ADMIN: coaches y nutricionistas (RF-10).
+app.use("/admin/professionals", adminProfessionalsRouter);
+
+// Solo ADMIN: clientes y sus asignaciones (RF-10).
+app.use("/admin/clients", adminClientsRouter);
+
+// Coach y nutricionista: solo sus clientes asignados (RF-10, RNF-02).
+app.use("/professional", professionalRouter);
 
 app.listen(port, () => {
   console.log(`API escuchando en http://localhost:${port}`);
