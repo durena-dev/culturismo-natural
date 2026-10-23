@@ -6,7 +6,7 @@ Plataforma web de asesoría personalizada en entrenamiento y nutrición. Proyect
 
 **Estado:** el análisis terminó (documento de requerimientos v1.0 y presentación; al profesor le gustaron la idea y el documento). El desarrollo se hace en un **repositorio nuevo desde cero**, `culturismo-natural`, en `C:\Proyectos` y en GitHub (privado). El profesor aceptó la *idea* del proyecto de un compañero, no su código; el repo `VladFenn22/fitness-naturalCR` queda solo como **referencia de contexto**.
 
-**Completado: P0 a P5** (ver `@docs/plan-desarrollo.md`). Funcionan en local el monorepo pnpm, la API con `/health`, la web con Next.js y PostgreSQL en Docker. El **modelo de datos está aprobado como base de trabajo** (15/10/2026): el equipo resolvió sus 9 decisiones de diseño (ver `@docs/modelo-datos.md`, sección 9). En P2 se instaló Prisma 6 y se aplicó la migración 1 (`init_modulo_a`) con las 7 tablas del Módulo A; sus restricciones se prueban con `pnpm db:test`. En P3 se integró Clerk: la web exige sesión en `/app` y lleva a cada rol a su panel; la API verifica la sesión y el rol con `requireRole` y expone `GET /me`. En P4 se hicieron las páginas públicas, `/aplicar`, la gestión de solicitudes del administrador y el registro por invitación (`/registro`); `/sign-up` quedó cerrado y se aplicó la paleta de la guía de estilos. En P5 el administrador da de alta coaches y nutricionistas (la API crea su cuenta en Clerk) y asigna a cada cliente uno de cada uno; la API aplica "cada profesional ve solo a sus clientes" con `hasActiveAssignment` (`src/access.ts`). Registro detallado en `@docs/bitacora-instalacion.md`. **Siguiente: P6** (suscripción con Stripe).
+**Completado: P0 a P6** (ver `@docs/plan-desarrollo.md`). Funcionan en local el monorepo pnpm, la API con `/health`, la web con Next.js y PostgreSQL en Docker. El **modelo de datos está aprobado como base de trabajo** (15/10/2026): el equipo resolvió sus 9 decisiones de diseño (ver `@docs/modelo-datos.md`, sección 9). En P2 se instaló Prisma 6 y se aplicó la migración 1 (`init_modulo_a`) con las 7 tablas del Módulo A; sus restricciones se prueban con `pnpm db:test`. En P3 se integró Clerk: la web exige sesión en `/app` y lleva a cada rol a su panel; la API verifica la sesión y el rol con `requireRole` y expone `GET /me`. En P4 se hicieron las páginas públicas, `/aplicar`, la gestión de solicitudes del administrador y el registro por invitación (`/registro`); `/sign-up` quedó cerrado y se aplicó la paleta de la guía de estilos. En P5 el administrador da de alta coaches y nutricionistas (la API crea su cuenta en Clerk) y asigna a cada cliente uno de cada uno; la API aplica "cada profesional ve solo a sus clientes" con `hasActiveAssignment` (`src/access.ts`). En P6 el cliente paga con Stripe Checkout (modo de prueba), un webhook firmado crea y actualiza `Subscription`, y sin suscripción activa el cliente solo puede ver, pagar y completar su perfil (`requireActiveSubscription`). Registro detallado en `@docs/bitacora-instalacion.md`. **Siguiente:** un paso corto de **navegación** (menú por rol y botón "Volver") y luego **P7** (base de datos del Módulo B).
 
 ## Documentación (leer antes de programar)
 
@@ -16,7 +16,7 @@ Plataforma web de asesoría personalizada en entrenamiento y nutrición. Proyect
 - @docs/plan-desarrollo.md: pasos P0 a P18 y entregas del curso.
 - @docs/guia-estilos.md: paleta (azul petróleo + naranja), estados, componentes y tokens de Tailwind 4. **Aplicada en P4** (tokens en `globals.css`, clases en `src/components/ui.ts`); los detalles visuales se revisarán después.
 - @docs/guia-instalacion.md: cómo levantar el proyecto en otro equipo (RNF-11).
-- @docs/bitacora-instalacion.md: qué se hizo en P0 a P5, y los problemas resueltos.
+- @docs/bitacora-instalacion.md: qué se hizo en P0 a P6, y los problemas resueltos.
 
 Usa siempre los nombres exactos de esos archivos para tablas, campos, actores y casos de uso.
 
@@ -32,6 +32,8 @@ pnpm db:down                 # apaga la base de datos (no borra los datos)
 pnpm db:test                 # prueba las restricciones del Módulo A (BEGIN ... ROLLBACK)
 pnpm db:studio               # Prisma Studio para ver los datos
 pnpm dev:profile <clerk_user_id> <ROL>  # solo desarrollo: crea o cambia el Profile de un usuario de Clerk
+pnpm dev:plan <price_id>     # crea o actualiza la fila de Plan leyendo el precio desde Stripe
+C:\Tools\stripe\stripe.exe listen --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted --forward-to localhost:4000/stripe/webhook  # ventana aparte al probar pagos
 pnpm --filter @culturismo/api exec prisma migrate dev --create-only --name <nombre>  # nueva migración sin aplicar
 pnpm --filter @culturismo/api typecheck
 pnpm --filter @culturismo/web lint
@@ -55,7 +57,7 @@ El stack lo define el documento de requerimientos (Tabla 3). Versiones:
 - Base de datos: **PostgreSQL 16** en Docker (contenedor `culturismo_db`, base `culturismo`, volumen `db_data`). Instalado. **Prisma 6.19.3** (`schema.prisma` clásico, `prisma migrate dev`). Instalado en `apps/api`; `prisma.config.ts` carga el `.env` de la raíz con `dotenv`, porque con ese archivo Prisma no lee `.env` por su cuenta. Las llaves `uuid` las genera la base (`gen_random_uuid()`).
 - Autenticación: **Clerk**, instalado en P3: `@clerk/nextjs` 7.9.15 (Clerk Core 3: usar `<Show when="signed-in">`, no `<SignedIn>`; `createRouteMatcher` está obsoleto, revisar la sesión en cada página o layout), `@clerk/localizations` (español) y `@clerk/express` 2.1.78 (`clerkMiddleware()` + `getAuth()`; `requireAuth` está obsoleto). El rol vive solo en `Profile.role`; Clerk solo identifica a la persona.
 - Validación: **Zod 4.6.7**, instalado en `apps/api` en P4 (esquemas en `src/schemas/`; errores por campo con `z.flattenError`).
-- Pagos: **Stripe 20** (modo pruebas). Todavía no instalado.
+- Pagos: **Stripe 20.4.1** (`stripe` en `apps/api`, API `2026-02-25.clover`), modo de prueba (sandbox), instalado en P6. Stripe Checkout en modo suscripción: la web no habla con Stripe y no se usa publishable key. En esta versión `current_period_end` está en `subscription.items.data[0]`, no en la suscripción. Variables: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (de `stripe listen`) y `WEB_URL`. Webhooks en local con la **Stripe CLI** 1.55.1 en `C:\Tools\stripe`. Tarjeta de prueba `4242 4242 4242 4242`.
 - Carga del `.env` de la raíz: la API con `--env-file` de Node en sus scripts; la web con `dotenv-cli` (`dotenv -e ../../.env -- next dev -p 3000`). En la web no sirven `loadEnvConfig` (caché) ni `node --env-file` (Next lo rechaza en `NODE_OPTIONS`), y el `-p 3000` evita que Next tome el `PORT` de la API.
 - PDF: `pdfmake` o `@react-pdf/renderer` (sin decidir).
 - Node.js: la máquina de desarrollo usa v24.21.0. Editor: Visual Studio Code. Git y GitHub.
@@ -64,16 +66,18 @@ El stack lo define el documento de requerimientos (Tabla 3). Versiones:
 
 ```
 apps/api/        Express + TypeScript (src/index.ts, src/auth.ts con requireRole, src/db.ts,
-                 src/access.ts con hasActiveAssignment, src/routes/ con un Router por recurso,
-                 src/schemas/ con Zod y common.ts compartido) y prisma.config.ts
+                 src/access.ts con hasActiveAssignment, src/subscription.ts con
+                 requireActiveSubscription, src/stripe.ts, src/routes/ con un Router por recurso
+                 y el webhook de Stripe, src/schemas/ con Zod y common.ts compartido) y prisma.config.ts
 apps/api/prisma/ schema.prisma, migrations/ (una por módulo) y tests/ (pruebas SQL de restricciones)
-apps/api/scripts/ Scripts de desarrollo (create-profile.ts)
+apps/api/scripts/ Scripts de desarrollo (create-profile.ts, create-plan.ts)
 apps/web/        Next.js (src/app). src/proxy.ts (Clerk), src/lib/api.ts (llamadas a la API con token),
                  src/components/ (ui.ts con clases de la guía, form-field, role-guard,
                  status-pill, my-clients).
                  Público en src/app/(public)/: /, /servicios, /aplicar, /registro.
-                 Privado bajo /app: /app/client, /app/coach y /app/nutritionist (con
-                 clientes/[id]), /app/admin (solicitudes, profesionales, clientes)
+                 Privado bajo /app: /app/client (y billing, billing/exito, billing/cancelado),
+                 /app/coach y /app/nutritionist (con clientes/[id]),
+                 /app/admin (solicitudes, profesionales, clientes)
 packages/shared/ Esquemas Zod compartidos entre web y api (carpeta vacía por ahora)
 docs/            Los documentos de arriba
 docker-compose.yml   PostgreSQL
@@ -120,11 +124,13 @@ Acuerdos de las conversaciones de análisis (válidos mientras el bloque de arri
 7. **Equipo:** nombres de los integrantes y quién es Product Owner y Scrum Master están "por asignar".
 8. **Librería de PDF:** `pdfmake` o `@react-pdf/renderer`.
 9. **Versión de Prisma: resuelto en P2.** Se instaló Prisma 6.19.3 fijando `prisma@6` (no el CLI 8.0.0-rc del laboratorio). Sigue sin definirse una versión mínima de Node.
-10. **Plan de suscripción:** precio, moneda y `stripe_price_id` sin definir. El primer `ADMIN` en **desarrollo** se crea con `pnpm dev:profile` (P3); en **producción** sigue sin definirse.
+10. **Plan de suscripción:** en P6 se cargó un plan **provisional**, "Plan mensual", 25 USD al mes (`price_1UTWVoIPzpp5A3CxtLLXwEiC`, sandbox). Falta el precio y la moneda definitivos antes de la presentación. El primer `ADMIN` en **desarrollo** se crea con `pnpm dev:profile` (P3); en **producción** sigue sin definirse.
 19. **Resuelto en P4:** `/sign-up` ya no registra; el registro es solo por `/registro?token=...` y exige que el correo de la cuenta coincida con el de la solicitud.
 20. **Contenido provisional (P4):** textos de `/` y `/servicios`, precio del plan y aviso de privacidad de la Ley 8968 (RNF-05) en `/aplicar`.
 21. **Propuestas de validación (P4):** formato de WhatsApp (8 a 15 dígitos) y largos máximos de la solicitud. Hoy los máximos están duplicados en la API y en el formulario; se pueden mover a `packages/shared`.
 22. **Correo de invitación:** el administrador copia el enlace a mano; no se envía correo automático (no lo pide RF-03).
+24. **Resuelto en P6:** sin suscripción activa el cliente solo ve, paga y completa su perfil (la API bloquea los registros con `requireActiveSubscription`, a usar desde P8); PAST_DUE conserva el acceso. El cliente no cancela desde la app (se hace en el panel de Stripe). El webhook de producción y su secreto se definen al desplegar.
+25. **Navegación:** falta un menú por rol en `/app` y un botón "Volver" a la vista de arriba (no al historial del navegador). Va como paso propio antes de P7.
 23. **Profesionales (P5):** el correo y el rol de un profesional no se editan (si hay error, se desactiva y se crea otro). No hay aviso automático al profesional cuando se le crea la cuenta: el administrador le indica que use "¿Olvidaste tu contraseña?".
 11. **Citas (RF-28):** qué transiciones de estado son válidas (por ejemplo, desde CANCELED).
 12. **Check-in:** `avg_daily_steps` es el promedio diario (decidido). Los rangos de peso, cintura y altura siguen siendo propuestos, no definidos.

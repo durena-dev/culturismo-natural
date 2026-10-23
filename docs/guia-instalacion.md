@@ -97,6 +97,25 @@ pnpm dev:profile user_TuIdDeClerk ADMIN
 
 Para probar el registro por invitación (`/aplicar` → aprobar en `/app/admin/solicitudes` → abrir el enlace) necesitas un correo distinto al de tu cuenta. Usa un correo temporal o uno inventado con `+clerk_test` (por ejemplo `cliente+clerk_test@example.com`): en modo desarrollo Clerk acepta siempre el código `424242`. Abre el enlace en una ventana de incógnito.
 
+### Pagos con Stripe (modo de prueba)
+
+Para probar la suscripción del cliente (`/app/client/billing`) hacen falta, además de lo anterior:
+
+1. En `.env`: `STRIPE_SECRET_KEY` (de la cuenta de Stripe del grupo, sandbox → Developers → API keys) y `WEB_URL=http://localhost:3000`.
+2. Cargar el plan en tu base, una vez: `pnpm dev:plan <price_id>` (pide el Price ID a quien administra Stripe).
+3. Instalar la **Stripe CLI**: descarga `stripe_<versión>_windows_x86_64.zip` de https://github.com/stripe/stripe-cli/releases/latest, extráelo en `C:\Tools\stripe` y ejecuta `C:\Tools\stripe\stripe.exe login`.
+4. Mientras pruebas pagos, en una ventana aparte:
+
+```
+C:\Tools\stripe\stripe.exe listen --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted --forward-to localhost:4000/stripe/webhook
+```
+
+La primera vez copia el `whsec_...` que muestra a tu `.env` como `STRIPE_WEBHOOK_SECRET` y reinicia `pnpm dev`.
+
+5. Paga con la tarjeta de prueba `4242 4242 4242 4242`, cualquier fecha futura y CVC `123`. No se cobra dinero real.
+
+Sin `stripe listen` corriendo, el pago se hace en Stripe pero tu base no se entera y la suscripción queda "inactiva".
+
 Los coaches y nutricionistas los crea el ADMIN en `/app/admin/profesionales`. Para entrar como uno de ellos, ve a `/sign-in`, escribe su correo y usa **"¿Olvidaste tu contraseña?"** para definir una contraseña (con un correo `+clerk_test`, el código es `424242`).
 
 `http://localhost:4000/` sin `/health` muestra `Cannot GET /`. No es un error: esa ruta no existe.
@@ -161,6 +180,8 @@ Reglas básicas del repositorio:
 | `P1001: Can't reach database server` al correr `pnpm db:migrate` | La base no está levantada o `DATABASE_URL` tiene otro puerto | `pnpm db:up` y revisa que `DATABASE_URL` en `.env` use `localhost:5433` |
 | `P1000: Authentication failed` | La clave de `DATABASE_URL` no coincide con `POSTGRES_PASSWORD` | Usa la misma clave en las dos líneas del `.env` |
 | `Clerk keys are missing from your environment` | Faltan las claves de Clerk en `.env` | Revisa las tres variables `..._CLERK_...` del `.env` de la raíz |
+| Pagaste y la suscripción sigue "inactiva" | No está corriendo `stripe listen`, o falta `STRIPE_WEBHOOK_SECRET` | Arranca `stripe listen` (sección 3), revisa el `.env` y reinicia `pnpm dev`. Ese pago no se recupera solo: cancélalo en el panel de Stripe y vuelve a suscribirte |
+| `Falta STRIPE_SECRET_KEY` al pagar o al correr `pnpm dev:plan` | No está la clave en `.env` | Agrégala y reinicia |
 | `/app` muestra "Acceso denegado" | Tu usuario de Clerk no tiene `Profile` en tu base local | `pnpm dev:profile <tu Id de Clerk> <ROL>` (ver sección 3) |
 | Error al arrancar por puerto 3000 o 4000 ocupado | Hay otro programa o una copia anterior corriendo | Cierra la terminal anterior con `Ctrl + C` o cambia el puerto con la variable `PORT` |
 

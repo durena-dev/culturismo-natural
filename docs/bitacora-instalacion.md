@@ -1,6 +1,6 @@
-# Bitácora de configuración del entorno (P0 a P5)
+# Bitácora de configuración del entorno (P0 a P6)
 
-Registro de lo que se hizo para dejar listo el repositorio nuevo de **Culturismo Natural**, en el orden real en que ocurrió, con los problemas que aparecieron y cómo se resolvieron. Corresponde a los pasos **P0** (entorno operativo), **P1** (repo nuevo y estructura base), **P2** (base de datos del Módulo A con Prisma, sección 11), **P3** (autenticación y control de acceso con Clerk, sección 12), **P4** (captación y registro por invitación, sección 13) y **P5** (profesionales y asignaciones, sección 14) de `docs/plan-desarrollo.md`.
+Registro de lo que se hizo para dejar listo el repositorio nuevo de **Culturismo Natural**, en el orden real en que ocurrió, con los problemas que aparecieron y cómo se resolvieron. Corresponde a los pasos **P0** (entorno operativo), **P1** (repo nuevo y estructura base), **P2** (base de datos del Módulo A con Prisma, sección 11), **P3** (autenticación y control de acceso con Clerk, sección 12), **P4** (captación y registro por invitación, sección 13), **P5** (profesionales y asignaciones, sección 14) y **P6** (suscripción con Stripe, sección 15) de `docs/plan-desarrollo.md`.
 
 Máquina de trabajo: Windows, PowerShell, Visual Studio Code. Ruta del proyecto: `C:\Proyectos\culturismo-natural`.
 
@@ -20,6 +20,7 @@ Máquina de trabajo: Windows, PowerShell, Visual Studio Code. Ruta del proyecto:
 | Clerk en web y API, paneles por rol (P3) | Listo | Pruebas manuales de la sección 12.6: sin sesión, sin perfil, rol correcto y rol equivocado |
 | Captación, solicitudes e invitación (P4) | Listo | Pruebas manuales de la sección 13.6, con una cuenta nueva de correo temporal |
 | Profesionales y asignaciones (P5) | Listo | Pruebas manuales de la sección 14.5, con cuentas `+clerk_test` |
+| Suscripción con Stripe (P6) | Listo | Pruebas de la sección 15.7: pago con tarjeta de prueba, firma falsa rechazada, cancelación y nueva suscripción |
 | Prueba en equipo limpio (RNF-11) | **Por verificar** | Falta clonar en otra carpeta o con otra persona |
 | `packages/shared` | Pendiente | Carpeta creada pero vacía; se llena cuando haya código compartido |
 
@@ -337,7 +338,7 @@ Dos decisiones que quedaron registradas:
 - Al detener `pnpm dev` con `Ctrl + C`, Windows pregunta "¿Desea terminar el trabajo por lotes (S/N)?" y la API muestra `Failed`. Es el comportamiento normal de la terminal al interrumpir; se responde `S`.
 - Probar la guía `docs/guia-instalacion.md` en una carpeta limpia o con otra persona (validación de RNF-11).
 - Dar acceso al repositorio al resto del grupo en GitHub (Settings, Collaborators).
-- ~~Aprobar las decisiones abiertas de `docs/modelo-datos.md` para comenzar el P2~~. Hecho; P2 a P5 completados (secciones 11 a 14). Sigue el **P6** (suscripción con Stripe).
+- ~~Aprobar las decisiones abiertas de `docs/modelo-datos.md` para comenzar el P2~~. Hecho; P2 a P6 completados (secciones 11 a 15). Sigue un paso corto de **navegación** y luego el **P7** (base de datos del Módulo B).
 
 ## 11. Base de datos del Módulo A con Prisma (P2)
 
@@ -611,3 +612,75 @@ Conviene usar una ventana de incógnito para no mezclar la sesión de ADMIN.
 | Profesional inactivo en el selector | No aparece |
 | Coach ve "Mis clientes" | Solo su cliente asignado |
 | Se le quita el cliente y abre la dirección del detalle | "Acceso denegado" (RNF-02) |
+
+## 15. Suscripción con Stripe (P6)
+
+### 15.1 Decisiones
+
+| # | Decisión |
+| --- | --- |
+| 1 | El plan se carga desde Stripe con `pnpm dev:plan <price_id>` (nombre, monto, moneda y periodo leídos de Stripe) |
+| 2 | Sin suscripción activa: ver el panel, pagar y completar el perfil, pero no registrar nada (`requireActiveSubscription`, para P8 en adelante). PAST_DUE conserva el acceso. Cancelada al final del periodo: activa hasta esa fecha |
+| 3 | El cliente no cancela desde la app; se cancela en el panel de Stripe |
+| 4 | Variable `WEB_URL` (no secreta) para las direcciones de regreso desde Stripe |
+| 5 | Plan provisional: "Plan mensual", 25 USD al mes (primero se probó con 1 USD y se cambió en el mismo precio, que aún no tenía suscripciones) |
+
+### 15.2 Cuenta de Stripe
+
+1. Registro en dashboard.stripe.com sin activar la cuenta (no hace falta para el modo de prueba). Nombre del negocio: "Culturismo Natural". Uso: "Create subscriptions", tipo "Services", sin productos extra, configuración en el panel.
+2. **Sandbox** → Developers → API keys → **Secret key** (`sk_test_...`) en `.env` como `STRIPE_SECRET_KEY`. No se usa la publishable key: con Stripe Checkout la web no habla con Stripe.
+3. Product catalog → producto "Plan mensual" con precio recurrente mensual en USD → su **Price ID** (`price_...`, no el `prod_...` del producto).
+
+### 15.3 Stripe CLI (para recibir webhooks en local)
+
+1. Descargar `stripe_<versión>_windows_x86_64.zip` de https://github.com/stripe/stripe-cli/releases/latest y extraerlo en `C:\Tools\stripe` (se usó la 1.55.1).
+2. `C:\Tools\stripe\stripe.exe login`: autorizar en el navegador **solo el sandbox**, comprobando que el código coincida.
+3. En una ventana aparte, mientras se prueba:
+
+```
+C:\Tools\stripe\stripe.exe listen --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted --forward-to localhost:4000/stripe/webhook
+```
+
+Muestra el **webhook signing secret** (`whsec_...`), que va en `.env` como `STRIPE_WEBHOOK_SECRET`. No cambia entre ejecuciones en la misma computadora. En producción se usará otro, creado en el panel de Stripe.
+
+### 15.4 API
+
+`pnpm --filter @culturismo/api add stripe@20` (quedó 20.4.1, API de Stripe `2026-02-25.clover`).
+
+| Pieza | Qué hace |
+| --- | --- |
+| `src/stripe.ts` | `getStripe()`: cliente de Stripe creado al primer uso (la API arranca aunque falte la clave) |
+| `scripts/create-plan.ts` (`pnpm dev:plan`) | Lee el precio y su producto de Stripe y crea o actualiza la fila de `Plan` |
+| `src/subscription.ts` | `ACCESS_STATUSES` (ACTIVE, PAST_DUE), `currentSubscription` y `requireActiveSubscription` |
+| `GET /client/subscription` (CLIENT) | Estado, fecha de renovación, si tiene acceso y planes activos |
+| `POST /client/subscription/checkout` (CLIENT) | Crea la sesión de Checkout (modo suscripción, `metadata` con cliente y plan en la suscripción); 409 si ya tiene una activa; reutiliza el cliente de Stripe si ya pagó antes |
+| `POST /stripe/webhook` (público, firmado) | Va **antes** de `express.json()` con `express.raw`, porque la firma se verifica sobre el cuerpo crudo. Verifica la firma (400 si no), ignora eventos ya procesados, vuelve a leer la suscripción desde Stripe y, en una transacción, guarda el evento en `StripeEvent` y hace upsert de `Subscription` |
+
+### 15.5 Web
+
+- `/app/client/billing`: "Estado: activa/inactiva", píldora del estado, plan, "Se renueva el ..." o "Se cancela el ...", aviso de pago vencido y, sin acceso, el plan con el botón "Suscribirme" (Server Action que redirige a Stripe).
+- `/app/client/billing/exito` y `/cancelado`: regreso desde Stripe. La de éxito no activa nada.
+- Panel del cliente: aviso amarillo "Tu suscripción no está activa" con el botón "Suscribirme".
+- `src/lib/subscription.ts` (consulta y formato de precio y fecha) y `SubscriptionStatusPill` en `status-pill.tsx`.
+
+### 15.6 Problemas y notas de P6
+
+| # | Problema o nota | Causa | Solución |
+| --- | --- | --- | --- |
+| 19 | El primer precio salió en 1.00 USD | Se creó así a propósito | Se cambió a 25 USD en el mismo precio y se volvió a correr `pnpm dev:plan` |
+| 20 | Se copió el `prod_...` en lugar del `price_...` | Un producto puede tener varios precios | Abrir el producto y copiar el id del precio |
+| 21 | El correo temporal del cliente de prueba caducó y no se recordaba la contraseña | Correo de tempmail | Crear un cliente nuevo con un correo `+clerk_test` (código 424242) y anotar la contraseña |
+| 22 | La CLI usa una versión de API más nueva (`2026-09-30.endive`) que el SDK | Versiones distintas | No afecta: del evento solo se lee id, tipo y suscripción; la suscripción se vuelve a pedir con el SDK |
+| 23 | La navegación entre vistas es "a pura URL" y el botón Atrás sigue el historial | No hay menú ni ruta de regreso | Paso propio de navegación antes de P7 |
+
+### 15.7 Pruebas
+
+| Caso | Resultado |
+| --- | --- |
+| Cliente sin suscripción | Aviso amarillo en el panel; billing "inactiva" con el plan de 25 USD |
+| Ir a Stripe y volver sin pagar | "Pago no completado" |
+| Pagar con `4242 4242 4242 4242` | "¡Gracias por tu pago!"; la CLI muestra los eventos con `[200]`; billing "activa" con renovación en un mes; desaparece el aviso |
+| `curl` al webhook con firma falsa | `400 {"error":"Firma inválida"}` |
+| Cancelar al final del periodo (panel de Stripe) | Sigue "activa" con "Se cancela el ..." |
+| Cancelar de inmediato | "inactiva", píldora "Cancelada" y vuelve el aviso |
+| Suscribirse de nuevo | "Activa" otra vez, con el mismo cliente de Stripe |

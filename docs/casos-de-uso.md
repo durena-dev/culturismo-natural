@@ -120,13 +120,14 @@ Relaciones entre casos de uso mencionadas en el documento: RF-12 depende de RF-1
 - **Actor:** Cliente; Stripe
 - **Precondiciones:** Sesión iniciada como Cliente aprobado.
 - **Flujo principal:**
-  1. El cliente selecciona el plan.
-  2. El sistema crea una sesión de pago en modo suscripción.
+  1. El cliente selecciona el plan en `/app/client/billing`.
+  2. El sistema crea una sesión de Stripe Checkout en modo suscripción.
   3. El sistema redirige al cliente a Stripe.
   4. El cliente paga en Stripe.
-  5. El cliente regresa a la página de éxito.
+  5. El cliente regresa a la página de éxito (`/app/client/billing/exito`), que indica que el pago se está confirmando.
 - **Flujos alternos:**
-  - 4a. El cliente cancela: regresa a la página de cancelación y no se activa la suscripción.
+  - 1a. El cliente ya tiene una suscripción activa: el sistema no crea otro pago.
+  - 4a. El cliente cancela: regresa a la página de cancelación (`/app/client/billing/cancelado`) y no se activa la suscripción.
 - **Postcondiciones:** El pago se hizo en Stripe. La suscripción se actualiza en la base de datos cuando llega el evento (RF-09).
 - **Cubre:** RF-07. **Relacionado:** RF-09, RNF-04. Durante el desarrollo se usa modo de pruebas.
 
@@ -136,8 +137,11 @@ Relaciones entre casos de uso mencionadas en el documento: RF-12 depende de RF-1
 - **Flujo principal:**
   1. El cliente abre `/app/client/billing`.
   2. El sistema consulta la suscripción asociada al usuario.
-  3. El sistema muestra "activa" o "inactiva" y la fecha de fin del periodo actual (renovación).
-- **Flujos alternos:** Si no tiene suscripción, se muestra "inactiva" *(derivado del criterio; el texto exacto no está definido)*.
+  3. El sistema muestra "activa" o "inactiva", el estado detallado (Activa, Pago vencido, Cancelada, Incompleta) y la fecha de fin del periodo actual (renovación).
+- **Flujos alternos:**
+  - Si no tiene suscripción, se muestra "inactiva" y el plan disponible para contratar.
+  - Si la suscripción está marcada para cancelarse, se muestra "Se cancela el ..." en lugar de "Se renueva el ...".
+  - Si el último pago falló (Pago vencido), se muestra un aviso para revisar la tarjeta.
 - **Postcondiciones:** El cliente conoce el estado y la fecha de renovación.
 - **Cubre:** RF-08.
 
@@ -145,13 +149,14 @@ Relaciones entre casos de uso mencionadas en el documento: RF-12 depende de RF-1
 - **Actor:** Stripe (sistema)
 - **Precondiciones:** Stripe envía un evento de pago completado, firmado, a la API. Existe el secreto del webhook.
 - **Flujo principal:**
-  1. Stripe envía el evento.
+  1. Stripe envía el evento (pago completado, suscripción creada, actualizada o eliminada).
   2. El sistema verifica la firma.
-  3. El sistema consulta la suscripción en Stripe.
-  4. El sistema crea o actualiza la suscripción del cliente en la base de datos.
+  3. El sistema consulta la suscripción en Stripe (así guarda el estado más reciente aunque los eventos lleguen desordenados).
+  4. En una transacción, el sistema guarda el id del evento en `StripeEvent` y crea o actualiza la suscripción del cliente.
 - **Flujos alternos:**
   - 2a. Firma inválida: el sistema rechaza el evento.
-  - *Propuesta, no decidido:* guardar el id de cada evento procesado (tabla `StripeEvent`) para no procesarlo dos veces.
+  - 3a. El evento ya se procesó (su id está en `StripeEvent`): se ignora.
+  - 3b. La suscripción no corresponde a un cliente y un plan conocidos: se ignora.
 - **Postcondiciones:** La suscripción del cliente refleja el estado real del pago.
 - **Cubre:** RF-09. **Relacionado:** RF-07, RNF-04.
 

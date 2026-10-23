@@ -7,9 +7,19 @@ import { invitationsRouter } from "./routes/invitations";
 import { adminProfessionalsRouter } from "./routes/admin-professionals";
 import { adminClientsRouter } from "./routes/admin-clients";
 import { professionalRouter } from "./routes/professional";
+import { clientSubscriptionRouter } from "./routes/client-subscription";
+import { stripeWebhookHandler } from "./routes/stripe-webhook";
 
 const app = express();
 const port = Number(process.env.PORT ?? 4000);
+
+// Webhook de Stripe (RF-09). Va ANTES de express.json(): para verificar la firma
+// necesita el cuerpo crudo, byte por byte como lo envió Stripe. Público, pero firmado.
+app.post(
+  "/stripe/webhook",
+  express.raw({ type: "application/json" }),
+  stripeWebhookHandler,
+);
 
 // Convierte el cuerpo JSON de la solicitud en req.body.
 app.use(express.json());
@@ -46,6 +56,9 @@ app.use("/admin/clients", adminClientsRouter);
 
 // Coach y nutricionista: solo sus clientes asignados (RF-10, RNF-02).
 app.use("/professional", professionalRouter);
+
+// Cliente: contratar y consultar su suscripción (RF-07, RF-08).
+app.use("/client/subscription", clientSubscriptionRouter);
 
 app.listen(port, () => {
   console.log(`API escuchando en http://localhost:${port}`);

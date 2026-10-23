@@ -121,6 +121,8 @@ Regla: índice único filtrado sobre (`client_id`, `professional_role`) donde `e
 | `created_at` | timestamptz | Sí | | |
 | `updated_at` | timestamptz | Sí | | |
 
+Equivalencia con los estados de Stripe (aplicada en P6): `active` y `trialing` → ACTIVE; `past_due` y `unpaid` → PAST_DUE; `canceled` e `incomplete_expired` → CANCELED; `incomplete` y `paused` → INCOMPLETE. `current_period_end` se toma del ítem de la suscripción (en la API de Stripe 2025+ ya no está en la suscripción). Las filas de `Plan` se cargan desde Stripe con `pnpm dev:plan <price_id>`.
+
 #### StripeEvent (eventos de Stripe procesados; RF-09)
 Evita procesar dos veces el mismo evento.
 

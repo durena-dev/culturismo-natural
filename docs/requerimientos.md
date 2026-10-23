@@ -109,7 +109,7 @@ Reglas de propiedad de datos (RF-06, RF-10, RF-12, RNF-02): el cliente ve solo s
 - **Proceso:** Crea una sesión de pago en modo suscripción y redirige al cliente a Stripe.
 - **Salida:** Redirección al pago y regreso con resultado de éxito o cancelación.
 - **Criterio de aceptación:** El pago se realiza en Stripe y el cliente regresa a una página de éxito o cancelación.
-- **Observaciones:** Modo de pruebas durante el desarrollo.
+- **Observaciones:** Modo de pruebas durante el desarrollo. Se usa Stripe Checkout: la tarjeta se escribe en la página de Stripe (RNF-04). Plan provisional: "Plan mensual", 25 USD al mes; precio y moneda definitivos por confirmar.
 
 #### RF-08: Consultar estado de suscripción
 - **Actor:** Cliente · **Prioridad:** Media
@@ -127,7 +127,7 @@ Reglas de propiedad de datos (RF-06, RF-10, RF-12, RNF-02): el cliente ve solo s
 - **Proceso:** Verifica la firma del evento, consulta la suscripción y la crea o actualiza.
 - **Salida:** Suscripción actualizada en la base de datos.
 - **Criterio de aceptación:** Un evento con firma válida actualiza el estado; uno con firma inválida se rechaza.
-- **Observaciones:** Requiere el secreto del webhook.
+- **Observaciones:** Requiere el secreto del webhook. Implementado en P6 en `POST /stripe/webhook`: cada evento se procesa una sola vez (tabla `StripeEvent`).
 
 #### RF-10: Administrar profesionales y asignaciones
 - **Actor:** Administrador · **Prioridad:** Media
@@ -350,6 +350,9 @@ Todas salen de las columnas "Proceso" y "Criterio de aceptación" de los RF, sal
 ### Suscripción
 - El pago se hace en Stripe en modo suscripción; durante el desarrollo se usa modo de pruebas (RF-07).
 - El cliente ve su suscripción como "activa" o "inactiva" con la fecha de renovación (RF-08).
+- **Decidido en P6:** la suscripción se activa solo con el evento firmado de Stripe (RF-09), nunca por volver a la página de éxito.
+- **Decidido en P6:** sin suscripción activa, el cliente puede ver su panel, pagar y completar su perfil, pero no registrar entrenamientos, comidas, check-ins, mensajes ni citas (lo bloquea la API). "Pago vencido" conserva el acceso mientras Stripe reintenta el cobro; una suscripción marcada para cancelarse sigue activa hasta el fin del periodo pagado.
+- **Decidido en P6:** el cliente no cancela desde la aplicación; la cancelación se hace en el panel de Stripe y el webhook la refleja.
 
 ### Profesionales y asignaciones
 - Cada cliente queda asignado a **un coach y un nutricionista**. Cada profesional ve solo a sus clientes (RF-10, RF-12).

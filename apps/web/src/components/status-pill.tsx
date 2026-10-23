@@ -9,8 +9,16 @@ const leadStatus = {
 
 export type LeadStatus = keyof typeof leadStatus;
 
-export function LeadStatusPill({ status }: { status: LeadStatus }) {
-  const { text, className } = leadStatus[status];
+const subscriptionStatus = {
+  ACTIVE: { text: "Activa", className: "bg-success-bg text-success" },
+  PAST_DUE: { text: "Pago vencido", className: "bg-warning-bg text-warning" },
+  CANCELED: { text: "Cancelada", className: "bg-danger-bg text-danger" },
+  INCOMPLETE: { text: "Incompleta", className: "bg-neutral-state-bg text-neutral-state" },
+} as const;
+
+export type SubscriptionStatus = keyof typeof subscriptionStatus;
+
+function Pill({ text, className }: { text: string; className: string }) {
   return (
     <span
       className={`inline-block rounded-full px-3 py-0.5 text-sm font-semibold ${className}`}
@@ -18,4 +26,12 @@ export function LeadStatusPill({ status }: { status: LeadStatus }) {
       {text}
     </span>
   );
+}
+
+export function LeadStatusPill({ status }: { status: LeadStatus }) {
+  return <Pill {...leadStatus[status]} />;
+}
+
+export function SubscriptionStatusPill({ status }: { status: SubscriptionStatus }) {
+  return <Pill {...subscriptionStatus[status]} />;
 }
