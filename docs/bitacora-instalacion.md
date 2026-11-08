@@ -21,6 +21,7 @@ Máquina de trabajo: Windows, PowerShell, Visual Studio Code. Ruta del proyecto:
 | Captación, solicitudes e invitación (P4) | Listo | Pruebas manuales de la sección 13.6, con una cuenta nueva de correo temporal |
 | Profesionales y asignaciones (P5) | Listo | Pruebas manuales de la sección 14.5, con cuentas `+clerk_test` |
 | Suscripción con Stripe (P6) | Listo | Pruebas de la sección 15.7: pago con tarjeta de prueba, firma falsa rechazada, cancelación y nueva suscripción |
+| Base de datos de los módulos B, C y D (27 tablas) | Listo | Migraciones 2 a 4 aplicadas; `pnpm db:test` con A, B, C y D todo OK (sección 17) |
 | Prueba en equipo limpio (RNF-11) | **Por verificar** | Falta clonar en otra carpeta o con otra persona |
 | `packages/shared` | Pendiente | Carpeta creada pero vacía; se llena cuando haya código compartido |
 
@@ -338,7 +339,7 @@ Dos decisiones que quedaron registradas:
 - Al detener `pnpm dev` con `Ctrl + C`, Windows pregunta "¿Desea terminar el trabajo por lotes (S/N)?" y la API muestra `Failed`. Es el comportamiento normal de la terminal al interrumpir; se responde `S`.
 - Probar la guía `docs/guia-instalacion.md` en una carpeta limpia o con otra persona (validación de RNF-11).
 - Dar acceso al repositorio al resto del grupo en GitHub (Settings, Collaborators).
-- ~~Aprobar las decisiones abiertas de `docs/modelo-datos.md` para comenzar el P2~~. Hecho; P2 a P6 y la navegación completados (secciones 11 a 16). Sigue el **P7** (base de datos del Módulo B).
+- ~~Aprobar las decisiones abiertas de `docs/modelo-datos.md` para comenzar el P2~~. Hecho; P2 a P6 y la navegación completados (secciones 11 a 16), y la base de datos de los módulos B, C y D creada (sección 17). Sigue el **P8**.
 
 ## 11. Base de datos del Módulo A con Prisma (P2)
 
@@ -696,3 +697,34 @@ Pedida al probar P6: para moverse había que escribir direcciones, y el botón A
 | `getMe` con `cache()` de React | El layout, el `RoleGuard` y la página comparten una sola llamada a `/me` por carga |
 
 Probado como admin, cliente y coach, en escritorio y a 360 px.
+
+## 17. Base de datos de los módulos B, C y D (adelanto de P7, P11 y P15)
+
+Decidido el 7/11/2026: crear ya en la base real las 20 tablas que faltaban, para mostrar el modelo completo (27 tablas) en pgAdmin en la entrega 2. Las pantallas de esos módulos siguen en sus pasos (P8 en adelante).
+
+### 17.1 pgAdmin
+
+Se instaló **pgAdmin 4** (equivalente a SQL Server Management Studio) y se conectó a la base del contenedor: host `localhost`, puerto **5433**, base `culturismo`, usuario `culturismo` (la clave es la de `.env`). El diagrama de la base se ve con clic derecho en la base → **ERD For Database**.
+
+### 17.2 Migraciones 2 a 4
+
+Se agregaron a `schema.prisma` los modelos de cada módulo, uno a la vez, según `docs/modelo-datos.md`. Por cada módulo: `prisma migrate dev --create-only --name modulo_x`, revisión del SQL (solo debe tocar ese módulo), reglas a mano al final y `pnpm db:migrate`. No se edita `schema.prisma` para el módulo siguiente mientras haya una migración generada sin aplicar.
+
+| Migración | Tablas | Reglas agregadas a mano |
+| --- | --- | --- |
+| `20261108022351_modulo_b` | `ClientProfile`, `Exercise`, `TrainingPlan`, `TrainingDay`, `TrainingExercise`, `WorkoutLog`, `WorkoutLogSet` | Un solo plan activo por cliente (índice único filtrado en `TrainingPlan`); CHECK de rangos en `ClientProfile`, `TrainingExercise` y `WorkoutLogSet` |
+| `20261108023426_modulo_c` | `MacroTarget`, `Food`, `MealPlan`, `MealPlanDay`, `MealPlanMeal`, `MealPlanItem`, `MealLog` (y el enum `MealType`) | Una meta y un plan alimenticio vigentes por cliente (índices únicos filtrados); CHECK en `MacroTarget`, `Food`, `MealPlanDay`, `MealPlanItem` y `MealLog` |
+| `20261108024428_modulo_d` | `WeeklyCheckIn`, `CheckInPhoto`, `CheckInComment`, `Conversation`, `Message`, `Appointment` (y los enums `CheckInStatus`, `AppointmentType`, `AppointmentStatus`) | `week_start` es lunes (`EXTRACT(ISODOW FROM week_start) = 1`, regla nueva); rangos del check-in (peso 30–300, cintura 40–250, sueño 0–24, pasos 0–100000, adherencia 0–100, ánimo 1–5); `Appointment.duration_minutes > 0` |
+
+Los CHECK aceptan `NULL` (igual que en SQL Server), así que las medidas opcionales del check-in pueden quedar vacías.
+
+### 17.3 Pruebas
+
+Cada migración lleva su prueba en `apps/api/prisma/tests/` (`modulo-a` a `modulo-d-restricciones.sql`), dentro de `BEGIN ... ROLLBACK`. `pnpm db:test` ahora corre las cuatro; también se pueden correr por separado con `pnpm db:test:a` a `pnpm db:test:d`. Los scripts usan `psql -q` para no imprimir `INSERT 0 1` en cada línea.
+
+Resultado: **A 27/27, B 20/20, C 21/21 y D 20/20 OK.** En D se rechazan una semana que empieza en martes, un segundo check-in de la misma semana, valores fuera de rango, estados y tipos que no existen en los enums, una conversación repetida de la misma pareja, un remitente inexistente y una cita de 0 minutos; y se comprueba el borrado en cascada de fotos, comentarios y mensajes.
+
+### 17.4 Pendiente de esos pasos
+
+- Carga inicial de `Exercise` (P7) y `Food` (P11).
+- Decidir dónde se guardan las fotos de los check-ins (P15).

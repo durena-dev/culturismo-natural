@@ -3,7 +3,7 @@
 > **ESTADO: APROBADO COMO BASE DE TRABAJO (15/10/2026).** Este modelo se diseñó a partir de los requerimientos (`@docs/requerimientos.md`) y el equipo resolvió sus 9 decisiones de diseño (ver sección 9). Es la fuente de verdad del esquema y debe mantenerse sincronizado con `apps/api/prisma/schema.prisma`. Los cambios posteriores se hacen con una migración y actualizando este archivo en el mismo cambio.
 > Lo que sigue marcado como "propuesta" (algunos valores de enumeraciones, rangos de validación y convenciones de nombres) no fue discutido en detalle y se puede ajustar durante el desarrollo.
 
-**Base de datos:** PostgreSQL (16 en Docker), accedida con Prisma 6. **27 tablas** en 4 módulos (A, B, C, D) más una zona central de usuarios.
+**Base de datos:** PostgreSQL (16 en Docker), accedida con Prisma 6. **27 tablas** en 4 módulos (A, B, C, D) más una zona central de usuarios. **Las 27 tablas existen en la base real** (8/11/2026), creadas con cuatro migraciones, una por módulo: `init_modulo_a`, `modulo_b`, `modulo_c` y `modulo_d`. Sus restricciones se prueban con `pnpm db:test`.
 
 ## 1. Convenciones
 
@@ -307,7 +307,7 @@ Guarda los valores estimados directamente, para que el registro no cambie si lue
 | --- | --- | --- | --- | --- |
 | `id` | uuid | Sí | PK | |
 | `client_id` | uuid | Sí | FK → Profile.id | |
-| `week_start` | date | Sí | | Lunes de la semana. UQ (`client_id`, `week_start`). |
+| `week_start` | date | Sí | | Lunes de la semana: CHECK `EXTRACT(ISODOW FROM week_start) = 1`. UQ (`client_id`, `week_start`). |
 | `weight_kg` | numeric(5,1) | No | | CHECK entre 30 y 300 (rango propuesto). |
 | `waist_cm` | numeric(5,1) | No | | CHECK entre 40 y 250 (rango propuesto). |
 | `sleep_hours` | numeric(3,1) | No | | CHECK entre 0 y 24. |
@@ -316,7 +316,7 @@ Guarda los valores estimados directamente, para que el registro no cambie si lue
 | `mood` | smallint | No | | CHECK entre 1 y 5 (definido en RF-23). |
 | `notes` | text | No | | |
 | `status` | CheckInStatus | Sí | | Por defecto SUBMITTED. |
-| `submitted_at` | timestamptz | Sí | | |
+| `submitted_at` | timestamptz | Sí | | Por defecto `now()`. |
 | `reviewed_at` | timestamptz | No | | Nulo hasta que lo revisa un profesional. |
 
 #### CheckInPhoto (fotos del check-in)
@@ -589,7 +589,8 @@ erDiagram
 | Un solo plan alimenticio vigente por cliente | RF-18 | BD: índice único filtrado en `MealPlan`. |
 | Formato de repeticiones del plan | RF-13 | API: validación con Zod (número, rango, serie con guiones o "fallo"). |
 | Un check-in por cliente y semana | RF-23 | BD: UNIQUE (`client_id`, `week_start`). |
-| Valores dentro de rango | RF-11, 17, 20, 23 | BD: restricciones CHECK. |
+| La semana del check-in empieza en lunes | RF-23 | BD: CHECK `EXTRACT(ISODOW FROM week_start) = 1`. La API calcula el lunes de la semana. |
+| Valores dentro de rango | RF-11, 13, 15, 17, 18, 20, 23, 27 | BD: restricciones CHECK. |
 | Un evento de Stripe se procesa una vez | RF-09 | BD: PK de `StripeEvent`. |
 | Orden único de días, ejercicios y comidas | RF-13, 18 | BD: UNIQUE sobre la llave del padre y `position`. |
 | Cada profesional ve solo a sus clientes | RF-06, 12, 16, 24 | API: consulta que exige una asignación vigente en `ProfessionalAssignment`. |

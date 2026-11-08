@@ -11,6 +11,10 @@
     "db:studio": "pnpm --filter @culturismo/api db:studio",
     "dev:profile": "pnpm --filter @culturismo/api dev:profile",
     "dev:plan": "pnpm --filter @culturismo/api dev:plan",
-    "db:test": "docker exec -i culturismo_db psql -U culturismo -d culturismo < apps/api/prisma/tests/modulo-a-restricciones.sql"
+    "db:test": "pnpm db:test:a && pnpm db:test:b && pnpm db:test:c && pnpm db:test:d",
+    "db:test:a": "docker exec -i culturismo_db psql -q -U culturismo -d culturismo < apps/api/prisma/tests/modulo-a-restricciones.sql",
+    "db:test:b": "docker exec -i culturismo_db psql -q -U culturismo -d culturismo < apps/api/prisma/tests/modulo-b-restricciones.sql",
+    "db:test:c": "docker exec -i culturismo_db psql -q -U culturismo -d culturismo < apps/api/prisma/tests/modulo-c-restricciones.sql",
+    "db:test:d": "docker exec -i culturismo_db psql -q -U culturismo -d culturismo < apps/api/prisma/tests/modulo-d-restricciones.sql"
   }
 }

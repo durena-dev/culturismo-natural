@@ -26,7 +26,8 @@ Estado actual (15/10/2026):
 - **P4 completado** (octubre de 2026): páginas públicas, formulario `/aplicar`, gestión de solicitudes del administrador y canje de invitación en `/registro`; `/sign-up` cerrado. Se aplicó la paleta de `@docs/guia-estilos.md`. Detalle en `@docs/bitacora-instalacion.md`, sección 13.
 - **P5 completado** (octubre de 2026): alta y edición de coaches y nutricionistas, asignación de cada cliente con historial, y la regla "cada profesional ve solo a sus clientes" en la API (`hasActiveAssignment`), con una lista mínima de "Mis clientes" (adelanto de RF-12). Detalle en `@docs/bitacora-instalacion.md`, sección 14.
 - **P6 completado** (octubre de 2026): pago con Stripe Checkout en modo de prueba, webhook firmado que crea y actualiza `Subscription`, página `/app/client/billing` y la regla de acceso sin suscripción activa. Plan provisional de 25 USD al mes. Detalle en `@docs/bitacora-instalacion.md`, sección 15.
-- **Navegación completada** (octubre de 2026), pedida al probar P6: menú por rol en `/app` y ruta de migas con "Volver" a la vista de arriba. Detalle en `@docs/bitacora-instalacion.md`, sección 16. **Siguiente paso: P7.**
+- **Navegación completada** (octubre de 2026), pedida al probar P6: menú por rol en `/app` y ruta de migas con "Volver" a la vista de arriba. Detalle en `@docs/bitacora-instalacion.md`, sección 16.
+- **Base de datos de P7, P11 y P15 adelantada** (8/11/2026), para mostrar el modelo completo en la entrega 2: migraciones 2 a 4 (`modulo_b`, `modulo_c`, `modulo_d`) aplicadas, con lo que existen las 27 tablas, y sus restricciones probadas con `pnpm db:test` (A, B, C y D: 88 casos correctos). Falta de esos pasos la carga inicial de `Exercise` (P7) y `Food` (P11) y decidir dónde se guardan las fotos de los check-ins (P15). Detalle en `@docs/bitacora-instalacion.md`, sección 17. **Siguiente paso: P8** (y la carga inicial de `Exercise`).
 
 ## 2. Reglas para ordenar el trabajo
 
@@ -47,15 +48,15 @@ Estado actual (15/10/2026):
 | P4 | Captación y registro por invitación | RF-01, RF-02, RF-03, RF-04 | RNF-05 | 2 |
 | P5 | Administración de profesionales y asignaciones | RF-10 | RNF-02 | 2 |
 | P6 | Suscripción con Stripe | RF-07, RF-08, RF-09 | RNF-04 | 2 |
-| P7 | Base de datos del Módulo B + migración 2 | (soporte de RF-11 a RF-16) | RNF-12 | 2 |
+| P7 | Base de datos del Módulo B + migración 2 (**hecha**; falta la carga de `Exercise`) | (soporte de RF-11 a RF-16) | RNF-12 | 2 |
 | P8 | Perfil del cliente y clientes asignados | RF-11, RF-12 | RNF-05 | 2 |
 | P9 | Plan de entrenamiento | RF-13, RF-14 | RNF-12 | 2 |
 | P10 | Registro e historial de entrenamientos | RF-15, RF-16 | RNF-02 | 2 |
-| P11 | Base de datos del Módulo C + migración 3 | (soporte de RF-17 a RF-22) | RNF-12 | 3 |
+| P11 | Base de datos del Módulo C + migración 3 (**hecha**; falta la carga de `Food`) | (soporte de RF-17 a RF-22) | RNF-12 | 3 |
 | P12 | Metas y plan alimenticio | RF-17, RF-18, RF-19 | RNF-12 | 3 |
 | P13 | Registro de comidas y cumplimiento | RF-20, RF-21 | RNF-05 | 3 |
 | P14 | PDF de planes | RF-22 | — | 3 |
-| P15 | Base de datos del Módulo D + migración 4 | (soporte de RF-23 a RF-28) | RNF-12 | 3 |
+| P15 | Base de datos del Módulo D + migración 4 (**hecha**) | (soporte de RF-23 a RF-28) | RNF-12 | 3 |
 | P16 | Check-ins semanales | RF-23, RF-24, RF-25 | RNF-02, RNF-05 | 3 |
 | P17 | Mensajes y citas | RF-26, RF-27, RF-28 | RNF-02 | 3 |
 | P18 | Pruebas, correcciones y cierre | RF-01 a RF-28 (verificación) | RNF-06 a RNF-09, RNF-13 | 3 |

@@ -1,0 +1,429 @@
+// Culturismo Natural: modelo de datos completo (27 tablas, 4 módulos).
+// Fuente: docs/modelo-datos.md y apps/api/prisma/schema.prisma (Módulo A, ya implementado).
+// Pegar en https://dbdiagram.io/d para ver y editar el diagrama.
+
+Project culturismo_natural {
+  database_type: 'PostgreSQL'
+  Note: '''
+  Plataforma web de asesoría personalizada en entrenamiento y nutrición.
+  Profile es la tabla central: toda persona con cuenta (cliente, coach, nutricionista o administrador).
+  Módulo A implementado (migración 1). Módulos B, C y D diseñados; se crean en la etapa 3.
+  '''
+}
+
+// ─── Tipos enumerados ───────────────────────────────────────────
+
+Enum Role {
+  CLIENT [note: 'Cliente']
+  COACH [note: 'Coach']
+  NUTRITIONIST [note: 'Nutricionista']
+  ADMIN [note: 'Administrador']
+}
+
+Enum LeadStatus {
+  NEW [note: 'Nuevo']
+  CONTACTED [note: 'Contactado']
+  APPROVED [note: 'Aprobado']
+  REJECTED [note: 'Rechazado']
+}
+
+Enum SubscriptionStatus {
+  ACTIVE [note: 'Activa']
+  PAST_DUE [note: 'Pago vencido']
+  CANCELED [note: 'Cancelada']
+  INCOMPLETE [note: 'Incompleta']
+}
+
+Enum MealType {
+  BREAKFAST [note: 'Desayuno']
+  LUNCH [note: 'Almuerzo']
+  DINNER [note: 'Cena']
+  SNACK [note: 'Merienda']
+}
+
+Enum CheckInStatus {
+  SUBMITTED [note: 'Enviado']
+  REVIEWED [note: 'Revisado']
+}
+
+Enum AppointmentType {
+  TRAINING
+  NUTRITION
+  FOLLOW_UP
+}
+
+Enum AppointmentStatus {
+  SCHEDULED [note: 'Programada']
+  CONFIRMED [note: 'Confirmada']
+  CANCELED [note: 'Cancelada']
+  COMPLETED [note: 'Completada']
+}
+
+// ─── Módulo A. Acceso, suscripción y administración (RF-01 a RF-10) ───
+
+Table Lead [headercolor: #104E62] {
+  id uuid [pk, default: `gen_random_uuid()`]
+  full_name text [not null]
+  email text [not null, note: 'Minúsculas. Único entre solicitudes abiertas (NEW o CONTACTED): índice filtrado']
+  whatsapp text [not null, note: '8 a 15 dígitos']
+  goal text [not null]
+  experience text [not null]
+  availability text [not null]
+  injuries text
+  message text
+  status LeadStatus [not null, default: 'NEW']
+  invite_token text [unique, note: 'Token aleatorio de un solo uso; se genera al aprobar']
+  approved_at timestamptz
+  redeemed_at timestamptz [note: 'Fecha de canje: impide reutilizar el token']
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'Solicitud de acceso (RF-02, RF-03, RF-04)'
+}
+
+Table Profile [headercolor: #104E62] {
+  id uuid [pk, default: `gen_random_uuid()`]
+  clerk_user_id text [not null, unique, note: 'Id de la persona en Clerk']
+  email text [not null, unique]
+  full_name text [not null]
+  phone text
+  role Role [not null]
+  is_active boolean [not null, default: true]
+  lead_id uuid [unique, ref: - Lead.id, note: 'Solo clientes que vienen de una solicitud']
+  created_at timestamptz [not null, default: `now()`]
+  Note: 'Persona con cuenta (RF-04 a RF-06). Tabla central del modelo.'
+}
+
+Table ProfessionalProfile [headercolor: #104E62] {
+  profile_id uuid [pk, ref: - Profile.id]
+  specialty text
+  bio text
+  license_number text
+  Note: 'Datos del coach o nutricionista (RF-10). 1 a 1 con Profile.'
+}
+
+Table ProfessionalAssignment [headercolor: #104E62] {
+  id uuid [pk, default: `gen_random_uuid()`]
+  client_id uuid [not null, ref: > Profile.id]
+  professional_id uuid [not null, ref: > Profile.id]
+  professional_role Role [not null, note: 'CHECK: solo COACH o NUTRITIONIST']
+  assigned_at timestamptz [not null, default: `now()`]
+  ended_at timestamptz [note: 'Nulo mientras está vigente']
+  Note: 'Asignación cliente–profesional con historial (RF-10). Índice único filtrado: un coach y un nutricionista vigentes por cliente.'
+}
+
+Table Plan [headercolor: #104E62] {
+  id uuid [pk, default: `gen_random_uuid()`]
+  name text [not null, unique]
+  description text
+  price_cents integer [not null, note: 'CHECK > 0. Dinero en centavos']
+  currency text [not null, default: 'USD']
+  billing_interval text [not null, default: 'month']
+  stripe_price_id text [not null, unique]
+  is_active boolean [not null, default: true]
+  Note: 'Planes de suscripción (RF-07). Se cargan desde Stripe.'
+}
+
+Table Subscription [headercolor: #104E62] {
+  id uuid [pk, default: `gen_random_uuid()`]
+  client_id uuid [not null, ref: > Profile.id]
+  plan_id uuid [not null, ref: > Plan.id]
+  stripe_customer_id text [not null]
+  stripe_subscription_id text [not null, unique]
+  status SubscriptionStatus [not null]
+  current_period_end timestamptz [not null, note: 'Fecha de renovación']
+  cancel_at_period_end boolean [not null, default: false]
+  created_at timestamptz [not null, default: `now()`]
+  updated_at timestamptz [not null, default: `now()`]
+  Note: 'Suscripción del cliente (RF-07 a RF-09). La actualiza el webhook de Stripe.'
+}
+
+Table StripeEvent [headercolor: #104E62] {
+  id text [pk, note: 'Id del evento en Stripe']
+  type text [not null]
+  processed_at timestamptz [not null, default: `now()`]
+  Note: 'Eventos de Stripe ya procesados: evita procesar dos veces el mismo aviso (RF-09)'
+}
+
+// ─── Módulo B. Perfil del cliente y entrenamiento (RF-11 a RF-16) ───
+
+Table ClientProfile [headercolor: #17627A] {
+  profile_id uuid [pk, ref: - Profile.id]
+  height_cm numeric(5,1) [note: 'CHECK entre 100 y 250']
+  weight_kg numeric(5,1) [note: 'CHECK entre 30 y 300']
+  goal text
+  experience_level text
+  injuries text
+  availability text
+  onboarding_completed boolean [not null, default: false]
+  updated_at timestamptz [not null]
+  Note: 'Perfil del cliente (RF-11). 1 a 1 con Profile.'
+}
+
+Table Exercise [headercolor: #17627A] {
+  id uuid [pk]
+  name text [not null, unique]
+  muscle_group text
+  equipment text
+  Note: 'Catálogo de ejercicios'
+}
+
+Table TrainingPlan [headercolor: #17627A] {
+  id uuid [pk]
+  client_id uuid [not null, ref: > Profile.id]
+  coach_id uuid [not null, ref: > Profile.id, note: 'Quien lo diseñó']
+  title text [not null]
+  notes text
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null]
+  Note: 'Plan de entrenamiento (RF-13, RF-14). Índice único filtrado: un solo plan activo por cliente.'
+}
+
+Table TrainingDay [headercolor: #17627A] {
+  id uuid [pk]
+  plan_id uuid [not null, ref: > TrainingPlan.id, note: 'ON DELETE CASCADE']
+  position smallint [not null]
+  name text [not null]
+  notes text
+  indexes {
+    (plan_id, position) [unique]
+  }
+  Note: 'Día del plan'
+}
+
+Table TrainingExercise [headercolor: #17627A] {
+  id uuid [pk]
+  day_id uuid [not null, ref: > TrainingDay.id, note: 'ON DELETE CASCADE']
+  exercise_id uuid [not null, ref: > Exercise.id]
+  position smallint [not null]
+  sets smallint [not null, note: 'CHECK > 0']
+  reps text [not null, note: 'Número, rango (8-10), serie (12-10-8) o "fallo"']
+  rir smallint [note: 'CHECK entre 0 y 10']
+  rest_seconds integer
+  tempo text
+  notes text
+  indexes {
+    (day_id, position) [unique]
+  }
+  Note: 'Ejercicio dentro de un día'
+}
+
+Table WorkoutLog [headercolor: #17627A] {
+  id uuid [pk]
+  client_id uuid [not null, ref: > Profile.id]
+  training_day_id uuid [ref: > TrainingDay.id, note: 'Nulo si entrenó algo fuera del plan']
+  performed_on date [not null]
+  notes text
+  created_at timestamptz [not null]
+  Note: 'Sesión realizada (RF-15, RF-16)'
+}
+
+Table WorkoutLogSet [headercolor: #17627A] {
+  id uuid [pk]
+  workout_log_id uuid [not null, ref: > WorkoutLog.id, note: 'ON DELETE CASCADE']
+  exercise_id uuid [not null, ref: > Exercise.id]
+  set_number smallint [not null, note: 'CHECK > 0']
+  reps smallint [not null, note: 'CHECK >= 0']
+  weight_kg numeric(6,2) [not null, note: 'CHECK >= 0']
+  notes text
+  indexes {
+    (workout_log_id, exercise_id, set_number) [unique]
+  }
+  Note: 'Cada serie realizada'
+}
+
+// ─── Módulo C. Nutrición (RF-17 a RF-22) ───
+
+Table MacroTarget [headercolor: #C24E0F] {
+  id uuid [pk]
+  client_id uuid [not null, ref: > Profile.id]
+  nutritionist_id uuid [not null, ref: > Profile.id]
+  calories integer [not null, note: 'CHECK > 0']
+  protein_g numeric(6,1) [not null]
+  carbs_g numeric(6,1) [not null]
+  fat_g numeric(6,1) [not null]
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null]
+  Note: 'Meta de macronutrientes (RF-17). Una sola vigente por cliente (índice filtrado).'
+}
+
+Table Food [headercolor: #C24E0F] {
+  id uuid [pk]
+  name text [not null, unique]
+  serving_size numeric(7,2) [not null, note: 'CHECK > 0']
+  serving_unit text [not null, note: 'g, ml o unidad']
+  calories numeric(7,1) [not null]
+  protein_g numeric(6,1) [not null]
+  carbs_g numeric(6,1) [not null]
+  fat_g numeric(6,1) [not null]
+  Note: 'Catálogo de alimentos (RF-18)'
+}
+
+Table MealPlan [headercolor: #C24E0F] {
+  id uuid [pk]
+  client_id uuid [not null, ref: > Profile.id]
+  nutritionist_id uuid [not null, ref: > Profile.id]
+  title text [not null]
+  notes text
+  is_active boolean [not null, default: true]
+  created_at timestamptz [not null]
+  Note: 'Plan alimenticio (RF-18, RF-19). Uno solo vigente por cliente.'
+}
+
+Table MealPlanDay [headercolor: #C24E0F] {
+  id uuid [pk]
+  meal_plan_id uuid [not null, ref: > MealPlan.id, note: 'ON DELETE CASCADE']
+  day_number smallint [not null, note: 'CHECK entre 1 y 7']
+  name text
+  indexes {
+    (meal_plan_id, day_number) [unique]
+  }
+}
+
+Table MealPlanMeal [headercolor: #C24E0F] {
+  id uuid [pk]
+  day_id uuid [not null, ref: > MealPlanDay.id, note: 'ON DELETE CASCADE']
+  meal_type MealType [not null]
+  position smallint [not null]
+  notes text
+  indexes {
+    (day_id, position) [unique]
+  }
+}
+
+Table MealPlanItem [headercolor: #C24E0F] {
+  id uuid [pk]
+  meal_id uuid [not null, ref: > MealPlanMeal.id, note: 'ON DELETE CASCADE']
+  food_id uuid [not null, ref: > Food.id]
+  quantity numeric(7,2) [not null, note: 'CHECK > 0. Número de porciones']
+  notes text
+}
+
+Table MealLog [headercolor: #C24E0F] {
+  id uuid [pk]
+  client_id uuid [not null, ref: > Profile.id]
+  logged_on date [not null]
+  meal_type MealType [not null]
+  description text [not null]
+  calories integer [not null, note: 'CHECK >= 0']
+  protein_g numeric(6,1) [not null]
+  carbs_g numeric(6,1) [not null]
+  fat_g numeric(6,1) [not null]
+  created_at timestamptz [not null]
+  Note: 'Comida consumida (RF-20, RF-21). Guarda los macros estimados: el historial no cambia si se edita el catálogo.'
+}
+
+// ─── Módulo D. Seguimiento y comunicación (RF-23 a RF-28) ───
+
+Table WeeklyCheckIn [headercolor: #3A4552] {
+  id uuid [pk]
+  client_id uuid [not null, ref: > Profile.id]
+  week_start date [not null, note: 'Lunes de la semana']
+  weight_kg numeric(5,1)
+  waist_cm numeric(5,1)
+  sleep_hours numeric(3,1)
+  avg_daily_steps integer [note: 'Promedio diario de pasos']
+  adherence smallint [note: 'CHECK entre 0 y 100']
+  mood smallint [note: 'CHECK entre 1 y 5']
+  notes text
+  status CheckInStatus [not null, default: 'SUBMITTED']
+  submitted_at timestamptz [not null]
+  reviewed_at timestamptz
+  indexes {
+    (client_id, week_start) [unique, note: 'Un check-in por cliente y semana']
+  }
+  Note: 'Check-in semanal (RF-23 a RF-25)'
+}
+
+Table CheckInPhoto [headercolor: #3A4552] {
+  id uuid [pk]
+  check_in_id uuid [not null, ref: > WeeklyCheckIn.id, note: 'ON DELETE CASCADE']
+  storage_key text [not null, note: 'Ruta del archivo; la imagen vive fuera de la base']
+  angle text
+  created_at timestamptz [not null]
+}
+
+Table CheckInComment [headercolor: #3A4552] {
+  id uuid [pk]
+  check_in_id uuid [not null, ref: > WeeklyCheckIn.id, note: 'ON DELETE CASCADE']
+  author_id uuid [not null, ref: > Profile.id]
+  body text [not null]
+  created_at timestamptz [not null]
+  Note: 'Comentario del profesional (RF-25)'
+}
+
+Table Conversation [headercolor: #3A4552] {
+  id uuid [pk]
+  client_id uuid [not null, ref: > Profile.id]
+  professional_id uuid [not null, ref: > Profile.id]
+  created_at timestamptz [not null]
+  indexes {
+    (client_id, professional_id) [unique]
+  }
+  Note: 'Una conversación por pareja cliente–profesional (RF-26)'
+}
+
+Table Message [headercolor: #3A4552] {
+  id uuid [pk]
+  conversation_id uuid [not null, ref: > Conversation.id, note: 'ON DELETE CASCADE']
+  sender_id uuid [not null, ref: > Profile.id]
+  body text [not null]
+  sent_at timestamptz [not null]
+  read_at timestamptz [note: 'Indicador de visto']
+}
+
+Table Appointment [headercolor: #3A4552] {
+  id uuid [pk]
+  client_id uuid [not null, ref: > Profile.id]
+  professional_id uuid [not null, ref: > Profile.id]
+  starts_at timestamptz [not null, note: 'La API valida que sea futura']
+  duration_minutes smallint [not null, default: 30, note: 'CHECK > 0']
+  type AppointmentType [not null]
+  status AppointmentStatus [not null, default: 'SCHEDULED']
+  notes text
+  created_at timestamptz [not null]
+  Note: 'Cita (RF-27, RF-28)'
+}
+
+// ─── Agrupación por módulo ──────────────────────────────────────
+
+TableGroup modulo_a_acceso [color: #104E62] {
+  Lead
+  Profile
+  ProfessionalProfile
+  ProfessionalAssignment
+  Plan
+  Subscription
+  StripeEvent
+  Note: 'A · Acceso, suscripción y administración (implementado)'
+}
+
+TableGroup modulo_b_entrenamiento [color: #17627A] {
+  ClientProfile
+  Exercise
+  TrainingPlan
+  TrainingDay
+  TrainingExercise
+  WorkoutLog
+  WorkoutLogSet
+  Note: 'B · Perfil del cliente y entrenamiento'
+}
+
+TableGroup modulo_c_nutricion [color: #C24E0F] {
+  MacroTarget
+  Food
+  MealPlan
+  MealPlanDay
+  MealPlanMeal
+  MealPlanItem
+  MealLog
+  Note: 'C · Nutrición'
+}
+
+TableGroup modulo_d_seguimiento [color: #3A4552] {
+  WeeklyCheckIn
+  CheckInPhoto
+  CheckInComment
+  Conversation
+  Message
+  Appointment
+  Note: 'D · Seguimiento y comunicación'
+}

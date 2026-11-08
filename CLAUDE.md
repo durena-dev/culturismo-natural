@@ -6,7 +6,7 @@ Plataforma web de asesoría personalizada en entrenamiento y nutrición. Proyect
 
 **Estado:** el análisis terminó (documento de requerimientos v1.0 y presentación; al profesor le gustaron la idea y el documento). El desarrollo se hace en un **repositorio nuevo desde cero**, `culturismo-natural`, en `C:\Proyectos` y en GitHub (privado). El profesor aceptó la *idea* del proyecto de un compañero, no su código; el repo `VladFenn22/fitness-naturalCR` queda solo como **referencia de contexto**.
 
-**Completado: P0 a P6** (ver `@docs/plan-desarrollo.md`). Funcionan en local el monorepo pnpm, la API con `/health`, la web con Next.js y PostgreSQL en Docker. El **modelo de datos está aprobado como base de trabajo** (15/10/2026): el equipo resolvió sus 9 decisiones de diseño (ver `@docs/modelo-datos.md`, sección 9). En P2 se instaló Prisma 6 y se aplicó la migración 1 (`init_modulo_a`) con las 7 tablas del Módulo A; sus restricciones se prueban con `pnpm db:test`. En P3 se integró Clerk: la web exige sesión en `/app` y lleva a cada rol a su panel; la API verifica la sesión y el rol con `requireRole` y expone `GET /me`. En P4 se hicieron las páginas públicas, `/aplicar`, la gestión de solicitudes del administrador y el registro por invitación (`/registro`); `/sign-up` quedó cerrado y se aplicó la paleta de la guía de estilos. En P5 el administrador da de alta coaches y nutricionistas (la API crea su cuenta en Clerk) y asigna a cada cliente uno de cada uno; la API aplica "cada profesional ve solo a sus clientes" con `hasActiveAssignment` (`src/access.ts`). En P6 el cliente paga con Stripe Checkout (modo de prueba), un webhook firmado crea y actualiza `Subscription`, y sin suscripción activa el cliente solo puede ver, pagar y completar su perfil (`requireActiveSubscription`). Después de P6 se agregó la navegación de `/app` (menú por rol y ruta con "Volver"). Registro detallado en `@docs/bitacora-instalacion.md`. **Siguiente: P7** (base de datos del Módulo B).
+**Completado: P0 a P6** (ver `@docs/plan-desarrollo.md`). Funcionan en local el monorepo pnpm, la API con `/health`, la web con Next.js y PostgreSQL en Docker. El **modelo de datos está aprobado como base de trabajo** (15/10/2026): el equipo resolvió sus 9 decisiones de diseño (ver `@docs/modelo-datos.md`, sección 9). En P2 se instaló Prisma 6 y se aplicó la migración 1 (`init_modulo_a`) con las 7 tablas del Módulo A; sus restricciones se prueban con `pnpm db:test`. En P3 se integró Clerk: la web exige sesión en `/app` y lleva a cada rol a su panel; la API verifica la sesión y el rol con `requireRole` y expone `GET /me`. En P4 se hicieron las páginas públicas, `/aplicar`, la gestión de solicitudes del administrador y el registro por invitación (`/registro`); `/sign-up` quedó cerrado y se aplicó la paleta de la guía de estilos. En P5 el administrador da de alta coaches y nutricionistas (la API crea su cuenta en Clerk) y asigna a cada cliente uno de cada uno; la API aplica "cada profesional ve solo a sus clientes" con `hasActiveAssignment` (`src/access.ts`). En P6 el cliente paga con Stripe Checkout (modo de prueba), un webhook firmado crea y actualiza `Subscription`, y sin suscripción activa el cliente solo puede ver, pagar y completar su perfil (`requireActiveSubscription`). Después de P6 se agregó la navegación de `/app` (menú por rol y ruta con "Volver"). El 8/11/2026 se adelantó la base de datos de P7, P11 y P15 para la entrega 2: migraciones `modulo_b`, `modulo_c` y `modulo_d` aplicadas, con lo que **existen las 27 tablas** del modelo, y sus restricciones se prueban con `pnpm db:test` (A, B, C y D). Registro detallado en `@docs/bitacora-instalacion.md`. **Siguiente: P8** (falta la carga inicial de `Exercise` de P7 y la de `Food` de P11).
 
 ## Documentación (leer antes de programar)
 
@@ -16,7 +16,7 @@ Plataforma web de asesoría personalizada en entrenamiento y nutrición. Proyect
 - @docs/plan-desarrollo.md: pasos P0 a P18 y entregas del curso.
 - @docs/guia-estilos.md: paleta (azul petróleo + naranja), estados, componentes y tokens de Tailwind 4. **Aplicada en P4** (tokens en `globals.css`, clases en `src/components/ui.ts`); los detalles visuales se revisarán después.
 - @docs/guia-instalacion.md: cómo levantar el proyecto en otro equipo (RNF-11).
-- @docs/bitacora-instalacion.md: qué se hizo en P0 a P6, y los problemas resueltos.
+- @docs/bitacora-instalacion.md: qué se hizo en P0 a P6, la navegación y la base de datos de B a D, y los problemas resueltos.
 
 Usa siempre los nombres exactos de esos archivos para tablas, campos, actores y casos de uso.
 
@@ -29,7 +29,8 @@ pnpm db:up                   # levanta PostgreSQL en Docker (docker compose up -
 pnpm db:migrate              # aplica migraciones pendientes y genera Prisma Client
 pnpm dev                     # arranca API y web a la vez
 pnpm db:down                 # apaga la base de datos (no borra los datos)
-pnpm db:test                 # prueba las restricciones del Módulo A (BEGIN ... ROLLBACK)
+pnpm db:test                 # prueba las restricciones de los módulos A, B, C y D (BEGIN ... ROLLBACK)
+pnpm db:test:d               # solo un módulo (db:test:a a db:test:d)
 pnpm db:studio               # Prisma Studio para ver los datos
 pnpm dev:profile <clerk_user_id> <ROL>  # solo desarrollo: crea o cambia el Profile de un usuario de Clerk
 pnpm dev:plan <price_id>     # crea o actualiza la fila de Plan leyendo el precio desde Stripe
@@ -44,6 +45,7 @@ pnpm --filter @culturismo/web lint
 | Web (Next.js) | http://localhost:3000 |
 | API (Express) | http://localhost:4000, salud en `/health` |
 | PostgreSQL | puerto **5433** de la máquina, 5432 dentro del contenedor `culturismo_db` |
+| pgAdmin 4 (instalado) | host `localhost`, puerto 5433, base y usuario `culturismo`; diagrama: clic derecho en la base → ERD For Database |
 
 El puerto 5433 se eligió para no chocar con otro PostgreSQL local (en la máquina de desarrollo el 5432 lo usaba un contenedor de un laboratorio). El puerto 4000 de la API es una propuesta (`PORT` en `.env`).
 
