@@ -66,7 +66,7 @@ export default async function LeadsPage({
               key={filter.label}
               href={filter.status ? `?estado=${filter.status}` : "?"}
               aria-current={active ? "page" : undefined}
-              className={active ? ui.btnPrimary : ui.btnSecondary}
+              className={active ? ui.chipActive : ui.chip}
             >
               {filter.label}
             </Link>
@@ -77,28 +77,31 @@ export default async function LeadsPage({
       {leads.length === 0 ? (
         <p className="mt-6 text-neutral-600">No hay solicitudes.</p>
       ) : (
-        <ul className="mt-6 grid gap-4">
+        <ul className="mt-6 grid gap-4 xl:grid-cols-2">
           {leads.map((lead) => (
             <li key={lead.id} className={ui.card}>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h2 className="font-bold text-primary-700">{lead.fullName}</h2>
+                  <h2 className={ui.cardTitle}>{lead.fullName}</h2>
                   <p className="text-sm text-neutral-600">
                     {lead.email} · WhatsApp {lead.whatsapp}
-                  </p>
-                  <p className="text-sm text-neutral-500">
-                    Recibida el {dateFormat.format(new Date(lead.createdAt))}
                   </p>
                 </div>
                 <LeadStatusPill status={lead.status} />
               </div>
+
+              <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+                <dt className="font-semibold text-neutral-700">Objetivo</dt>
+                <dd className="text-neutral-600">{lead.goal}</dd>
+                <dt className="font-semibold text-neutral-700">Recibida</dt>
+                <dd className="text-neutral-600">{dateFormat.format(new Date(lead.createdAt))}</dd>
+              </dl>
 
               <details className="mt-3">
                 <summary className="cursor-pointer font-semibold text-primary-600">
                   Ver detalles
                 </summary>
                 <dl className="mt-2 grid gap-2 text-sm">
-                  <Detail label="Objetivo" value={lead.goal} />
                   <Detail label="Experiencia" value={lead.experience} />
                   <Detail label="Disponibilidad" value={lead.availability} />
                   <Detail label="Lesiones" value={lead.injuries} />

@@ -24,24 +24,62 @@ export async function MyClients({ basePath }: { basePath: string }) {
 
   return (
     <section className="mt-6">
-      <h2 className={ui.h2}>Mis clientes</h2>
+      <div className={`${ui.card} inline-block min-w-56`}>
+        <p className="text-neutral-600">Clientes asignados</p>
+        <p className={`${ui.stat} mt-2`}>{clients.length}</p>
+      </div>
+
       {clients.length === 0 ? (
-        <p className="mt-2 text-neutral-600">Todavía no tienes clientes asignados.</p>
+        <p className="mt-6 text-neutral-600">Todavía no tienes clientes asignados.</p>
       ) : (
-        <ul className="mt-4 grid gap-4 md:grid-cols-2">
-          {clients.map((client) => (
-            <li key={client.id} className={ui.card}>
-              <h3 className="font-bold text-primary-700">{client.fullName}</h3>
-              <p className="text-sm text-neutral-600">{client.email}</p>
-              <Link
-                href={`${basePath}/clientes/${client.id}`}
-                className={`${ui.btnSecondary} mt-3`}
-              >
-                Ver cliente
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <>
+          {/* Celular: una tarjeta por cliente */}
+          <ul className="mt-6 grid gap-3 md:hidden">
+            {clients.map((client) => (
+              <li key={client.id} className={ui.card}>
+                <h2 className={ui.cardTitle}>{client.fullName}</h2>
+                <p className="text-sm text-neutral-600">{client.email}</p>
+                <Link
+                  href={`${basePath}/clientes/${client.id}`}
+                  className={`${ui.btnSecondary} mt-3`}
+                >
+                  Ver cliente
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          {/* Computadora: tabla */}
+          <div className="mt-6 hidden overflow-x-auto rounded-xl border border-neutral-200 bg-white shadow-sm md:block">
+            <table className="w-full text-left">
+              <thead className="bg-primary-50 text-primary-700">
+                <tr>
+                  <th scope="col" className="px-6 py-4 font-bold">Cliente</th>
+                  <th scope="col" className="px-6 py-4 font-bold">Correo</th>
+                  <th scope="col" className="px-6 py-4 font-bold">WhatsApp</th>
+                  <th scope="col" className="px-6 py-4"><span className="sr-only">Acciones</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                {clients.map((client) => (
+                  <tr key={client.id} className="border-t border-neutral-100 hover:bg-primary-50">
+                    <td className="px-6 py-4 font-semibold text-neutral-800">{client.fullName}</td>
+                    <td className="px-6 py-4 text-neutral-600">{client.email}</td>
+                    <td className="px-6 py-4 text-neutral-600">{client.whatsapp ?? "—"}</td>
+                    <td className="px-6 py-4 text-right">
+                      <Link
+                        href={`${basePath}/clientes/${client.id}`}
+                        className="font-semibold text-primary-600 underline hover:text-primary-700"
+                      >
+                        Ver cliente
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </>
       )}
     </section>
   );

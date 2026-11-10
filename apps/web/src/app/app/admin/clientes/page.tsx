@@ -56,7 +56,7 @@ export default async function ClientsPage() {
               <li key={client.id} className={ui.card}>
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <h2 className="font-bold text-primary-700">{client.fullName}</h2>
+                    <h2 className={ui.cardTitle}>{client.fullName}</h2>
                     <p className="text-sm text-neutral-600">{client.email}</p>
                   </div>
                   <span

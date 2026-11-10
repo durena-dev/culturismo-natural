@@ -40,12 +40,12 @@ export default async function ProfessionalsPage() {
       {professionals.length === 0 ? (
         <p className="mt-6 text-neutral-600">Todavía no hay profesionales.</p>
       ) : (
-        <ul className="mt-6 grid gap-4">
+        <ul className="mt-6 grid gap-4 xl:grid-cols-2">
           {professionals.map((professional) => (
             <li key={professional.id} className={ui.card}>
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h2 className="font-bold text-primary-700">
+                  <h2 className={ui.cardTitle}>
                     {professional.fullName}
                   </h2>
                   <p className="text-sm text-neutral-600">

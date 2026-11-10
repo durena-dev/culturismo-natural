@@ -2,11 +2,31 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { UserButton } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
-import { getMe } from "@/lib/api";
+import { getMe, type Role } from "@/lib/api";
 import { AppNav } from "@/components/app-nav";
+import { DumbbellIcon } from "@/components/icons";
+
+const roleLabel: Record<Role, string> = {
+  CLIENT: "Cliente",
+  COACH: "Coach",
+  NUTRITIONIST: "Nutricionista",
+  ADMIN: "Administración",
+};
+
+function Brand() {
+  return (
+    <Link href="/app" className="flex items-center gap-2">
+      <DumbbellIcon className="size-7 shrink-0 text-accent-500" />
+      <span className="font-display text-xl font-extrabold uppercase leading-none">
+        Culturismo Natural
+      </span>
+    </Link>
+  );
+}
 
 // RF-06 y RNF-01: todo lo que cuelga de /app exige sesión.
 // Se revisa en el servidor, antes de mostrar cualquier página privada.
+// Diseño del lienzo: menú lateral en computadora; barra superior y barra inferior en el celular.
 export default async function AppLayout({
   children,
 }: Readonly<{
@@ -20,22 +40,33 @@ export default async function AppLayout({
   const me = await getMe();
 
   return (
-    <div className="min-h-screen">
-      <header className="bg-primary-800 text-white">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Link href="/app" className="text-lg font-bold">
-            Culturismo Natural
-          </Link>
-          {/* En móvil el menú baja a su propia fila y se desplaza de lado si no cabe. */}
-          <div className="order-last w-full md:order-none md:w-auto md:flex-1">
-            {me && <AppNav role={me.role} />}
-          </div>
-          <div className="ml-auto md:ml-0">
-            <UserButton />
-          </div>
+    <div className="min-h-screen bg-neutral-50 md:flex">
+      {/* Computadora: menú lateral fijo */}
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col gap-8 bg-primary-900 p-5 text-white md:flex">
+        <Brand />
+        {me && <AppNav role={me.role} variant="sidebar" />}
+        <div className="mt-auto flex items-center gap-3">
+          <UserButton />
+          {me && (
+            <div className="min-w-0 text-sm">
+              <p className="truncate font-semibold">{me.fullName}</p>
+              <p className="text-primary-200">{roleLabel[me.role]}</p>
+            </div>
+          )}
         </div>
-      </header>
-      <main className="mx-auto max-w-5xl px-4 py-8">{children}</main>
+      </aside>
+
+      <div className="min-w-0 flex-1">
+        {/* Celular: barra superior */}
+        <header className="flex items-center justify-between gap-3 bg-primary-900 px-4 py-3 text-white md:hidden">
+          <Brand />
+          <UserButton />
+        </header>
+        <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 md:px-8 md:pb-12 md:pt-10">{children}</main>
+      </div>
+
+      {/* Celular: barra inferior */}
+      {me && <AppNav role={me.role} variant="bottom" />}
     </div>
   );
 }

@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { ui } from "@/components/ui";
+import { PublicShell } from "@/components/public-shell";
 
 // RF-04: el registro es solo por invitación. Las cuentas se crean en /registro?token=...
 // (El enlace "Regístrate" del formulario de Clerk trae aquí.)
 export default function SignUpPage() {
   return (
-    <main className="flex min-h-screen items-center justify-center p-4">
-      <section className={`${ui.card} max-w-md p-6`}>
+    <PublicShell>
+      <div className="flex flex-1 items-start justify-center bg-neutral-50 px-4 py-12 md:py-20">
+      <section className={`${ui.card} max-w-md`}>
         <h1 className={ui.h2}>El registro es solo por invitación</h1>
         <p className="mt-3 text-neutral-600">
           Para crear una cuenta, primero envía tu solicitud. Si te aprobamos, te
@@ -21,6 +23,7 @@ export default function SignUpPage() {
           </Link>
         </div>
       </section>
-    </main>
+      </div>
+    </PublicShell>
   );
 }

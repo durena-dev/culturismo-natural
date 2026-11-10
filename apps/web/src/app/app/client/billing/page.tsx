@@ -29,7 +29,7 @@ export default async function BillingPage() {
 
       <section className={`${ui.card} mt-6`}>
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="font-bold text-primary-700">
+          <h2 className={ui.cardTitle}>
             Estado: {hasAccess ? "activa" : "inactiva"}
           </h2>
           {subscription && <SubscriptionStatusPill status={subscription.status} />}
@@ -64,14 +64,14 @@ export default async function BillingPage() {
         ) : (
           <ul className="mt-6 grid gap-4 md:grid-cols-2">
             {plans.map((plan) => (
-              <li key={plan.id} className={ui.card}>
-                <h2 className={ui.h3}>{plan.name}</h2>
+              <li key={plan.id} className="rounded-2xl border-2 border-primary-600 bg-white p-6 md:p-8">
+                <h2 className={ui.cardTitle}>{plan.name}</h2>
                 {plan.description && (
                   <p className="mt-1 text-neutral-600">{plan.description}</p>
                 )}
-                <p className="mt-3 text-2xl font-bold text-neutral-800">
+                <p className="mt-3 font-display text-5xl font-extrabold text-neutral-800">
                   {formatPrice(plan.priceCents, plan.currency)}
-                  <span className="text-base font-normal text-neutral-500">
+                  <span className="font-sans text-lg font-normal text-neutral-500">
                     {" "}
                     / {formatInterval(plan.billingInterval)}
                   </span>

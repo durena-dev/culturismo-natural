@@ -14,11 +14,25 @@ export const ui = {
   btnAccent: `${button} bg-accent-500 text-neutral-900 hover:bg-accent-400`,
   btnDanger: `${button} bg-danger text-white hover:bg-danger-hover`,
 
-  h1: "text-[28px] font-bold text-primary-700 md:text-4xl",
-  h2: "text-2xl font-bold text-primary-700 md:text-[28px]",
+  // Títulos de página y de sección: Barlow Condensed en mayúsculas (estilo del rediseño).
+  h1: "font-display text-4xl font-extrabold uppercase leading-none tracking-tight text-primary-700 md:text-5xl",
+  h2: "font-display text-3xl font-extrabold uppercase leading-none text-primary-700 md:text-4xl",
   h3: "text-xl font-bold text-primary-700 md:text-2xl",
 
-  card: "rounded-lg border border-neutral-200 bg-white p-4 shadow-sm",
+  // Texto de apoyo debajo del título de la página.
+  lead: "mt-2 text-neutral-600",
+
+  // Tarjetas del rediseño: blancas sobre el fondo gris de /app, esquinas de 12 px.
+  card: "rounded-xl border border-neutral-200 bg-white p-5 shadow-sm md:p-6",
+  cardTitle: "text-lg font-bold text-primary-700 md:text-xl",
+
+  // Filtros en forma de píldora (por ejemplo, estados de las solicitudes).
+  chip:
+    "inline-flex min-h-10 items-center rounded-full bg-primary-50 px-4 font-semibold text-primary-700 hover:bg-primary-100",
+  chipActive: "inline-flex min-h-10 items-center rounded-full bg-primary-600 px-4 font-semibold text-white",
+
+  // Cifra destacada (por ejemplo, "Clientes asignados: 12").
+  stat: "font-display text-5xl font-extrabold leading-none text-neutral-800",
 
   label: "mb-1 block font-semibold text-neutral-700",
   input:

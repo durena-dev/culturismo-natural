@@ -14,7 +14,7 @@ Plataforma web de asesoría personalizada en entrenamiento y nutrición. Proyect
 - @docs/casos-de-uso.md: un caso de uso por RF (mismo código), con flujos.
 - @docs/modelo-datos.md: 27 tablas, relaciones y diagrama Mermaid. **Aprobado como base de trabajo (15/10/2026); fuente de verdad del esquema.**
 - @docs/plan-desarrollo.md: pasos P0 a P18 y entregas del curso.
-- @docs/guia-estilos.md: paleta (azul petróleo + naranja), estados, componentes y tokens de Tailwind 4. **Aplicada en P4** (tokens en `globals.css`, clases en `src/components/ui.ts`); los detalles visuales se revisarán después.
+- @docs/guia-estilos.md: paleta (azul petróleo + naranja), estados, componentes y tokens de Tailwind 4. **Aplicada en P4** y rediseño del lienzo aplicado en noviembre de 2026 (tokens en `globals.css`, clases en `src/components/ui.ts`, íconos en `src/components/icons.tsx`).
 - @docs/guia-instalacion.md: cómo levantar el proyecto en otro equipo (RNF-11).
 - @docs/bitacora-instalacion.md: qué se hizo en P0 a P6, la navegación y la base de datos de B a D, y los problemas resueltos.
 
@@ -77,7 +77,7 @@ apps/web/        Next.js (src/app). src/proxy.ts (Clerk), src/lib/api.ts (llamad
                  src/components/ (ui.ts con clases de la guía, form-field, role-guard,
                  status-pill, my-clients, app-nav con el menú por rol, breadcrumbs).
                  Cada página interna de /app lleva <Breadcrumbs> con la vista de arriba.
-                 Público en src/app/(public)/: /, /servicios, /aplicar, /registro.
+                 Público en src/app/(public)/: / (portada, a todo el ancho) y, dentro del grupo (con-margen), /servicios, /aplicar y /registro.
                  Privado bajo /app: /app/client (y billing, billing/exito, billing/cancelado),
                  /app/coach y /app/nutritionist (con clientes/[id]),
                  /app/admin (solicitudes, profesionales, clientes)
@@ -142,4 +142,4 @@ Acuerdos de las conversaciones de análisis (válidos mientras el bloque de arri
 15. **Datos de catálogo iniciales:** los catálogos `Exercise` y `Food` están decididos, pero falta la lista inicial (aprox. 30 ejercicios y 50 alimentos con valores nutricionales; puede prepararla el equipo). Tampoco se definió `Plan`.
 16. **Acceso al repositorio:** falta agregar como colaboradores en GitHub a todo el grupo y, si lo pide, al profesor.
 17. **Validación de RNF-11:** falta probar `docs/guia-instalacion.md` en una carpeta o equipo limpio.
-18. **Estilos:** la paleta se aplicó en P4 (solo modo claro, fuente Geist). Pendientes: revisión visual en detalle, modo oscuro, logo, íconos y el estilo de los formularios de Clerk.
+18. **Estilos:** la paleta se aplicó en P4 y el rediseño del lienzo en noviembre de 2026 (Barlow Condensed e Inter, portada, menú lateral y barra inferior en `/app`, tarjetas; ver `docs/guia-estilos.md`). Los formularios de Clerk usan la paleta (`appearance` en `app/layout.tsx`) y `/sign-in` oculta «Regístrate». Pendientes: modo oscuro, logo y las pantallas del cliente de entrenamiento y nutrición (se diseñaron en el lienzo y se construyen desde P8).

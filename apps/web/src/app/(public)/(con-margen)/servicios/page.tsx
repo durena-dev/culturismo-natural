@@ -24,7 +24,7 @@ export default function ServicesPage() {
       <ul className="mt-6 grid gap-4 md:grid-cols-3">
         {services.map((service) => (
           <li key={service.title} className={ui.card}>
-            <h2 className="font-bold text-primary-700">{service.title}</h2>
+            <h2 className={ui.cardTitle}>{service.title}</h2>
             <p className="mt-2 text-neutral-600">{service.description}</p>
           </li>
         ))}

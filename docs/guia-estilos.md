@@ -1,6 +1,6 @@
 # Guía de estilos: Culturismo Natural
 
-> **Estado: aplicada en P4 (octubre de 2026).** La dirección de color (azul petróleo + naranja) fue elegida por el equipo. Los tokens de la sección 7 están en `apps/web/src/app/globals.css` y las clases de los componentes de la sección 5 en `apps/web/src/components/ui.ts`. Por ahora solo modo claro y la fuente Geist de la plantilla. Los detalles visuales se revisarán más adelante. La vista previa visual está en `preview-paleta.html`.
+> **Estado: aplicada en P4 (octubre de 2026).** La dirección de color (azul petróleo + naranja) fue elegida por el equipo. Los tokens de la sección 7 están en `apps/web/src/app/globals.css` y las clases de los componentes de la sección 5 en `apps/web/src/components/ui.ts`. Por ahora solo modo claro. **Rediseño aplicado en noviembre de 2026** a partir del lienzo de diseño (https://claude.ai/artifact/Xx8kBg7qt9kcHVp8q3DW8f): tipografía de la sección 6, portada, menú lateral en computadora y barra inferior en el celular dentro de `/app`, tarjetas de 12 px y tabla de clientes (sección 5). La vista previa visual está en `preview-paleta.html`.
 
 El diseño se rige por el RNF-08 (interfaz en español, clara y responsiva de 360 a 1920 px, con Tailwind CSS) y por la indicación del profesor de que la app debe poder usarse en móvil.
 
@@ -147,22 +147,29 @@ Los valores `PAST_DUE` e `INCOMPLETE` de la suscripción son propuesta (RF-08 so
 | Botón deshabilitado | Fondo neutro 100, texto neutro 400, cursor `not-allowed` |
 | Campo de texto | Borde neutro 400, esquinas 8 px, alto mínimo 40 px. Foco: borde y contorno petróleo 500. Error: borde rojo de 2 px y mensaje debajo en texto `danger`. Deshabilitado: fondo neutro 100 |
 | Etiqueta de campo | Encima del campo, neutro 700 en negrita, terminada en dos puntos |
-| Tarjeta | Fondo blanco, borde neutro 200, esquinas 8 px, sombra suave |
+| Tarjeta | Fondo blanco, borde neutro 200, esquinas 12 px, sombra suave, relleno de 20 px (24 px en escritorio). Dentro de `/app` van sobre fondo neutro 50. Título de tarjeta: `ui.cardTitle` |
+| Filtro (píldora) | `ui.chip`: fondo petróleo 50 y texto petróleo 700; el activo, `ui.chipActive`: fondo petróleo 600 y texto blanco |
+| Cifra destacada | `ui.stat`: Barlow Condensed 48 px, neutro 800, con su etiqueta encima en neutro 600 |
+| Formularios de Clerk | `appearance` de `ClerkProvider` (`apps/web/src/app/layout.tsx`): botón petróleo 600, texto neutro 800, bordes neutro 400, foco petróleo 500, Inter, esquinas 8 px y título en Barlow Condensed. `/sign-in` va dentro del encabezado público (`PublicShell`) y oculta «¿No tienes cuenta? Regístrate» porque el registro es solo por invitación |
+| Menú de `/app` | Computadora (desde 768 px): menú lateral petróleo 900 de 256 px, sección activa en petróleo 600. Celular: barra superior petróleo 900 y barra inferior blanca fija con ícono y texto (activo en petróleo 600), solo si el rol tiene dos destinos o más |
 | Tabla | Dentro de una tarjeta; encabezados en petróleo 700 y negrita; filas separadas por neutro 100; hover en petróleo 50. En móvil, la tabla se desplaza horizontalmente dentro de su tarjeta |
 | Alerta | Fondo y texto del estado, esquinas 8 px, título en negrita y descripción a continuación |
 | Barra de progreso | Pista neutro 100, relleno petróleo 600, alto 8 px |
 
 El texto de un botón de acción es siempre un verbo ("Guardar", "Registrar comida"), y todo ícono que se agregue acompaña al texto, no lo reemplaza.
 
-## 6. Tipografía (propuesta)
+## 6. Tipografía
 
-Sin fuente definida todavía. Mientras tanto se usa la que traiga el proyecto o la del sistema operativo, sin cargar fuentes nuevas.
+Aplicada en noviembre de 2026 (rediseño). Ambas fuentes se cargan con `next/font` en `apps/web/src/app/layout.tsx`, que las sirve desde el propio sitio.
+
+- **Títulos (H1 y H2):** Barlow Condensed, negrita extra (800), en mayúsculas. Clase `font-display` (token `--font-display`).
+- **Texto, etiquetas, botones y H3:** Inter. Es la fuente por defecto (`font-sans`).
 
 | Nivel | Móvil | Escritorio |
 | --- | --- | --- |
-| H1 | 28 px | 36 px |
-| H2 | 24 px | 28 px |
-| H3 | 20 px | 24 px |
+| H1 (`ui.h1`) | 36 px | 48 px |
+| H2 (`ui.h2`) | 30 px | 36 px |
+| H3 (`ui.h3`, Inter) | 20 px | 24 px |
 | Cuerpo | 16 px | 16 px |
 | Texto pequeño | 14 px | 14 px |
 
@@ -239,7 +246,7 @@ Se hará en un paso aparte y pequeño, con su propio commit:
 ## 9. Decisiones abiertas
 
 1. **Modo oscuro.** Aplicado en P4: solo modo claro (se quitó el cambio automático a oscuro de la plantilla). El modo oscuro se decide más adelante.
-2. **Fuente.** Aplicado en P4: Geist, la que trae la plantilla. Se puede cambiar más adelante.
+2. **Fuente.** Resuelto en noviembre de 2026: Barlow Condensed para títulos e Inter para el texto (sección 6). En P4 se usaba Geist.
 3. **Logo y nombre visual.** No existe todavía; la vista previa usa solo texto.
 4. **Alto contraste.** Esta guía cumple AA. Un modo de alto contraste (AAA) queda fuera del alcance actual.
 5. **Íconos.** No se eligió librería. Propuesta: una librería de íconos compatible con React que se agregue cuando haga falta, siempre acompañando al texto.
