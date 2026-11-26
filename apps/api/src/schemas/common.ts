@@ -35,3 +35,61 @@ export const phone = requiredText(30)
     const digits = value.replace(/\D/g, "").length;
     return digits >= 8 && digits <= 15;
   }, "Debe tener entre 8 y 15 dígitos");
+
+// ─── Estándar de números (docs/guia-estilos.md, sección 6.1) ─────────────
+// Punto para miles, coma para decimales y redondeo a 2 decimales: "1.234,567" → 1234.57.
+// Los miles son opcionales ("1234,5" también vale), pero si hay puntos deben separar grupos
+// de 3 cifras: "62.5" se rechaza, porque el punto no es decimal en esta app.
+const LOCALE_NUMBER = /^(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/;
+
+export const roundTo2 = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
+
+// Número escrito con el estándar. example: cómo se ve uno válido en el mensaje ("62,5").
+// Devuelve el número ya redondeado, o un mensaje que dice qué corregir.
+export function parseLocaleNumber(
+  text: string,
+  example: string,
+): { ok: true; value: number } | { ok: false; message: string } {
+  const value = text.trim();
+  if (value.startsWith("-")) {
+    return { ok: false, message: "No puede ser un número negativo" };
+  }
+  if (!LOCALE_NUMBER.test(value)) {
+    if (/^[\d.,]+$/.test(value) && value.includes(".") && !value.includes(",")) {
+      return {
+        ok: false,
+        message: `El punto solo separa miles (1.250). Para los decimales usa coma: ${example}`,
+      };
+    }
+    return {
+      ok: false,
+      message: `Escribe solo números: punto para miles y coma para decimales (por ejemplo ${example})`,
+    };
+  }
+  return { ok: true, value: roundTo2(Number(value.replace(/\./g, "").replace(",", "."))) };
+}
+
+// Campo numérico de la API: acepta número de JSON (62.5) o texto con el estándar ("62,5").
+// required: mensaje cuando viene vacío.
+export const localeNumber = (example: string, required: string) =>
+  z
+    .union([z.number(), z.string()], { error: required })
+    .transform((input, ctx) => {
+      if (typeof input === "number") {
+        if (!Number.isFinite(input)) {
+          ctx.addIssue({ code: "custom", message: required });
+          return z.NEVER;
+        }
+        return roundTo2(input);
+      }
+      if (input.trim() === "") {
+        ctx.addIssue({ code: "custom", message: required });
+        return z.NEVER;
+      }
+      const parsed = parseLocaleNumber(input, example);
+      if (!parsed.ok) {
+        ctx.addIssue({ code: "custom", message: parsed.message });
+        return z.NEVER;
+      }
+      return parsed.value;
+    });

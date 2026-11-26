@@ -18,6 +18,7 @@
 | Estados | Tipos `enum` de PostgreSQL (sección 2). |
 | Borrado | Planes y metas **no se borran**: se desactivan con `is_active` (conserva historial). |
 | Dinero | Enteros en centavos: `price_cents`. |
+| Decimales | Siempre 2 decimales: `numeric(p,2)` (migración 5, `decimales_2`, P8). Cómo se escriben y se muestran: `guia-estilos.md`, sección 6.1. |
 | Unidades | En el nombre: `height_cm`, `weight_kg`, `protein_g`. |
 
 Los tipos usan nombres de PostgreSQL. Equivalencias con SQL Server: `uuid` = `uniqueidentifier`, `timestamptz` = `datetimeoffset`, `text` = `nvarchar(max)`, `boolean` = `bit`.
@@ -140,8 +141,8 @@ Relación 1 a 1 con `Profile`, solo clientes.
 | Campo | Tipo | Oblig. | Llave | Restricciones y notas |
 | --- | --- | --- | --- | --- |
 | `profile_id` | uuid | Sí | PK, FK → Profile.id | |
-| `height_cm` | numeric(5,1) | No | | CHECK entre 100 y 250 (rango propuesto). |
-| `weight_kg` | numeric(5,1) | No | | CHECK entre 30 y 300 (rango propuesto). |
+| `height_cm` | numeric(6,2) | No | | CHECK entre 100 y 250 (rango propuesto). |
+| `weight_kg` | numeric(6,2) | No | | CHECK entre 30 y 300 (rango propuesto). |
 | `goal` | text | No | | |
 | `experience_level` | text | No | | |
 | `injuries` | text | No | | |
@@ -223,9 +224,9 @@ Regla: índice único filtrado sobre `client_id` donde `is_active` = true. La AP
 | `client_id` | uuid | Sí | FK → Profile.id | |
 | `nutritionist_id` | uuid | Sí | FK → Profile.id | |
 | `calories` | integer | Sí | | CHECK > 0. |
-| `protein_g` | numeric(6,1) | Sí | | CHECK ≥ 0. |
-| `carbs_g` | numeric(6,1) | Sí | | CHECK ≥ 0. |
-| `fat_g` | numeric(6,1) | Sí | | CHECK ≥ 0. |
+| `protein_g` | numeric(7,2) | Sí | | CHECK ≥ 0. |
+| `carbs_g` | numeric(7,2) | Sí | | CHECK ≥ 0. |
+| `fat_g` | numeric(7,2) | Sí | | CHECK ≥ 0. |
 | `is_active` | boolean | Sí | | Por defecto true. |
 | `created_at` | timestamptz | Sí | | |
 
@@ -238,10 +239,10 @@ Regla: índice único filtrado sobre `client_id` donde `is_active` = true.
 | `name` | text | Sí | UQ | |
 | `serving_size` | numeric(7,2) | Sí | | CHECK > 0. Porción de referencia, por ejemplo 100. |
 | `serving_unit` | text | Sí | | g, ml, unidad. |
-| `calories` | numeric(7,1) | Sí | | Por porción de referencia. |
-| `protein_g` | numeric(6,1) | Sí | | |
-| `carbs_g` | numeric(6,1) | Sí | | |
-| `fat_g` | numeric(6,1) | Sí | | |
+| `calories` | numeric(8,2) | Sí | | Por porción de referencia. |
+| `protein_g` | numeric(7,2) | Sí | | |
+| `carbs_g` | numeric(7,2) | Sí | | |
+| `fat_g` | numeric(7,2) | Sí | | |
 
 #### MealPlan (plan alimenticio; RF-18, RF-19)
 | Campo | Tipo | Oblig. | Llave | Restricciones y notas |
@@ -293,9 +294,9 @@ Guarda los valores estimados directamente, para que el registro no cambie si lue
 | `meal_type` | MealType | Sí | | |
 | `description` | text | Sí | | |
 | `calories` | integer | Sí | | CHECK ≥ 0. |
-| `protein_g` | numeric(6,1) | Sí | | CHECK ≥ 0. |
-| `carbs_g` | numeric(6,1) | Sí | | CHECK ≥ 0. |
-| `fat_g` | numeric(6,1) | Sí | | CHECK ≥ 0. |
+| `protein_g` | numeric(7,2) | Sí | | CHECK ≥ 0. |
+| `carbs_g` | numeric(7,2) | Sí | | CHECK ≥ 0. |
+| `fat_g` | numeric(7,2) | Sí | | CHECK ≥ 0. |
 | `created_at` | timestamptz | Sí | | |
 
 **El cumplimiento (RF-21) no se guarda:** se calcula con una consulta o vista (por ejemplo `DailyMacroSummary`) que suma `MealLog` por día y divide entre la meta vigente de `MacroTarget`. No necesita tabla propia.
@@ -308,9 +309,9 @@ Guarda los valores estimados directamente, para que el registro no cambie si lue
 | `id` | uuid | Sí | PK | |
 | `client_id` | uuid | Sí | FK → Profile.id | |
 | `week_start` | date | Sí | | Lunes de la semana: CHECK `EXTRACT(ISODOW FROM week_start) = 1`. UQ (`client_id`, `week_start`). |
-| `weight_kg` | numeric(5,1) | No | | CHECK entre 30 y 300 (rango propuesto). |
-| `waist_cm` | numeric(5,1) | No | | CHECK entre 40 y 250 (rango propuesto). |
-| `sleep_hours` | numeric(3,1) | No | | CHECK entre 0 y 24. |
+| `weight_kg` | numeric(6,2) | No | | CHECK entre 30 y 300 (rango propuesto). |
+| `waist_cm` | numeric(6,2) | No | | CHECK entre 40 y 250 (rango propuesto). |
+| `sleep_hours` | numeric(4,2) | No | | CHECK entre 0 y 24. |
 | `avg_daily_steps` | integer | No | | **Promedio diario** de pasos de la semana (decisión 8). CHECK entre 0 y 100000 (rango propuesto). |
 | `adherence` | smallint | No | | CHECK entre 0 y 100 (definido en RF-23). |
 | `mood` | smallint | No | | CHECK entre 1 y 5 (definido en RF-23). |

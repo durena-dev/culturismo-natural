@@ -10,5 +10,7 @@ export default defineConfig({
   schema: path.join("prisma", "schema.prisma"),
   migrations: {
     path: path.join("prisma", "migrations"),
+    // Datos iniciales (catálogo Exercise). También corre tras "prisma migrate reset".
+    seed: "tsx --env-file=../../.env prisma/seed.ts",
   },
 });

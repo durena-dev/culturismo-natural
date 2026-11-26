@@ -22,6 +22,7 @@ Máquina de trabajo: Windows, PowerShell, Visual Studio Code. Ruta del proyecto:
 | Profesionales y asignaciones (P5) | Listo | Pruebas manuales de la sección 14.5, con cuentas `+clerk_test` |
 | Suscripción con Stripe (P6) | Listo | Pruebas de la sección 15.7: pago con tarjeta de prueba, firma falsa rechazada, cancelación y nueva suscripción |
 | Base de datos de los módulos B, C y D (27 tablas) | Listo | Migraciones 2 a 4 aplicadas; `pnpm db:test` con A, B, C y D todo OK (sección 17) |
+| Perfil del cliente y "Mis clientes" (P8) | Listo | Perfil de Laura guardado (165,00 cm y 62,50 kg); migración 5 aplicada; `pnpm db:test` 88/88 OK (sección 18) |
 | Prueba en equipo limpio (RNF-11) | **Por verificar** | Falta clonar en otra carpeta o con otra persona |
 | `packages/shared` | Pendiente | Carpeta creada pero vacía; se llena cuando haya código compartido |
 
@@ -726,5 +727,51 @@ Resultado: **A 27/27, B 20/20, C 21/21 y D 20/20 OK.** En D se rechazan una sema
 
 ### 17.4 Pendiente de esos pasos
 
-- Carga inicial de `Exercise` (P7) y `Food` (P11).
+- ~~Carga inicial de `Exercise` (P7)~~: hecha en P8 (sección 18.1). Falta la de `Food` (P11).
 - Decidir dónde se guardan las fotos de los check-ins (P15).
+
+## 18. Perfil del cliente y clientes asignados (P8)
+
+Noviembre de 2026. Cubre RF-11 y RF-12.
+
+### 18.1 Catálogo `Exercise` (pendiente de P7)
+
+`apps/api/prisma/seed.ts` carga 30 ejercicios aprobados (pecho, espalda, hombro, bíceps, tríceps, piernas y core) con `upsert` por `name`: se puede correr varias veces sin duplicar, como un `MERGE`. Comando: `pnpm db:seed`. También está registrado como `seed` en `prisma.config.ts`, así que corre solo después de `prisma migrate reset`. Resultado: 30 ejercicios en la tabla.
+
+### 18.2 API
+
+| Ruta | Rol | Qué hace |
+| --- | --- | --- |
+| `GET /client/profile` | CLIENT | Devuelve el perfil o `null`. Mientras no exista, sugiere meta, lesiones y disponibilidad de su solicitud (`Lead`). |
+| `PUT /client/profile` | CLIENT | `upsert` del perfil y `onboarding_completed = true`. No exige suscripción (regla de P6). |
+| `GET /professional/clients` | COACH, NUTRITIONIST | Ahora incluye meta, perfil completo o pendiente y estado de la suscripción (`currentSubscription`). |
+| `GET /professional/clients/:id` | COACH, NUTRITIONIST | Perfil completo; antes revisa `hasActiveAssignment` (403 si no es su cliente). |
+
+El cliente se identifica con `req.profile`. Esquema Zod en `src/schemas/client-profile.ts`: cada error dice qué corregir con un ejemplo (vacío, formato, negativo, altura escrita en metros, rango, textos sin palabras).
+
+### 18.3 Web
+
+- `/app/client/onboarding` (primera vez) y `/app/client/perfil` (edición) comparten el formulario; aviso de privacidad de la Ley 8968 (RNF-05, texto provisional).
+- El panel del cliente muestra "Completa tu perfil" mientras no lo llene y una tarjeta con peso, altura y experiencia. "Mi perfil" se sumó a `linksByRole.CLIENT`.
+- "Mis clientes" (coach y nutricionista): cifras de asignados y pendientes, tabla o tarjetas con meta, perfil y suscripción, y el detalle con el perfil completo.
+
+### 18.4 Estándar de números y migración 5
+
+Decidido el 19/11/2026: **punto para miles, coma para decimales y siempre 2 decimales** (`docs/guia-estilos.md`, sección 6.1). La API lo interpreta con `localeNumber` (`src/schemas/common.ts`) y redondea; la web lo muestra con `formatNumber` y `formatMoney` (`src/lib/number.ts`) y pone los puntos de miles mientras se escribe (`formatNumberInput`). La migración 5 (`20261120015124_decimales_2`) pasa las 15 columnas decimales a 2 decimales (`numeric(5,1)` → `numeric(6,2)`); solo amplía tipos y los CHECK no cambian.
+
+### 18.5 Scripts de desarrollo
+
+| Comando | Qué hace |
+| --- | --- |
+| `pnpm dev:reset` | Muestra qué borraría (no cambia nada). |
+| `pnpm dev:reset --confirmar` | Borra clientes y profesionales de la base local y sus cuentas de Clerk (solo las de esa base), cancela sus suscripciones de prueba en Stripe y crea 5 cuentas `+clerk_test`: coaches Andrés y Beatriz, nutricionista Natalia y clientes Laura y Mario, con sus asignaciones. Conserva las cuentas ADMIN. |
+| `pnpm dev:password "<contraseña>"` | Pone la misma contraseña a las cuentas `+clerk_test` de la base local. |
+
+### 18.6 Problemas resueltos
+
+| # | Problema | Causa | Solución |
+| --- | --- | --- | --- |
+| 22 | "Contraseña incorrecta" con las cuentas nuevas | Se crean con contraseña aleatoria | "¿Olvidaste tu contraseña?" con el código `424242`, o `pnpm dev:password` |
+| 23 | "Invalid import: 'server-only' cannot be imported from a Client Component" | El formulario (`"use client"`) importaba `lib/client-profile.ts`, que usa `lib/api.ts` y Clerk del servidor | Los textos de experiencia pasaron a `lib/experience.ts`, sin dependencias del servidor. `tsc` y lint no detectan este error: solo aparece al compilar la página |
+| 24 | `62,.5` mostraba "Este campo es obligatorio" | Un texto que no es número se trataba como vacío | Mensajes por tipo de error y el campo ya no deja escribir caracteres inválidos |
+

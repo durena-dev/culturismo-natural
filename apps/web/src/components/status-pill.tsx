@@ -35,3 +35,21 @@ export function LeadStatusPill({ status }: { status: LeadStatus }) {
 export function SubscriptionStatusPill({ status }: { status: SubscriptionStatus }) {
   return <Pill {...subscriptionStatus[status]} />;
 }
+
+// Suscripción del cliente, incluido el caso de que nunca haya pagado (P8, "Mis clientes").
+export function ClientSubscriptionPill({ status }: { status: SubscriptionStatus | null }) {
+  return status ? (
+    <SubscriptionStatusPill status={status} />
+  ) : (
+    <Pill text="Sin suscripción" className="bg-neutral-state-bg text-neutral-state" />
+  );
+}
+
+// Perfil del cliente (RF-11): completo o pendiente de llenar.
+export function ProfileStatusPill({ completed }: { completed: boolean }) {
+  return completed ? (
+    <Pill text="Perfil completo" className="bg-success-bg text-success" />
+  ) : (
+    <Pill text="Perfil pendiente" className="bg-warning-bg text-warning" />
+  );
+}

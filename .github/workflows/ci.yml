@@ -1,0 +1,75 @@
+# CI: revisa cada PR contra main (y cada push a main).
+# Tipos de la API, lint y tipos de la web, y que las migraciones se apliquen en una base limpia
+# con sus pruebas de restricciones (las mismas de pnpm db:test).
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: culturismo
+          POSTGRES_PASSWORD: culturismo_ci
+          POSTGRES_DB: culturismo
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U culturismo"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Solo para el CI: base temporal que se borra al terminar.
+      DATABASE_URL: postgresql://culturismo:culturismo_ci@localhost:5432/culturismo
+      PGPASSWORD: culturismo_ci
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 12.11.2
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Generar Prisma Client
+        run: pnpm --filter @culturismo/api exec prisma generate
+
+      - name: API - tipos
+        run: pnpm --filter @culturismo/api typecheck
+
+      - name: Web - lint
+        run: pnpm --filter @culturismo/web lint
+
+      - name: Web - tipos
+        run: pnpm --filter @culturismo/web exec tsc --noEmit
+
+      - name: Aplicar migraciones en una base limpia
+        run: pnpm --filter @culturismo/api exec prisma migrate deploy
+
+      - name: Pruebas de restricciones (módulos A a D)
+        run: |
+          for f in apps/api/prisma/tests/*.sql; do
+            echo "== $f"
+            psql -h localhost -U culturismo -d culturismo -q -f "$f" 2>&1 | tee -a salida.txt
+          done
+          if grep -q "FALLA" salida.txt; then
+            echo "Hay pruebas de restricciones que fallaron."
+            exit 1
+          fi
