@@ -8,6 +8,7 @@ import {
   CardIcon,
   HomeIcon,
   InboxIcon,
+  UserIcon,
   UsersIcon,
 } from "@/components/icons";
 
@@ -27,6 +28,7 @@ type NavLink = {
 const linksByRole: Record<Role, NavLink[]> = {
   CLIENT: [
     { href: "/app/client", label: "Inicio", Icon: HomeIcon, exact: true },
+    { href: "/app/client/perfil", label: "Mi perfil", short: "Perfil", Icon: UserIcon },
     { href: "/app/client/billing", label: "Mi suscripción", short: "Suscripción", Icon: CardIcon },
   ],
   COACH: [{ href: "/app/coach", label: "Mis clientes", Icon: UsersIcon }],

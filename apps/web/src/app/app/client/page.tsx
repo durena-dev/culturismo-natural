@@ -3,12 +3,21 @@ import { ui } from "@/components/ui";
 import { getMe } from "@/lib/api";
 import { getSubscriptionInfo } from "@/lib/subscription";
 import { SubscriptionStatusPill } from "@/components/status-pill";
-import { CardIcon } from "@/components/icons";
+import { CardIcon, UserIcon } from "@/components/icons";
+import { getClientProfile } from "@/lib/client-profile";
+import { formatNumber } from "@/lib/number";
+import { experienceLabel } from "@/lib/experience";
 
 const today = new Intl.DateTimeFormat("es-CR", { weekday: "long", day: "numeric", month: "long" });
 
 export default async function ClientPage() {
-  const [me, info] = await Promise.all([getMe(), getSubscriptionInfo()]);
+  const [me, info, profileData] = await Promise.all([
+    getMe(),
+    getSubscriptionInfo(),
+    getClientProfile(),
+  ]);
+  const profile = profileData?.profile;
+  const profilePending = profileData !== null && !profile?.onboardingCompleted;
   const firstName = me?.fullName.split(" ")[0] ?? "";
   const date = today.format(new Date());
 
@@ -22,6 +31,21 @@ export default async function ClientPage() {
         </h1>
         <p className="mt-2 text-primary-100">Este es tu panel de Culturismo Natural.</p>
       </section>
+
+      {/* RF-11: mientras no complete el perfil, se le invita al onboarding (no es obligatorio). */}
+      {profilePending && (
+        <div className="mt-4 flex flex-col gap-3 rounded-xl border border-accent-200 bg-accent-50 p-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-bold text-neutral-800">Completa tu perfil</p>
+            <p className="mt-1 text-neutral-600">
+              Tu coach y tu nutricionista lo necesitan para preparar tus planes.
+            </p>
+          </div>
+          <Link href="/app/client/onboarding" className={`${ui.btnAccent} shrink-0`}>
+            Completar perfil
+          </Link>
+        </div>
+      )}
 
       {/* Regla de P6: sin suscripción activa puede ver, pero no registrar nada. */}
       {info && !info.hasAccess && (
@@ -58,6 +82,34 @@ export default async function ClientPage() {
           )}
           <Link href="/app/client/billing" className={`${ui.btnSecondary} mt-4 self-start`}>
             Ver suscripción
+          </Link>
+        </li>
+
+        <li className={`${ui.card} flex flex-col`}>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-bold uppercase tracking-[0.08em] text-neutral-500">Mi perfil</p>
+            <UserIcon className="size-6 text-primary-600" />
+          </div>
+          {profile?.onboardingCompleted ? (
+            <dl className="mt-3 grid grid-cols-2 gap-3">
+              <div>
+                <dt className="text-sm text-neutral-500">Peso</dt>
+                <dd className={ui.cardTitle}>{formatNumber(profile.weightKg ?? 0)} kg</dd>
+              </div>
+              <div>
+                <dt className="text-sm text-neutral-500">Altura</dt>
+                <dd className={ui.cardTitle}>{formatNumber(profile.heightCm ?? 0)} cm</dd>
+              </div>
+              <div className="col-span-2">
+                <dt className="text-sm text-neutral-500">Experiencia</dt>
+                <dd className="text-neutral-700">{experienceLabel(profile.experienceLevel)}</dd>
+              </div>
+            </dl>
+          ) : (
+            <p className="mt-3 text-neutral-600">Todavía no lo completas.</p>
+          )}
+          <Link href="/app/client/perfil" className={`${ui.btnSecondary} mt-4 self-start`}>
+            {profile?.onboardingCompleted ? "Editar perfil" : "Ver perfil"}
           </Link>
         </li>
       </ul>

@@ -14,6 +14,8 @@ export function FormField({
   error,
   defaultValue = "",
   type = "text",
+  inputMode,
+  sanitize,
   multiline = false,
   required = false,
 }: {
@@ -26,6 +28,11 @@ export function FormField({
   error?: string;
   defaultValue?: string;
   type?: string;
+  // Teclado del celular; por ejemplo "decimal" para pesos y medidas.
+  inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
+  // Da formato a lo que se escribe (por ejemplo, puntos de miles en el peso) y dice dónde
+  // queda el cursor. Es comodidad: la validación real la hace la API.
+  sanitize?: (value: string, caret: number) => { value: string; caret: number };
   multiline?: boolean;
   required?: boolean;
 }) {
@@ -40,7 +47,17 @@ export function FormField({
     defaultValue,
     onChange: (
       event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-    ) => setLength(event.target.value.length),
+    ) => {
+      const input = event.target;
+      if (sanitize) {
+        const result = sanitize(input.value, input.selectionStart ?? input.value.length);
+        if (result.value !== input.value) {
+          input.value = result.value;
+          input.setSelectionRange(result.caret, result.caret);
+        }
+      }
+      setLength(input.value.length);
+    },
     "aria-invalid": error ? true : undefined,
     "aria-describedby": error ? errorId : hint ? hintId : undefined,
     className: `${ui.input} ${error ? ui.inputError : ""}`,
@@ -55,7 +72,7 @@ export function FormField({
       {multiline ? (
         <textarea rows={3} {...common} />
       ) : (
-        <input type={type} {...common} />
+        <input type={type} inputMode={inputMode} {...common} />
       )}
       <div className="mt-1 flex justify-between gap-2 text-sm">
         <span>

@@ -8,6 +8,7 @@ import { adminProfessionalsRouter } from "./routes/admin-professionals";
 import { adminClientsRouter } from "./routes/admin-clients";
 import { professionalRouter } from "./routes/professional";
 import { clientSubscriptionRouter } from "./routes/client-subscription";
+import { clientProfileRouter } from "./routes/client-profile";
 import { stripeWebhookHandler } from "./routes/stripe-webhook";
 
 const app = express();
@@ -59,6 +60,9 @@ app.use("/professional", professionalRouter);
 
 // Cliente: contratar y consultar su suscripción (RF-07, RF-08).
 app.use("/client/subscription", clientSubscriptionRouter);
+
+// Cliente: completar y editar su perfil (RF-11).
+app.use("/client/profile", clientProfileRouter);
 
 app.listen(port, () => {
   console.log(`API escuchando en http://localhost:${port}`);

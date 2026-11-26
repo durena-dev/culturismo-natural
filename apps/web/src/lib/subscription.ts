@@ -1,4 +1,5 @@
 import { apiFetch } from "@/lib/api";
+import { formatMoney } from "@/lib/number";
 import type { SubscriptionStatus } from "@/components/status-pill";
 
 // Respuesta de GET /client/subscription (RF-08).
@@ -27,10 +28,9 @@ export async function getSubscriptionInfo(): Promise<SubscriptionInfo | null> {
 
 export const dateFormat = new Intl.DateTimeFormat("es-CR", { dateStyle: "long" });
 
+// Estándar de números (docs/guia-estilos.md, 6.1): "USD 25,00".
 export function formatPrice(cents: number, currency: string) {
-  return new Intl.NumberFormat("es-CR", { style: "currency", currency }).format(
-    cents / 100,
-  );
+  return formatMoney(cents, currency);
 }
 
 const intervalLabel: Record<string, string> = {

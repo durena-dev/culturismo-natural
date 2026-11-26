@@ -175,6 +175,23 @@ Aplicada en noviembre de 2026 (rediseño). Ambas fuentes se cargan con `next/fon
 
 El cuerpo mínimo de 16 px en campos evita que los navegadores móviles hagan zoom automático al tocarlos. Los títulos van en petróleo 700 y en negrita.
 
+### 6.1 Números (decidido en P8, 19/11/2026)
+
+Un solo estándar en toda la app, para que nunca se confundan miles y decimales:
+
+| Qué | Regla | Ejemplo |
+| --- | --- | --- |
+| Separador de miles | **Punto**. | `2.500,00 kcal` |
+| Separador decimal | **Coma**. | `62,50 kg` |
+| Decimales | **Siempre 2**, redondeados (`62,555` → `62,56`). | `165,00 cm` |
+| Mostrar | Con `formatNumber` y `formatMoney` de `apps/web/src/lib/number.ts`, nunca a mano. | `USD 25,00` |
+| Escribir | Punto para miles (opcional) y coma para decimales. El campo solo deja escribir dígitos, puntos y una coma. | `1.250,5` o `1250,5` |
+| Punto mal usado | Si los puntos no separan grupos de 3 cifras, se rechaza: "El punto solo separa miles (1.250). Para los decimales usa coma: 62,5". | `62.5` ✗ |
+| API | Interpreta el texto con `localeNumber` de `apps/api/src/schemas/common.ts` y redondea a 2 decimales. Un número de JSON (`62.5`) también se acepta y se redondea. | `"1.234,567"` → `1234.57` |
+| Base | Columnas `numeric(p,2)` (migración 5, `decimales_2`). | `62.50` |
+
+Así cada carácter tiene un solo significado: el punto siempre separa miles y la coma siempre es decimal. Es la misma idea que en .NET: se guarda un `decimal` y solo se le da formato al mostrarlo.
+
 ## 7. Tokens para Tailwind 4
 
 Este bloque va en `apps/web/src/app/globals.css`, **después** de la línea `@import "tailwindcss";`. Se validó compilándolo con Tailwind 4.3.3, la misma versión mayor que usa el proyecto.

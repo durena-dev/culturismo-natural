@@ -26,6 +26,9 @@
         "db:generate": "prisma generate",
         "db:studio": "prisma studio",
         "dev:profile": "tsx --env-file=../../.env scripts/create-profile.ts",
-        "dev:plan": "tsx --env-file=../../.env scripts/create-plan.ts"
+        "dev:plan": "tsx --env-file=../../.env scripts/create-plan.ts",
+        "db:seed": "tsx --env-file=../../.env prisma/seed.ts",
+        "dev:reset": "tsx --env-file=../../.env scripts/reset-test-data.ts",
+        "dev:password": "tsx --env-file=../../.env scripts/set-test-passwords.ts"
     }
 }

@@ -35,7 +35,7 @@ Documentación actualizada: `modelo-datos.md` (27 tablas creadas, CHECK de lunes
 
 - **pgAdmin 4** instalado y conectado: host `localhost`, puerto **5433**, base `culturismo`, usuario `culturismo`. Diagrama: clic derecho en la base → **ERD For Database**.
 - **Stripe** (sandbox): plan "Plan mensual", 25 USD/mes, `price_1UTWVoIPzpp5A3CxtLLXwEiC`. Stripe CLI en `C:\Tools\stripe` (`stripe listen ...`, ver `CLAUDE.md`). Tarjeta de prueba `4242 4242 4242 4242`.
-- **Cuentas de prueba:** usar correos `+clerk_test` (código siempre `424242`). Profesionales: "¿Olvidaste tu contraseña?" en `/sign-in`. Existen coach1 (inactivo), coach2 (Camila), nutri1 (Nora) y `cliente1+clerk_test@example.com` con suscripción.
+- **Cuentas de prueba:** usar correos `+clerk_test` (código siempre `424242`). Profesionales: "¿Olvidaste tu contraseña?" en `/sign-in`. Desde el 19/11/2026 (`pnpm dev:reset --confirmar`, que deja solo las cuentas ADMIN): coaches Andrés (`coach.a+clerk_test@example.com`) y Beatriz (`coach.b+...`), nutricionista Natalia (`nutri.a+...`), clientes Laura (`cliente.a+...`, con Andrés y Natalia) y Mario (`cliente.b+...`, con Beatriz y Natalia), sin suscripción. Todas entran con "¿Olvidaste tu contraseña?".
 
 ## 4. Entrega 2 del curso (fecha: 11 de noviembre de 2026)
 

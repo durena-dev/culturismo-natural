@@ -27,7 +27,8 @@ Estado actual (15/10/2026):
 - **P5 completado** (octubre de 2026): alta y edición de coaches y nutricionistas, asignación de cada cliente con historial, y la regla "cada profesional ve solo a sus clientes" en la API (`hasActiveAssignment`), con una lista mínima de "Mis clientes" (adelanto de RF-12). Detalle en `@docs/bitacora-instalacion.md`, sección 14.
 - **P6 completado** (octubre de 2026): pago con Stripe Checkout en modo de prueba, webhook firmado que crea y actualiza `Subscription`, página `/app/client/billing` y la regla de acceso sin suscripción activa. Plan provisional de 25 USD al mes. Detalle en `@docs/bitacora-instalacion.md`, sección 15.
 - **Navegación completada** (octubre de 2026), pedida al probar P6: menú por rol en `/app` y ruta de migas con "Volver" a la vista de arriba. Detalle en `@docs/bitacora-instalacion.md`, sección 16.
-- **Base de datos de P7, P11 y P15 adelantada** (8/11/2026), para mostrar el modelo completo en la entrega 2: migraciones 2 a 4 (`modulo_b`, `modulo_c`, `modulo_d`) aplicadas, con lo que existen las 27 tablas, y sus restricciones probadas con `pnpm db:test` (A, B, C y D: 88 casos correctos). Falta de esos pasos la carga inicial de `Exercise` (P7) y `Food` (P11) y decidir dónde se guardan las fotos de los check-ins (P15). Detalle en `@docs/bitacora-instalacion.md`, sección 17. **Siguiente paso: P8** (y la carga inicial de `Exercise`).
+- **Base de datos de P7, P11 y P15 adelantada** (8/11/2026), para mostrar el modelo completo en la entrega 2: migraciones 2 a 4 (`modulo_b`, `modulo_c`, `modulo_d`) aplicadas, con lo que existen las 27 tablas, y sus restricciones probadas con `pnpm db:test` (A, B, C y D: 88 casos correctos). Falta de esos pasos la carga inicial de `Food` (P11) y decidir dónde se guardan las fotos de los check-ins (P15). Detalle en `@docs/bitacora-instalacion.md`, sección 17.
+- **P8 completado** (noviembre de 2026): carga de 30 ejercicios (`pnpm db:seed`, pendiente de P7), perfil del cliente con `/app/client/onboarding` y `/app/client/perfil`, "Mis clientes" con perfil y estado, estándar de números (punto de miles, coma decimal, 2 decimales) y migración 5 (`decimales_2`). Detalle en `@docs/bitacora-instalacion.md`, sección 18. **Siguiente paso: P9.**
 
 ## 2. Reglas para ordenar el trabajo
 
@@ -48,7 +49,7 @@ Estado actual (15/10/2026):
 | P4 | Captación y registro por invitación | RF-01, RF-02, RF-03, RF-04 | RNF-05 | 2 |
 | P5 | Administración de profesionales y asignaciones | RF-10 | RNF-02 | 2 |
 | P6 | Suscripción con Stripe | RF-07, RF-08, RF-09 | RNF-04 | 2 |
-| P7 | Base de datos del Módulo B + migración 2 (**hecha**; falta la carga de `Exercise`) | (soporte de RF-11 a RF-16) | RNF-12 | 2 |
+| P7 | Base de datos del Módulo B + migración 2 (**hecha**, con la carga de `Exercise` en P8) | (soporte de RF-11 a RF-16) | RNF-12 | 2 |
 | P8 | Perfil del cliente y clientes asignados | RF-11, RF-12 | RNF-05 | 2 |
 | P9 | Plan de entrenamiento | RF-13, RF-14 | RNF-12 | 2 |
 | P10 | Registro e historial de entrenamientos | RF-15, RF-16 | RNF-02 | 2 |
@@ -81,9 +82,9 @@ Estado actual (15/10/2026):
 
 **P6. Suscripción con Stripe.** **Completado.** Sesión de pago en modo suscripción (modo pruebas), páginas de éxito y cancelación, webhook con verificación de firma, y `/app/client/billing`. Requiere cargar un `Plan` (precio y `stripe_price_id` por definir). *Cubre:* RF-07, RF-08, RF-09. *Listo cuando:* un evento firmado actualiza la suscripción, uno con firma inválida se rechaza, y el cliente ve "activa" o "inactiva" con su fecha de renovación.
 
-**P7. Base de datos del Módulo B.** `ClientProfile`, `Exercise`, `TrainingPlan`, `TrainingDay`, `TrainingExercise`, `WorkoutLog`, `WorkoutLogSet`; migración 2 con el índice de un solo plan activo y los CHECK de rangos; carga inicial de `Exercise`.
+**P7. Base de datos del Módulo B.** **Completado** (la carga de `Exercise` se hizo en P8). `ClientProfile`, `Exercise`, `TrainingPlan`, `TrainingDay`, `TrainingExercise`, `WorkoutLog`, `WorkoutLogSet`; migración 2 con el índice de un solo plan activo y los CHECK de rangos; carga inicial de `Exercise`.
 
-**P8. Perfil del cliente y clientes asignados.** Flujo `/onboarding` y edición de perfil con validación de rangos; lista de clientes asignados para coach y nutricionista (la versión mínima, con nombre y correo, ya existe desde P5; aquí se agrega el perfil y el estado). *Cubre:* RF-11, RF-12.
+**P8. Perfil del cliente y clientes asignados.** **Completado.** Flujo `/onboarding` y edición de perfil con validación de rangos; lista de clientes asignados para coach y nutricionista (la versión mínima, con nombre y correo, ya existe desde P5; aquí se agrega el perfil y el estado). *Cubre:* RF-11, RF-12.
 
 **P9. Plan de entrenamiento.** El coach crea el plan (días, ejercicios, series, repeticiones, RIR, descanso, tempo, notas), la API desactiva el plan anterior y el cliente consulta su plan activo. *Cubre:* RF-13, RF-14. *Listo cuando:* queda un único plan activo por cliente y, si no hay plan, se informa.
 
@@ -113,7 +114,7 @@ Estado actual (15/10/2026):
 
 | Bloquea | Pendiente |
 | --- | --- |
-| P7, P11 | La lista inicial de `Exercise` y `Food`. (P2 ya no tiene pendientes: el modelo se aprobó el 15/10/2026 y el paso está completado.) |
+| P11 | La lista inicial de `Food` (la de `Exercise` se cargó en P8). (P2 ya no tiene pendientes: el modelo se aprobó el 15/10/2026 y el paso está completado.) |
 | P1 | Nombre del repo decidido (`culturismo-natural`). Pendiente: dar acceso al resto del grupo en GitHub (Settings, Collaborators) y probar `@docs/guia-instalacion.md` en un equipo limpio (RNF-11). |
 | Despliegue | Definir cómo se crea el primer usuario `ADMIN` en producción (en desarrollo se usa `pnpm dev:profile`). |
 | P4 (contenido) | Textos comerciales de `/` y `/servicios` y el aviso de privacidad de la Ley 8968 (RNF-05): hoy son provisionales. |
