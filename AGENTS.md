@@ -10,6 +10,10 @@ Programación de Aplicaciones y Servicios Web, ULACIT). Monorepo pnpm con Next.j
    versiones, estructura, estándar de código y preguntas abiertas). Todo lo que dice ahí vale
    también para ti, aunque el nombre del archivo mencione a otra herramienta.
 2. Lee **`docs/guia-colaboracion.md`**: cómo se trabaja con ramas y PR.
+   Si te asignan una actividad por código (por ejemplo "P9-1"), su ficha está en
+   **`docs/actividades/`**: síguela al pie de la letra (rama, alcance, "No incluye" y "Listo
+   cuando"), junto con las reglas comunes de `docs/actividades/README.md`. Si la ficha tiene
+   "Decisiones antes de empezar" sin resolver, pregunta antes de programar.
 3. Según la tarea, lee el documento que corresponda **antes** de programar:
    - `docs/requerimientos.md` y `docs/casos-de-uso.md` (RF-01 a RF-28, mismo código).
    - `docs/modelo-datos.md`: fuente de verdad del esquema (nombres exactos de tablas y campos).
