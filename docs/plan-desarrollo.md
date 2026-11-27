@@ -88,7 +88,7 @@ De P9 a P18, cada paso está dividido en actividades de un PR cada una en `docs/
 
 **P8. Perfil del cliente y clientes asignados.** **Completado.** Flujo `/onboarding` y edición de perfil con validación de rangos; lista de clientes asignados para coach y nutricionista (la versión mínima, con nombre y correo, ya existe desde P5; aquí se agrega el perfil y el estado). *Cubre:* RF-11, RF-12.
 
-**P9. Plan de entrenamiento.** El coach crea el plan (días, ejercicios, series, repeticiones, RIR, descanso, tempo, notas), la API desactiva el plan anterior y el cliente consulta su plan activo. *Cubre:* RF-13, RF-14. *Listo cuando:* queda un único plan activo por cliente y, si no hay plan, se informa.
+**P9. Plan de entrenamiento.** **En curso:** API hecha (actividad P9-1, 26/11/2026); faltan las pantallas P9-2 y P9-3. El coach crea el plan (días, ejercicios, series, repeticiones, RIR, descanso, tempo, notas), la API desactiva el plan anterior y el cliente consulta su plan activo. *Cubre:* RF-13, RF-14. *Listo cuando:* queda un único plan activo por cliente y, si no hay plan, se informa.
 
 **P10. Registro e historial de entrenamientos.** El cliente registra lo realizado; cliente y coach consultan el historial con las restricciones de propiedad. *Cubre:* RF-15, RF-16.
 

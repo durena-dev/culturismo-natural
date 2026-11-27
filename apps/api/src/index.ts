@@ -9,6 +9,11 @@ import { adminClientsRouter } from "./routes/admin-clients";
 import { professionalRouter } from "./routes/professional";
 import { clientSubscriptionRouter } from "./routes/client-subscription";
 import { clientProfileRouter } from "./routes/client-profile";
+import {
+  clientTrainingPlanRouter,
+  coachTrainingPlanRouter,
+  exercisesRouter,
+} from "./routes/training-plans";
 import { stripeWebhookHandler } from "./routes/stripe-webhook";
 
 const app = express();
@@ -55,6 +60,13 @@ app.use("/admin/professionals", adminProfessionalsRouter);
 // Solo ADMIN: clientes y sus asignaciones (RF-10).
 app.use("/admin/clients", adminClientsRouter);
 
+// Catálogo de ejercicios (P9): cualquier rol con sesión.
+app.use("/exercises", exercisesRouter);
+
+// Solo COACH: plan de entrenamiento de un cliente suyo (RF-13). Va antes de "/professional"
+// para aplicar su propia regla de rol (el nutricionista no arma planes de entrenamiento).
+app.use("/professional/clients/:clientId/training-plan", coachTrainingPlanRouter);
+
 // Coach y nutricionista: solo sus clientes asignados (RF-10, RNF-02).
 app.use("/professional", professionalRouter);
 
@@ -63,6 +75,9 @@ app.use("/client/subscription", clientSubscriptionRouter);
 
 // Cliente: completar y editar su perfil (RF-11).
 app.use("/client/profile", clientProfileRouter);
+
+// Cliente: consultar su plan de entrenamiento activo (RF-14).
+app.use("/client/training-plan", clientTrainingPlanRouter);
 
 app.listen(port, () => {
   console.log(`API escuchando en http://localhost:${port}`);

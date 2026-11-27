@@ -48,6 +48,8 @@ tiene el índice único de un solo plan activo por cliente y los CHECK de `sets`
 
 ## Decisiones antes de empezar
 
+**Aprobadas el 26/11/2026** con las propuestas de abajo; los demás límites (días, ejercicios, series, descanso, tempo) están en `docs/bitacora-instalacion.md`, sección 19.1.
+
 - **Largos máximos** de título y notas. Propuesta: 100 para el título y 500 para las notas,
   como en P8.
 - **Coach sin asignación vigente**: si el coach deja de estar asignado, ¿el plan sigue activo

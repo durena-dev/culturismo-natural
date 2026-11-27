@@ -775,3 +775,33 @@ Decidido el 19/11/2026: **punto para miles, coma para decimales y siempre 2 deci
 | 23 | "Invalid import: 'server-only' cannot be imported from a Client Component" | El formulario (`"use client"`) importaba `lib/client-profile.ts`, que usa `lib/api.ts` y Clerk del servidor | Los textos de experiencia pasaron a `lib/experience.ts`, sin dependencias del servidor. `tsc` y lint no detectan este error: solo aparece al compilar la página |
 | 24 | `62,.5` mostraba "Este campo es obligatorio" | Un texto que no es número se trataba como vacío | Mensajes por tipo de error y el campo ya no deja escribir caracteres inválidos |
 
+## 19. Plan de entrenamiento: API (P9, actividad P9-1)
+
+Primera actividad hecha con las fichas de `docs/actividades/` (26/11/2026). Solo API; las pantallas son P9-2 (coach) y P9-3 (cliente).
+
+### 19.1 Decisiones aprobadas
+
+- Límites: título del plan 100 caracteres; notas del plan y del día 500; nombre del día 60; notas del ejercicio 300; tempo 20; de 1 a 7 días por plan y de 1 a 20 ejercicios por día; series de 1 a 20; RIR de 0 a 10; descanso de 0 a 900 segundos.
+- Repeticiones (decisión 7 del modelo): `10`, `8-10`, `12-10-8` o `fallo`, cada número de 1 a 999. `8 - 10` se guarda como `8-10`.
+- Un plan no se edita: guardar uno nuevo desactiva el anterior (RF-13). Si el coach deja de estar asignado, el plan sigue activo para el cliente hasta que el nuevo coach arme otro.
+
+### 19.2 API
+
+| Ruta | Rol | Qué hace |
+| --- | --- | --- |
+| `GET /exercises` | cualquiera con sesión | Catálogo ordenado por grupo muscular y nombre |
+| `POST /professional/clients/:clientId/training-plan` | COACH + `hasActiveAssignment` | En una transacción desactiva el plan activo y crea el nuevo con días y ejercicios. 201 con el plan; 400 con `issues` (`path` + `message`); 409 si otro guardado simultáneo ganó el índice único |
+| `GET /professional/clients/:clientId/training-plan` | COACH + `hasActiveAssignment` | Plan activo o `null` |
+| `GET /client/training-plan` | CLIENT (sin exigir suscripción: solo consulta) | Plan activo del cliente de la sesión, o `null` |
+
+Archivos: `src/schemas/training-plan.ts` y `src/routes/training-plans.ts`. Las posiciones de días y ejercicios las calcula la API por orden. Los errores de validación vienen como `issues: [{ path: "days.0.exercises.1.reps", message }]` porque el plan tiene listas anidadas y `flattenError` solo sirve para campos de primer nivel. El router del coach se monta antes de `/professional` para exigir solo el rol COACH.
+
+### 19.3 Pruebas
+
+Script temporal con sesiones reales de Clerk (`clerkClient.sessions.createSession` y `getToken`) para las 5 cuentas `+clerk_test`, contra la API en marcha: 17 casos correctos (crear, reemplazar con un solo plan activo, consultar como coach y cliente, `reps` inválido, ejercicio inexistente, y 403 para otro coach, nutricionista, cliente e id inválido). La prueba borró sus planes al terminar. `pnpm db:test`: 88 casos correctos.
+
+### 19.4 Problema resuelto
+
+| # | Problema | Causa | Solución |
+| --- | --- | --- | --- |
+| 25 | "Invalid input: expected nonoptional" al no mandar RIR ni descanso | En Zod 4 un campo ausente del JSON solo se acepta si el esquema es `.optional()`; un `union` con `z.undefined()` seguido de `transform` no cuenta | `.optional()` antes del `transform` en `integer()` (`schemas/training-plan.ts`). Lo detectó la prueba contra la API, no la del esquema solo, porque esta siempre mandaba los campos |
