@@ -23,6 +23,7 @@ Máquina de trabajo: Windows, PowerShell, Visual Studio Code. Ruta del proyecto:
 | Suscripción con Stripe (P6) | Listo | Pruebas de la sección 15.7: pago con tarjeta de prueba, firma falsa rechazada, cancelación y nueva suscripción |
 | Base de datos de los módulos B, C y D (27 tablas) | Listo | Migraciones 2 a 4 aplicadas; `pnpm db:test` con A, B, C y D todo OK (sección 17) |
 | Perfil del cliente y "Mis clientes" (P8) | Listo | Perfil de Laura guardado (165,00 cm y 62,50 kg); migración 5 aplicada; `pnpm db:test` 88/88 OK (sección 18) |
+| Plan de entrenamiento (P9) | Listo | 17 casos contra la API; el coach arma y reemplaza planes y el cliente los ve, probado en el navegador con las cuentas de prueba (sección 19) |
 | Prueba en equipo limpio (RNF-11) | **Por verificar** | Falta clonar en otra carpeta o con otra persona |
 | `packages/shared` | Pendiente | Carpeta creada pero vacía; se llena cuando haya código compartido |
 
@@ -775,7 +776,7 @@ Decidido el 19/11/2026: **punto para miles, coma para decimales y siempre 2 deci
 | 23 | "Invalid import: 'server-only' cannot be imported from a Client Component" | El formulario (`"use client"`) importaba `lib/client-profile.ts`, que usa `lib/api.ts` y Clerk del servidor | Los textos de experiencia pasaron a `lib/experience.ts`, sin dependencias del servidor. `tsc` y lint no detectan este error: solo aparece al compilar la página |
 | 24 | `62,.5` mostraba "Este campo es obligatorio" | Un texto que no es número se trataba como vacío | Mensajes por tipo de error y el campo ya no deja escribir caracteres inválidos |
 
-## 19. Plan de entrenamiento: API (P9, actividad P9-1)
+## 19. Plan de entrenamiento (P9: actividades P9-1, P9-2 y P9-3)
 
 Primera actividad hecha con las fichas de `docs/actividades/` (26/11/2026). Solo API; las pantallas son P9-2 (coach) y P9-3 (cliente).
 
@@ -817,3 +818,12 @@ Script temporal con sesiones reales de Clerk (`clerkClient.sessions.createSessio
 Pruebas en el navegador (26/11/2026): Andrés guardó con errores a propósito (`8 a 10` y un día sin series ni repeticiones) y vio "Hay 3 campos por corregir" con cada mensaje junto a su campo, sin perder datos. Después corrigió, agregó un ejercicio, lo subió al primer lugar y guardó: en la base quedaron las posiciones en ese orden y `8 - 10` como `8-10`. "Crear plan nuevo" partió de la copia y dejó un solo plan activo. Beatriz ve "Acceso denegado" en el detalle y en el plan de Laura; Natalia ve el detalle de Laura igual que antes. A 360 px no hay desplazamiento horizontal.
 
 **Cómo se entró con las cuentas de prueba sin contraseña:** con un *sign-in token* de Clerk (`clerkClient.signInTokens.createSignInToken({ userId })`) abierto como `http://localhost:3000/sign-in?__clerk_ticket=<token>`. Sirve solo en desarrollo, vence en minutos y no cambia la contraseña de nadie.
+
+### 19.6 Web del cliente (actividad P9-3)
+
+- `/app/client/entrenamiento` ("Mi entrenamiento"): título del plan, quién lo preparó y cuándo, notas, y un bloque plegable por día (`<details>`, sin JavaScript; el primero abierto). Cada ejercicio muestra nombre, grupo muscular, **series × repeticiones** y solo los datos que el coach llenó (RIR, descanso como `1 min 30 s`, tempo, notas). Sin plan: "Todavía no tienes un plan de entrenamiento" (RF-14, 2a). No exige suscripción: solo consulta.
+- Inicio del cliente: tarjeta "Mi entrenamiento" con el plan y sus días, o "Todavía no tienes plan".
+- Menú del cliente: "Mi entrenamiento" (en la barra inferior, "Entreno"), después de Inicio. La barra inferior queda con 4 enlaces.
+- `lib/client-training-plan.ts` (solo servidor) trae el plan; devuelve `undefined` si la API falla, para mostrar un error en vez de "no tienes plan".
+
+Pruebas en el navegador (26/11/2026): Laura ve "Fuerza 2 días v2" con los ejercicios en el orden que dejó Andrés y el descanso como "1 min 30 s"; el Día 2 se despliega. Mario ve el mensaje de "todavía no" en la página y en su inicio. A 360 px no hay desplazamiento horizontal; en celular "series × repeticiones" va debajo del nombre para no apretarlo.
