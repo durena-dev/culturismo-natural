@@ -28,8 +28,8 @@ Quien lidera actualiza esta tabla al asignar y al unir cada PR.
 | Código | Actividad | RF | Depende de | Bloqueada por | Responsable | Estado |
 | --- | --- | --- | --- | --- | --- | --- |
 | [P11-1](P11-1-carga-food.md) | Carga inicial del catálogo `Food` | (RF-18) | — | — | | Pendiente |
-| [P9-1](P9-1-api-plan-entrenamiento.md) | API del plan de entrenamiento | RF-13, RF-14 | — | — | Líder (con Claude Code) | En revisión |
-| [P9-2](P9-2-web-coach-arma-plan.md) | Web: el coach arma el plan | RF-13 | P9-1 | — | | Pendiente |
+| [P9-1](P9-1-api-plan-entrenamiento.md) | API del plan de entrenamiento | RF-13, RF-14 | — | — | Líder (con Claude Code) | Hecha |
+| [P9-2](P9-2-web-coach-arma-plan.md) | Web: el coach arma el plan | RF-13 | P9-1 | — | Líder (con Claude Code) | En revisión |
 | [P9-3](P9-3-web-cliente-ve-plan.md) | Web: el cliente ve su plan | RF-14 | P9-1 | — | | Pendiente |
 | [P10-1](P10-1-api-entrenamientos.md) | API de registro e historial de entrenamientos | RF-15, RF-16 | P9-1 | — | | Pendiente |
 | [P10-2](P10-2-web-entrenamientos.md) | Web: registrar e historial de entrenamientos | RF-15, RF-16 | P10-1, P9-3 | — | | Pendiente |
