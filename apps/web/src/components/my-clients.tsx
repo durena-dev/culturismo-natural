@@ -145,12 +145,16 @@ function Item({ label, children, wide = false }: { label: string; children: Reac
   );
 }
 
+// children: secciones propias de cada rol debajo del perfil (por ejemplo, el plan de
+// entrenamiento del coach). Solo se muestran si el cliente está asignado a quien llama.
 export async function ClientDetail({
   clientId,
   basePath,
+  children,
 }: {
   clientId: string;
   basePath: string;
+  children?: React.ReactNode;
 }) {
   const res = await apiFetch(`/professional/clients/${encodeURIComponent(clientId)}`);
   if (!res.ok) {
@@ -212,6 +216,8 @@ export async function ClientDetail({
           </dl>
         </section>
       </div>
+
+      {children && <div className="mt-4 grid gap-4">{children}</div>}
     </section>
   );
 }

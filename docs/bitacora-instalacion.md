@@ -805,3 +805,15 @@ Script temporal con sesiones reales de Clerk (`clerkClient.sessions.createSessio
 | # | Problema | Causa | Solución |
 | --- | --- | --- | --- |
 | 25 | "Invalid input: expected nonoptional" al no mandar RIR ni descanso | En Zod 4 un campo ausente del JSON solo se acepta si el esquema es `.optional()`; un `union` con `z.undefined()` seguido de `transform` no cuenta | `.optional()` antes del `transform` en `integer()` (`schemas/training-plan.ts`). Lo detectó la prueba contra la API, no la del esquema solo, porque esta siempre mandaba los campos |
+
+### 19.5 Web del coach (actividad P9-2)
+
+- Detalle del cliente del coach (`/app/coach/clientes/[id]`): tarjeta **Plan de entrenamiento** (`components/training-plan-card.tsx`) con el plan activo resumido o "Todavía no tiene un plan", y el botón "Crear plan" / "Crear plan nuevo". `ClientDetail` (`components/my-clients.tsx`) recibe ahora `children`: cada rol agrega sus secciones debajo del perfil sin tocar la vista del otro (la del nutricionista no cambió).
+- `/app/coach/clientes/[id]/plan`: la página (Server Component) trae el cliente, el catálogo y el plan actual; el formulario `plan-builder.tsx` (`"use client"`) agrega, quita y ordena días y ejercicios, con el selector de ejercicios agrupado por músculo. Si ya hay plan, parte de una copia y avisa que lo reemplaza.
+- Guardar: Server Action `saveTrainingPlan` (`actions.ts`) con el plan completo como objeto (no `FormData`, porque tiene listas anidadas). Los errores de la API (`issues` con ruta) se muestran junto a cada campo y arriba "Hay N campos por corregir"; lo escrito no se pierde. Al guardar vuelve al detalle del cliente.
+- Tipos y formatos compartidos en `lib/training-plan.ts` (sin dependencias del servidor).
+- En celular, RIR y descanso dicen "Opcional" en la ayuda y no en la etiqueta, para que las cajas de la misma fila queden alineadas.
+
+Pruebas en el navegador (26/11/2026): Andrés guardó con errores a propósito (`8 a 10` y un día sin series ni repeticiones) y vio "Hay 3 campos por corregir" con cada mensaje junto a su campo, sin perder datos. Después corrigió, agregó un ejercicio, lo subió al primer lugar y guardó: en la base quedaron las posiciones en ese orden y `8 - 10` como `8-10`. "Crear plan nuevo" partió de la copia y dejó un solo plan activo. Beatriz ve "Acceso denegado" en el detalle y en el plan de Laura; Natalia ve el detalle de Laura igual que antes. A 360 px no hay desplazamiento horizontal.
+
+**Cómo se entró con las cuentas de prueba sin contraseña:** con un *sign-in token* de Clerk (`clerkClient.signInTokens.createSignInToken({ userId })`) abierto como `http://localhost:3000/sign-in?__clerk_ticket=<token>`. Sirve solo en desarrollo, vence en minutos y no cambia la contraseña de nadie.
