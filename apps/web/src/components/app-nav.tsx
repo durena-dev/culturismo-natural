@@ -6,6 +6,7 @@ import type { Role } from "@/lib/api";
 import {
   BriefcaseIcon,
   CardIcon,
+  DumbbellIcon,
   HomeIcon,
   InboxIcon,
   UserIcon,
@@ -28,6 +29,7 @@ type NavLink = {
 const linksByRole: Record<Role, NavLink[]> = {
   CLIENT: [
     { href: "/app/client", label: "Inicio", Icon: HomeIcon, exact: true },
+    { href: "/app/client/entrenamiento", label: "Mi entrenamiento", short: "Entreno", Icon: DumbbellIcon },
     { href: "/app/client/perfil", label: "Mi perfil", short: "Perfil", Icon: UserIcon },
     { href: "/app/client/billing", label: "Mi suscripción", short: "Suscripción", Icon: CardIcon },
   ],

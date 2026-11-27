@@ -3,18 +3,20 @@ import { ui } from "@/components/ui";
 import { getMe } from "@/lib/api";
 import { getSubscriptionInfo } from "@/lib/subscription";
 import { SubscriptionStatusPill } from "@/components/status-pill";
-import { CardIcon, UserIcon } from "@/components/icons";
+import { CardIcon, DumbbellIcon, UserIcon } from "@/components/icons";
 import { getClientProfile } from "@/lib/client-profile";
 import { formatNumber } from "@/lib/number";
 import { experienceLabel } from "@/lib/experience";
+import { getClientTrainingPlan } from "@/lib/client-training-plan";
 
 const today = new Intl.DateTimeFormat("es-CR", { weekday: "long", day: "numeric", month: "long" });
 
 export default async function ClientPage() {
-  const [me, info, profileData] = await Promise.all([
+  const [me, info, profileData, trainingPlan] = await Promise.all([
     getMe(),
     getSubscriptionInfo(),
     getClientProfile(),
+    getClientTrainingPlan(),
   ]);
   const profile = profileData?.profile;
   const profilePending = profileData !== null && !profile?.onboardingCompleted;
@@ -68,6 +70,32 @@ export default async function ClientPage() {
       )}
 
       <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        {/* RF-14: resumen del plan de entrenamiento activo. */}
+        <li className={`${ui.card} flex flex-col`}>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-bold uppercase tracking-[0.08em] text-neutral-500">Mi entrenamiento</p>
+            <DumbbellIcon className="size-6 text-primary-600" />
+          </div>
+          {trainingPlan ? (
+            <>
+              <p className={`${ui.cardTitle} mt-3`}>{trainingPlan.title}</p>
+              <p className="mt-1 text-neutral-600">
+                {trainingPlan.days.length === 1 ? "1 día" : `${trainingPlan.days.length} días`} ·
+                preparado por {trainingPlan.coachName}
+              </p>
+            </>
+          ) : (
+            <p className="mt-3 text-neutral-600">
+              {trainingPlan === null
+                ? "Todavía no tienes plan. Tu coach te asignará uno."
+                : "No se pudo cargar tu plan."}
+            </p>
+          )}
+          <Link href="/app/client/entrenamiento" className={`${ui.btnSecondary} mt-4 self-start`}>
+            Ver mi plan
+          </Link>
+        </li>
+
         <li className={`${ui.card} flex flex-col`}>
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm font-bold uppercase tracking-[0.08em] text-neutral-500">Mi suscripción</p>
