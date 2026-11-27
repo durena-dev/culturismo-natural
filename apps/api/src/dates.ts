@@ -1,0 +1,29 @@
+// Fechas de calendario (columnas `date`, sin hora) en la zona de Costa Rica.
+// "Hoy" depende de la zona: a las 7 p. m. del 26 en Costa Rica ya es 27 en UTC.
+
+export const APP_TIME_ZONE = "America/Costa_Rica";
+
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+// Hoy en Costa Rica como "AAAA-MM-DD" (el formato en-CA ya es año-mes-día).
+export function todayInCostaRica(now = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: APP_TIME_ZONE }).format(now);
+}
+
+// true si el texto es una fecha real "AAAA-MM-DD" (rechaza "2026-02-30").
+export function isIsoDate(text: string) {
+  if (!ISO_DATE.test(text)) return false;
+  const date = new Date(`${text}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === text;
+}
+
+// Suma (o resta) días a una fecha "AAAA-MM-DD".
+export function addDays(isoDate: string, days: number) {
+  const date = new Date(`${isoDate}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+// Para Prisma: una columna `date` se guarda y se lee como Date a medianoche UTC.
+export const toDbDate = (isoDate: string) => new Date(`${isoDate}T00:00:00Z`);
+export const fromDbDate = (date: Date) => date.toISOString().slice(0, 10);

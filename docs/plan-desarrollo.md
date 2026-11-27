@@ -91,7 +91,7 @@ De P9 a P18, cada paso está dividido en actividades de un PR cada una en `docs/
 
 **P9. Plan de entrenamiento.** **Completado** (26/11/2026; actividades P9-1, P9-2 y P9-3). El coach crea el plan (días, ejercicios, series, repeticiones, RIR, descanso, tempo, notas), la API desactiva el plan anterior y el cliente consulta su plan activo. *Cubre:* RF-13, RF-14. *Listo cuando:* queda un único plan activo por cliente y, si no hay plan, se informa.
 
-**P10. Registro e historial de entrenamientos.** El cliente registra lo realizado; cliente y coach consultan el historial con las restricciones de propiedad. *Cubre:* RF-15, RF-16.
+**P10. Registro e historial de entrenamientos.** **En curso:** API hecha (actividad P10-1, 26/11/2026); faltan las pantallas (P10-2). El cliente registra lo realizado; cliente y coach consultan el historial con las restricciones de propiedad. *Cubre:* RF-15, RF-16.
 
 > **Cierre de la Entrega 2:** RF-01 a RF-16 funcionando en interfaz web y API.
 
