@@ -827,3 +827,20 @@ Pruebas en el navegador (26/11/2026): Andrés guardó con errores a propósito (
 - `lib/client-training-plan.ts` (solo servidor) trae el plan; devuelve `undefined` si la API falla, para mostrar un error en vez de "no tienes plan".
 
 Pruebas en el navegador (26/11/2026): Laura ve "Fuerza 2 días v2" con los ejercicios en el orden que dejó Andrés y el descanso como "1 min 30 s"; el Día 2 se despliega. Mario ve el mensaje de "todavía no" en la página y en su inicio. A 360 px no hay desplazamiento horizontal; en celular "series × repeticiones" va debajo del nombre para no apretarlo.
+
+## 20. Registro e historial de entrenamientos (P10)
+
+### 20.1 API (actividad P10-1, 26/11/2026)
+
+Decisiones aprobadas: la fecha del entrenamiento no puede ser futura ni de hace más de 30 días; sin rango, el historial muestra las últimas 4 semanas (28 días); el peso por serie va de 0 a 500 kg (0 = peso corporal). "Hoy" se calcula en la zona de Costa Rica (`src/dates.ts`): a las 10 p. m. del 26 en Costa Rica ya es 27 en UTC.
+
+| Ruta | Rol | Qué hace |
+| --- | --- | --- |
+| `POST /client/workouts` | CLIENT + `requireActiveSubscription` | Guarda la sesión (`WorkoutLog`) con sus series (`WorkoutLogSet`) en una sola sentencia. El número de serie lo calcula la API por ejercicio. `trainingDayId` es opcional y debe ser de un plan del mismo cliente |
+| `GET /client/workouts?desde&hasta` | CLIENT (solo consulta: no exige suscripción) | Historial del rango, del más reciente al más antiguo, con el rango usado |
+| `GET /professional/clients/:clientId/workouts?desde&hasta` | COACH + `requireAssignedClient` | Lo mismo para un cliente suyo (RF-16) |
+
+Archivos: `src/schemas/workout.ts`, `src/routes/workouts.ts` y `src/dates.ts`. Cambios de orden: `requireAssignedClient` pasó a `src/access.ts` para que lo usen todas las rutas `/professional/clients/:clientId/...`, y `integerField`, `labeledText` y `labeledOptionalText` pasaron a `src/schemas/common.ts`. Las series del historial salen ordenadas por ejercicio y número de serie (la tabla no guarda el orden en que se escribieron).
+
+Pruebas: script temporal con sesiones de Clerk contra la API, 25 casos correctos (sin suscripción → 403 `SUBSCRIPTION_INACTIVE` y sí puede ver; registro con series numeradas, `42,5` y peso corporal `0`; fecha futura, de hace 31 días o inexistente; peso de 1.000 kg; repeticiones `8,5`; sin series; ejercicio inexistente; día del plan de otro cliente; historial por defecto de 28 días, por rango y con rango invertido; Mario no ve lo de Laura; Andrés ve el historial y Beatriz y Natalia reciben 403). La prueba creó una suscripción ACTIVE temporal para Laura y la borró al final junto con sus registros. `pnpm db:test`: 88 casos correctos.
+

@@ -93,3 +93,56 @@ export const localeNumber = (example: string, required: string) =>
       }
       return parsed.value;
     });
+
+// ---------------------------------------------------------------------------------------
+// Piezas con mensajes que nombran el campo (desde P9). Se usan en formularios con listas,
+// donde cada error se muestra junto a su campo.
+
+// Entero escrito en un formulario: llega como número o como texto ("12").
+// Si optional y viene vacío, queda null.
+export function integerField(opts: { label: string; min: number; max: number; optional?: boolean }) {
+  const { label, min, max, optional = false } = opts;
+  const range = `Escribe ${label} como un número entero entre ${min} y ${max}`;
+  return z
+    .union([z.number(), z.string(), z.null()])
+    // .optional() antes del transform: en Zod 4 un campo que no viene en el JSON solo se
+    // acepta si el esquema es opcional; así llega como undefined y se decide abajo.
+    .optional()
+    .transform((input, ctx) => {
+      const text = typeof input === "number" ? String(input) : (input ?? "").trim();
+      if (text === "") {
+        if (optional) return null;
+        ctx.addIssue({ code: "custom", message: `Escribe ${label}` });
+        return z.NEVER;
+      }
+      if (!/^\d+$/.test(text)) {
+        ctx.addIssue({ code: "custom", message: `${range}, sin decimales ni letras` });
+        return z.NEVER;
+      }
+      const value = Number(text);
+      if (value < min || value > max) {
+        ctx.addIssue({ code: "custom", message: range });
+        return z.NEVER;
+      }
+      return value;
+    });
+}
+
+// Texto obligatorio con largo máximo y mensajes que nombran el campo ("Escribe el título del plan").
+export function labeledText(label: string, max: number) {
+  return z
+    .string({ error: `Escribe ${label}` })
+    .trim()
+    .min(1, `Escribe ${label}`)
+    .max(max, `Usa como máximo ${max} caracteres en ${label}`);
+}
+
+// Texto opcional: vacío o ausente queda null.
+export function labeledOptionalText(label: string, max: number) {
+  return z
+    .string()
+    .trim()
+    .max(max, `Usa como máximo ${max} caracteres en ${label}`)
+    .nullish()
+    .transform((text) => (text ? text : null));
+}

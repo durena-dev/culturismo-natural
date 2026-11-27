@@ -14,6 +14,7 @@ import {
   coachTrainingPlanRouter,
   exercisesRouter,
 } from "./routes/training-plans";
+import { clientWorkoutsRouter, coachWorkoutsRouter } from "./routes/workouts";
 import { stripeWebhookHandler } from "./routes/stripe-webhook";
 
 const app = express();
@@ -67,6 +68,9 @@ app.use("/exercises", exercisesRouter);
 // para aplicar su propia regla de rol (el nutricionista no arma planes de entrenamiento).
 app.use("/professional/clients/:clientId/training-plan", coachTrainingPlanRouter);
 
+// Solo COACH: historial de entrenamientos de un cliente suyo (RF-16).
+app.use("/professional/clients/:clientId/workouts", coachWorkoutsRouter);
+
 // Coach y nutricionista: solo sus clientes asignados (RF-10, RNF-02).
 app.use("/professional", professionalRouter);
 
@@ -78,6 +82,9 @@ app.use("/client/profile", clientProfileRouter);
 
 // Cliente: consultar su plan de entrenamiento activo (RF-14).
 app.use("/client/training-plan", clientTrainingPlanRouter);
+
+// Cliente: registrar entrenamientos (exige suscripción activa) y ver su historial (RF-15, RF-16).
+app.use("/client/workouts", clientWorkoutsRouter);
 
 app.listen(port, () => {
   console.log(`API escuchando en http://localhost:${port}`);

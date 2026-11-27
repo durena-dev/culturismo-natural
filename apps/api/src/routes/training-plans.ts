@@ -1,9 +1,8 @@
-import { Router, type NextFunction, type Request, type Response } from "express";
+import { Router, type Response } from "express";
 import { Prisma } from "@prisma/client";
-import { z } from "zod";
 import { prisma } from "../db";
 import { requireRole } from "../auth";
-import { hasActiveAssignment } from "../access";
+import { requireAssignedClient } from "../access";
 import { trainingPlanSchema, type TrainingPlanInput } from "../schemas/training-plan";
 
 // Plan de entrenamiento (RF-13, RF-14). Actividad P9-1: solo API.
@@ -107,16 +106,6 @@ exercisesRouter.get("/", async (_req, res) => {
 export const coachTrainingPlanRouter = Router({ mergeParams: true });
 coachTrainingPlanRouter.use(requireRole("COACH"));
 
-// Solo sus clientes asignados (RF-06, RNF-02). 403 también si el id no es un uuid válido.
-async function requireAssignedClient(req: Request, res: Response, next: NextFunction) {
-  const clientId = z.uuid().safeParse(req.params.clientId);
-  if (!clientId.success || !(await hasActiveAssignment(req.profile!.id, clientId.data))) {
-    res.status(403).json({ error: "Acceso denegado" });
-    return;
-  }
-  res.locals.clientId = clientId.data;
-  next();
-}
 coachTrainingPlanRouter.use(requireAssignedClient);
 
 coachTrainingPlanRouter.get("/", async (_req, res) => {

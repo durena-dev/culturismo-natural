@@ -40,6 +40,8 @@ consulten el historial.
 
 ## Decisiones antes de empezar
 
+**Aprobadas el 26/11/2026** con las propuestas de abajo (detalle en `docs/bitacora-instalacion.md`, sección 20).
+
 - **Fecha:** propuesta: no puede ser futura ni de hace más de 30 días.
 - **Rango por defecto del historial:** propuesta: últimas 4 semanas si no se manda `desde`.
 - **Peso máximo:** propuesta: 500 kg por serie.
