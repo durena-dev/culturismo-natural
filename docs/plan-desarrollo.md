@@ -64,6 +64,8 @@ Estado actual (15/10/2026):
 
 ## 4. Detalle de cada paso
 
+De P9 a P18, cada paso está dividido en actividades de un PR cada una en `docs/actividades/` (ver su `README.md`).
+
 ### Entrega 1: base del proyecto
 
 **P0. Entorno operativo.** Verificar que estén instalados Git, Node, pnpm y Docker Desktop. *Listo cuando:* `git --version`, `node --version`, `pnpm --version` y `docker --version` responden.
@@ -94,7 +96,7 @@ Estado actual (15/10/2026):
 
 ### Entrega 3: nutrición, seguimiento, pruebas y cierre (RF-17 a RF-28)
 
-**P11. Base de datos del Módulo C.** `MacroTarget`, `Food`, `MealPlan`, `MealPlanDay`, `MealPlanMeal`, `MealPlanItem`, `MealLog`; migración 3; carga inicial de `Food`. Estas son las tablas que el código de la API ya llama (`macroTarget`, `mealLog`) pero que no existían.
+**P11. Base de datos del Módulo C.** `MacroTarget`, `Food`, `MealPlan`, `MealPlanDay`, `MealPlanMeal`, `MealPlanItem`, `MealLog`; migración 3; carga inicial de `Food`. Las tablas ya existen (migración 3); falta la carga de `Food` (actividad P11-1).
 
 **P12. Metas y plan alimenticio.** El nutricionista define la meta de macronutrientes y arma el plan; el cliente los consulta. *Cubre:* RF-17, RF-18, RF-19.
 

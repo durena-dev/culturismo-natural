@@ -40,7 +40,11 @@ lidera el proyecto lo revisa antes de unirlo a `main`.
 
 ## 2. Cómo trabajar una actividad
 
-Cada actividad (por ejemplo "carga inicial de `Food`") sigue estos pasos:
+Las actividades de P9 a P18 ya están escritas en `docs/actividades/`, una ficha por PR (por
+ejemplo `P11-1-carga-food.md`), con la rama, el alcance y cuándo está lista. Quien lidera
+asigna una por su código ("haz la P11-1") y actualiza la tabla del `README.md` de esa carpeta.
+
+Cada actividad sigue estos pasos:
 
 1. **Partir de `main` actualizado:**
 
@@ -54,8 +58,8 @@ Cada actividad (por ejemplo "carga inicial de `Food`") sigue estos pasos:
 
 2. **Programar** solo lo que pide la actividad. Si usas Codex, empieza cada tarea con algo así:
 
-   > Lee AGENTS.md y CLAUDE.md. Tarea: <descripción>. Antes de programar, lee <documentos que
-   > apliquen> y muéstrame el plan. Trabaja en la rama actual; no toques `main`.
+   > Lee AGENTS.md y docs/actividades/<ficha de la actividad>. Haz esa actividad: muéstrame el
+   > plan antes de programar. Trabaja en la rama actual; no toques `main`.
 
 3. **Comprobar** antes de subir:
 
