@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { integerField, labeledOptionalText, localeNumber } from "./common";
-import { addDays, isIsoDate, todayInCostaRica } from "../dates";
+import { recentDate } from "./dates";
 
 // Registro de un entrenamiento realizado (RF-15, RNF-12). Actividad P10-1.
 // Decisiones aprobadas el 26/11/2026: la fecha no puede ser futura ni de hace más de 30 días
@@ -8,27 +8,9 @@ import { addDays, isIsoDate, todayInCostaRica } from "../dates";
 // reps ≥ 0 y weight_kg ≥ 0 repiten los CHECK de la migración 2. El número de serie lo
 // calcula la API por ejercicio (1, 2, 3...) según el orden en que llegan.
 
-export const MAX_DAYS_BACK = 30;
 export const MAX_WEIGHT_KG = 500;
 
-const performedOn = z
-  .string({ error: "Elige la fecha del entrenamiento" })
-  .trim()
-  .superRefine((text, ctx) => {
-    if (!isIsoDate(text)) {
-      ctx.addIssue({ code: "custom", message: "Elige una fecha válida" });
-      return;
-    }
-    const today = todayInCostaRica();
-    if (text > today) {
-      ctx.addIssue({ code: "custom", message: "La fecha no puede ser futura" });
-    } else if (text < addDays(today, -MAX_DAYS_BACK)) {
-      ctx.addIssue({
-        code: "custom",
-        message: `Solo puedes registrar entrenamientos de los últimos ${MAX_DAYS_BACK} días`,
-      });
-    }
-  });
+const performedOn = recentDate("Elige la fecha del entrenamiento", "entrenamientos");
 
 const weightKg = localeNumber("62,5", "Escribe el peso en kg (0 si es peso corporal)").pipe(
   z.number().superRefine((value, ctx) => {
@@ -65,31 +47,5 @@ export const workoutSchema = z.object({
 
 export type WorkoutInput = z.infer<typeof workoutSchema>;
 
-// Rango del historial: ?desde=AAAA-MM-DD&hasta=AAAA-MM-DD. Sin rango, las últimas 4 semanas
-// (decisión del 26/11/2026).
-export const DEFAULT_HISTORY_DAYS = 28;
-
-export const historyQuerySchema = z
-  .object({
-    desde: z.string().optional(),
-    hasta: z.string().optional(),
-  })
-  .transform((query, ctx) => {
-    const hasta = query.hasta || todayInCostaRica();
-    const desde = query.desde || addDays(hasta, -(DEFAULT_HISTORY_DAYS - 1));
-    for (const [name, value] of [["desde", desde], ["hasta", hasta]] as const) {
-      if (!isIsoDate(value)) {
-        ctx.addIssue({ code: "custom", path: [name], message: "Usa una fecha válida (AAAA-MM-DD)" });
-        return z.NEVER;
-      }
-    }
-    if (desde > hasta) {
-      ctx.addIssue({
-        code: "custom",
-        path: ["desde"],
-        message: "La fecha inicial no puede ser posterior a la final",
-      });
-      return z.NEVER;
-    }
-    return { desde, hasta };
-  });
+// El rango del historial es el mismo de todos los registros del cliente (schemas/dates.ts).
+export { historyQuerySchema } from "./dates";

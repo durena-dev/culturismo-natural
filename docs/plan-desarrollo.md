@@ -102,7 +102,7 @@ De P9 a P18, cada paso está dividido en actividades de un PR cada una en `docs/
 
 **P12. Metas y plan alimenticio.** **Completado** (1/12/2026; actividades P12-1, P12-2 y P12-3). El nutricionista define la meta de macronutrientes y arma el plan; el cliente los consulta. *Cubre:* RF-17, RF-18, RF-19.
 
-**P13. Comidas y cumplimiento.** Registro de comidas del cliente; consulta con totales por día y porcentaje de cumplimiento (consulta o vista `DailyMacroSummary`). *Cubre:* RF-20, RF-21. *Listo cuando:* los totales coinciden con la suma de los registros del día.
+**P13. Comidas y cumplimiento.** **En curso:** API hecha (actividad P13-1, 1/12/2026); faltan las pantallas (P13-2). Registro de comidas del cliente; consulta con totales por día y porcentaje de cumplimiento (consulta o vista `DailyMacroSummary`). *Cubre:* RF-20, RF-21. *Listo cuando:* los totales coinciden con la suma de los registros del día.
 
 **P14. PDF de planes.** Generar el PDF del plan de entrenamiento y del alimenticio. La librería (`pdfmake` o `@react-pdf/renderer`) está por decidir. *Cubre:* RF-22.
 

@@ -958,3 +958,35 @@ Pruebas en el navegador:
 - Laura ve su meta y el plan en "Mi nutrición" a 360 px, sin desplazamiento horizontal.
 - Laura conserva ese plan como dato de prueba.
 
+## 24. Comidas y cumplimiento (P13)
+
+### 24.1 API (actividad P13-1, 1/12/2026)
+
+Decisiones aprobadas el 1/12/2026 (`docs/casos-de-uso.md`, RF-21):
+- Cumplimiento = consumido / meta × 100, con 2 decimales y sin tope, frente a la meta vigente **hoy**.
+- Sin meta vigente, el cumplimiento es `null` ("Sin meta definida").
+- La fecha sigue la regla de P10: no futura ni de hace más de 30 días.
+
+Límites para atrapar errores: descripción hasta 200 caracteres; calorías enteras de 0 a 5.000 y cada macro de 0 a 500 g por comida.
+
+| Ruta | Rol | Qué hace |
+| --- | --- | --- |
+| `POST /client/meals` | CLIENT + `requireActiveSubscription` | Guarda la comida (`MealLog`, con valores directos: decisión 6) y responde con el resumen de ese día (RF-20, paso 4) |
+| `GET /client/meals?desde&hasta` | CLIENT (solo consulta) | Días con registros, del más reciente al más antiguo: comidas, totales y cumplimiento, con la meta usada |
+| `GET /professional/clients/:clientId/meals?desde&hasta` | NUTRITIONIST + `requireAssignedClient` | Lo mismo para un cliente suyo (RF-21). El coach no tiene acceso |
+
+El cumplimiento no se guarda: se calcula en la API, como la consulta `DailyMacroSummary` del modelo de datos. Si una meta tiene 0 g en un macro, ese porcentaje es `null`.
+
+Orden en el código: la fecha de los registros (`recentDate`) y el rango del historial (`historyQuerySchema`) pasaron a `src/schemas/dates.ts`, compartidos con los entrenamientos de P10. Archivos nuevos: `src/schemas/meal-log.ts` y `src/routes/meal-logs.ts`.
+
+Pruebas contra la API, con sesiones de Clerk: 24 casos correctos.
+- Sin suscripción: 403.
+- Laura, con meta de 2.000 kcal, registra desayuno y almuerzo. Totales 1.200 / 90 / 140,5 / 30 y cumplimiento 60 / 60 / 70,25 / 54,55 %.
+- Un día con 2.500 kcal da 125 % (sin tope).
+- Historial de 2 días con la suma correcta; un rango de un solo día trae solo ese día.
+- Mario, sin meta, recibe cumplimiento `null`, y no ve lo de Laura.
+- Natalia ve las comidas de Laura; Andrés (coach) y Beatriz reciben 403.
+- Rechazos: fecha futura o de hace 31 días, calorías con decimales o de 5.001, 501 g, valores negativos, descripción vacía, tipo de comida inválido y rango invertido.
+- Los entrenamientos conservan su mensaje de fecha.
+- La prueba creó suscripciones temporales y borró todo al terminar.
+
