@@ -38,6 +38,8 @@ La base ya tiene esos CHECK, el de lunes y el UNIQUE (`client_id`, `week_start`)
 
 ## Decisiones antes de empezar
 
+**Aplicadas el 1/12/2026** con las propuestas de abajo (detalle en `docs/bitacora-instalacion.md`, sección 25).
+
 - **Rangos** de peso, cintura y pasos: son propuestos (pregunta abierta 12). Se usan los del
   modelo mientras no se cambien.
 - **Semana futura o muy vieja:** propuesta: solo la semana actual o la anterior.

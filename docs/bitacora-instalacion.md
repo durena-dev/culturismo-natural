@@ -1007,3 +1007,36 @@ Pruebas en el navegador, con una suscripción de prueba para Laura que se borró
 - Natalia ve la tarjeta y el historial de Laura con los mismos porcentajes.
 - Laura conserva esa comida como dato de prueba.
 
+## 25. Check-ins semanales (P16)
+
+### 25.1 API (actividad P16-1, 1/12/2026)
+
+Decisiones aprobadas el 1/12/2026:
+- Se puede enviar el check-in de la semana actual o de la anterior; la API calcula el lunes en hora de Costa Rica.
+- Se puede seguir comentando un check-in ya revisado; `reviewed_at` guarda la primera revisión.
+
+Rangos del modelo de datos (propuestos) y CHECK de la migración 4: peso 30–300 kg, cintura 40–250 cm, sueño 0–24 h, pasos promedio por día 0–100.000, adherencia 0–100 y ánimo 1–5. Todos son opcionales y siguen el estándar de números ("62,5", "8.500").
+
+| Ruta | Rol | Qué hace |
+| --- | --- | --- |
+| `POST /client/check-ins` | CLIENT + `requireActiveSubscription` | Crea el check-in con estado `SUBMITTED` para `week: current` o `previous`. Duplicado de semana (RF-23, 3a): 409 `CHECKIN_DUPLICATE`, que se revisa antes y también con el índice único |
+| `GET /client/check-ins` | CLIENT (solo consulta) | Historial con comentarios (autor y rol) y el lunes de la semana actual |
+| `GET /professional/clients/:clientId/check-ins` | COACH o NUTRITIONIST + `requireAssignedClient` | Historial de un cliente suyo (RF-24) |
+| `GET /professional/check-ins/pendientes` | COACH o NUTRITIONIST | Check-ins `SUBMITTED` de todos sus clientes asignados (RF-25, paso 1) |
+| `GET /professional/check-ins/:checkInId` | COACH o NUTRITIONIST | Detalle, si el cliente es suyo; si no, 403 (no 404, para no revelar que existe) |
+| `POST /professional/check-ins/:checkInId/comments` | COACH o NUTRITIONIST | En una transacción guarda el comentario y pone `REVIEWED` |
+
+`src/dates.ts` suma `mondayOf`. Archivos nuevos: `src/schemas/check-in.ts` y `src/routes/check-ins.ts`.
+
+Pruebas contra la API, con sesiones de Clerk: 31 casos correctos.
+- Sin suscripción: 403.
+- Laura envía el de esta semana con "62,5" kg y "8.500" pasos; un segundo envío de la misma semana da 409. Envía el de la semana anterior con campos vacíos.
+- El historial sale ordenado.
+- Rechazos con mensaje claro: peso 25, sueño 25, pasos con decimales, adherencia 101, ánimo 0 o 6, semana inválida y "abc".
+- Andrés y Natalia ven los check-ins de Laura; Beatriz recibe 403 al listar, abrir y comentar.
+- Andrés tiene 2 pendientes. Al comentar, el check-in pasa a revisado y sale de pendientes. Natalia comenta después y `reviewed_at` no cambia.
+- Laura ve los comentarios con autor y rol, y no puede comentar.
+- La prueba borró sus datos.
+
+Problema resuelto (28): con `z.union([...]).pipe(...)`, un texto como "abc" en una medida opcional devolvía "Invalid input" (el mensaje genérico de Zod, en inglés). La medida opcional ahora se valida en un solo `transform` con `parseLocaleNumber` y siempre da un mensaje en español.
+

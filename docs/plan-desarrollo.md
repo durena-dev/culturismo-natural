@@ -108,7 +108,7 @@ De P9 a P18, cada paso está dividido en actividades de un PR cada una en `docs/
 
 **P15. Base de datos del Módulo D.** `WeeklyCheckIn`, `CheckInPhoto`, `CheckInComment`, `Conversation`, `Message`, `Appointment`; migración 4. Decidir dónde se guardan las fotos (la BD solo guarda la referencia).
 
-**P16. Check-ins semanales.** Envío del check-in (uno por cliente y semana), historial y revisión con comentario por el profesional. *Cubre:* RF-23, RF-24, RF-25.
+**P16. Check-ins semanales.** **En curso:** API hecha (actividad P16-1, 1/12/2026); faltan las pantallas (P16-2) y las fotos (P16-3). Envío del check-in (uno por cliente y semana), historial y revisión con comentario por el profesional. *Cubre:* RF-23, RF-24, RF-25.
 
 **P17. Mensajes y citas.** Conversación cliente–profesional con indicador de visto; agenda de citas con fecha futura y cambio de estado con transiciones válidas. *Cubre:* RF-26, RF-27, RF-28.
 
