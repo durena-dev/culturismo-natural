@@ -25,6 +25,12 @@ export default async function ClientNutritionPage() {
         <Link href="/app/client/nutricion/comidas" className={ui.btnPrimary}>
           Registrar comidas y ver mi cumplimiento
         </Link>
+        {/* RF-22: el PDF solo si hay plan. */}
+        {plan && (
+          <a href="/api/pdf/plan-alimenticio" download className={ui.btnOutline}>
+            Descargar PDF del plan
+          </a>
+        )}
       </div>
 
       <section className={`${ui.card} mt-6`}>

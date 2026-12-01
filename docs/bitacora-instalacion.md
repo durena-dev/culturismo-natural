@@ -1168,3 +1168,34 @@ Pruebas en el navegador:
 - En "Citas" (360 px), Laura la confirmó; quedó "Confirmada" y solo con "Cancelar".
 - Laura conserva esa cita como dato de prueba.
 
+## 28. PDF de los planes (P14, actividad P14-1, 1/12/2026)
+
+Decisión aprobada el 1/12/2026: **pdfmake en la API**, donde están los datos y los permisos. Se instaló `pdfmake` 0.2.23 (con `@types/pdfmake` 0.2.12) en `apps/api`. Se eligió la serie 0.2 porque tiene la forma conocida de generar PDF en Node (`PdfPrinter`); se fijó una versión de enero de 2026. Se usan las fuentes estándar del PDF (Helvetica): no hay que cargar archivos de fuentes y cubren el español.
+
+| Ruta | Rol | Qué hace |
+| --- | --- | --- |
+| `GET /client/pdf/plan-entrenamiento` y `/client/pdf/plan-alimenticio` | CLIENT | PDF de su plan activo; 404 con mensaje si no tiene |
+| `GET /professional/clients/:clientId/pdf/plan-entrenamiento` | COACH + `requireAssignedClient` | PDF del plan de entrenamiento de un cliente suyo |
+| `GET /professional/clients/:clientId/pdf/plan-alimenticio` | NUTRITIONIST o COACH + `requireAssignedClient` | PDF del plan alimenticio de un cliente suyo |
+
+**Contenido del PDF:**
+- Encabezado con los colores de la guía, el cliente, quién lo preparó y cuándo.
+- El plan completo por día: ejercicios con series, repeticiones, RIR, descanso y tempo; o comidas con alimentos, porciones y kcal, más la meta diaria y el total de cada día.
+- Pie con la fecha de generación y el número de página.
+- Los números siguen el estándar ("2.000 kcal", "0,50 × 100 g").
+- Se descarga como archivo (`Content-Disposition: attachment`).
+
+**Web:**
+- Botón "Descargar PDF" en "Mi entrenamiento" y "Mi nutrición" del cliente, y "PDF" en las tarjetas de plan del detalle del cliente (coach y nutricionista). Solo aparecen si hay plan.
+- La descarga pasa por la ruta de Next `app/api/pdf/[kind]/route.ts`, que agrega el token y devuelve el archivo (solo acepta los dos tipos y un `cliente` con forma de uuid).
+- Archivos de la API: `src/pdf.ts` (documentos y envío) y `src/routes/pdfs.ts`. `findActivePlan` y los DTO de los planes se exportan para reutilizarlos.
+
+**Pruebas:**
+- Contra la API, con sesiones de Clerk: 11 casos correctos.
+  - Laura descarga los dos PDF.
+  - Andrés descarga los dos de Laura; Natalia, el alimenticio.
+  - Natalia no puede bajar el de entrenamiento; Beatriz y Laura reciben 403 en la ruta de profesional.
+  - Mario, sin plan, recibe 404 con mensaje.
+- Se revisaron los dos PDF: texto, tildes y números correctos.
+- En el navegador, las rutas de Next devuelven `application/pdf` a Laura y a Andrés, y 403 a Laura en la de profesional.
+
