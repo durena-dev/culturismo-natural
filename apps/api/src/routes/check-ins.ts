@@ -19,6 +19,7 @@ const include = {
     orderBy: { createdAt: "asc" },
     include: { author: { select: { fullName: true, role: true } } },
   },
+  photos: { orderBy: { createdAt: "asc" }, select: { id: true, angle: true, createdAt: true } },
 } satisfies Prisma.WeeklyCheckInInclude;
 
 type CheckInRow = Prisma.WeeklyCheckInGetPayload<{ include: typeof include }>;
@@ -47,6 +48,8 @@ function toCheckInDto(row: CheckInRow) {
       authorRole: comment.author.role,
       createdAt: comment.createdAt,
     })),
+    // Las fotos se ven por GET /check-in-photos/:id (P16-3), que revisa los permisos.
+    photos: row.photos,
   };
 }
 

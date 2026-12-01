@@ -4,6 +4,7 @@ import { ui } from "@/components/ui";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { CheckIcon } from "@/components/icons";
 import { CheckInComments, CheckInValues } from "@/components/check-in-view";
+import { CheckInPhotos } from "@/components/check-in-photos";
 import { CheckInCommentForm } from "@/components/check-in-comment-form";
 import { CheckInStatusPill } from "@/components/status-pill";
 import { weekLabel, type CheckIn } from "@/lib/check-in";
@@ -89,6 +90,7 @@ export async function CheckInDetail({ id, basePath, commented }: { id: string; b
       <section className={`${ui.card} mt-6`}>
         <h2 className={ui.cardTitle}>Lo que reportó</h2>
         <CheckInValues checkIn={checkIn} />
+        <CheckInPhotos checkInId={checkIn.id} photos={checkIn.photos} />
         <CheckInComments checkIn={checkIn} />
       </section>
       <section className={`${ui.card} mt-4`}>

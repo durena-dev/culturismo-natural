@@ -52,7 +52,7 @@ export default async function ClientCheckInsPage({ searchParams }: { searchParam
           ) : (
             <ol className="mt-4 grid gap-4">
               {data.checkIns.map((checkIn) => (
-                <CheckInCard key={checkIn.id} checkIn={checkIn} />
+                <CheckInCard key={checkIn.id} checkIn={checkIn} editable />
               ))}
             </ol>
           )}
