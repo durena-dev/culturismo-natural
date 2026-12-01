@@ -55,7 +55,7 @@ Estado actual (15/10/2026):
 | P8 | Perfil del cliente y clientes asignados | RF-11, RF-12 | RNF-05 | 2 |
 | P9 | Plan de entrenamiento | RF-13, RF-14 | RNF-12 | 2 |
 | P10 | Registro e historial de entrenamientos | RF-15, RF-16 | RNF-02 | 2 |
-| P11 | Base de datos del Módulo C + migración 3 (**hecha**; falta la carga de `Food`) | (soporte de RF-17 a RF-22) | RNF-12 | 3 |
+| P11 | Base de datos del Módulo C + migración 3 y carga de `Food` (**hecho**) | (soporte de RF-17 a RF-22) | RNF-12 | 3 |
 | P12 | Metas y plan alimenticio | RF-17, RF-18, RF-19 | RNF-12 | 3 |
 | P13 | Registro de comidas y cumplimiento | RF-20, RF-21 | RNF-05 | 3 |
 | P14 | PDF de planes | RF-22 | — | 3 |
@@ -98,7 +98,7 @@ De P9 a P18, cada paso está dividido en actividades de un PR cada una en `docs/
 
 ### Entrega 3: nutrición, seguimiento, pruebas y cierre (RF-17 a RF-28)
 
-**P11. Base de datos del Módulo C.** `MacroTarget`, `Food`, `MealPlan`, `MealPlanDay`, `MealPlanMeal`, `MealPlanItem`, `MealLog`; migración 3; carga inicial de `Food`. Las tablas ya existen (migración 3); falta la carga de `Food` (actividad P11-1).
+**P11. Base de datos del Módulo C.** **Completado** (carga de `Food` el 1/12/2026, actividad P11-1). `MacroTarget`, `Food`, `MealPlan`, `MealPlanDay`, `MealPlanMeal`, `MealPlanItem`, `MealLog`; migración 3; carga inicial de `Food`. La carga de `Food` (49 alimentos) está en `pnpm db:seed`.
 
 **P12. Metas y plan alimenticio.** **En curso:** metas de macronutrientes hechas (actividad P12-1, 1/12/2026); falta el plan alimenticio (P12-2 y P12-3, que esperan la carga de `Food`). El nutricionista define la meta de macronutrientes y arma el plan; el cliente los consulta. *Cubre:* RF-17, RF-18, RF-19.
 
@@ -118,7 +118,6 @@ De P9 a P18, cada paso está dividido en actividades de un PR cada una en `docs/
 
 | Bloquea | Pendiente |
 | --- | --- |
-| P11 | La lista inicial de `Food` (la de `Exercise` se cargó en P8). (P2 ya no tiene pendientes: el modelo se aprobó el 15/10/2026 y el paso está completado.) |
 | P1 | Nombre del repo decidido (`culturismo-natural`). Pendiente: dar acceso al resto del grupo en GitHub (Settings, Collaborators) y probar `@docs/guia-instalacion.md` en un equipo limpio (RNF-11). |
 | Despliegue | Definir cómo se crea el primer usuario `ADMIN` en producción (en desarrollo se usa `pnpm dev:profile`). |
 | P4 (contenido) | Textos comerciales de `/` y `/servicios` y el aviso de privacidad de la Ley 8968 (RNF-05): hoy son provisionales. |
