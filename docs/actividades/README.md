@@ -31,8 +31,8 @@ Quien lidera actualiza esta tabla al asignar y al unir cada PR.
 | [P9-1](P9-1-api-plan-entrenamiento.md) | API del plan de entrenamiento | RF-13, RF-14 | — | — | Líder (con Claude Code) | Hecha |
 | [P9-2](P9-2-web-coach-arma-plan.md) | Web: el coach arma el plan | RF-13 | P9-1 | — | Líder (con Claude Code) | Hecha |
 | [P9-3](P9-3-web-cliente-ve-plan.md) | Web: el cliente ve su plan | RF-14 | P9-1 | — | Líder (con Claude Code) | Hecha |
-| [P10-1](P10-1-api-entrenamientos.md) | API de registro e historial de entrenamientos | RF-15, RF-16 | P9-1 | — | Líder (con Claude Code) | En revisión |
-| [P10-2](P10-2-web-entrenamientos.md) | Web: registrar e historial de entrenamientos | RF-15, RF-16 | P10-1, P9-3 | — | | Pendiente |
+| [P10-1](P10-1-api-entrenamientos.md) | API de registro e historial de entrenamientos | RF-15, RF-16 | P9-1 | — | Líder (con Claude Code) | Hecha |
+| [P10-2](P10-2-web-entrenamientos.md) | Web: registrar e historial de entrenamientos | RF-15, RF-16 | P10-1, P9-3 | — | Líder (con Claude Code) | En revisión |
 | [P12-1](P12-1-metas-macros.md) | Metas de macronutrientes (API y web) | RF-17, RF-19 | — | — | | Pendiente |
 | [P12-2](P12-2-api-plan-alimenticio.md) | API del plan alimenticio | RF-18, RF-19 | P11-1 | — | | Pendiente |
 | [P12-3](P12-3-web-plan-alimenticio.md) | Web: el nutricionista arma y el cliente ve el plan alimenticio | RF-18, RF-19 | P12-1, P12-2 | — | | Pendiente |

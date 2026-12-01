@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ui } from "@/components/ui";
 import { Breadcrumbs } from "@/components/breadcrumbs";
 import { DumbbellIcon } from "@/components/icons";
@@ -18,6 +19,15 @@ export default async function ClientTrainingPage() {
     <>
       <Breadcrumbs items={[{ label: "Inicio", href: "/app/client" }, { label: "Mi entrenamiento" }]} />
       <h1 className={ui.h1}>Mi entrenamiento</h1>
+      {/* RF-15 y RF-16: registrar lo entrenado (también fuera del plan) y ver el historial. */}
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Link href="/app/client/entrenamiento/registrar" className={ui.btnPrimary}>
+          Registrar entrenamiento
+        </Link>
+        <Link href="/app/client/entrenamiento/historial" className={ui.btnOutline}>
+          Ver historial
+        </Link>
+      </div>
 
       {plan === undefined ? (
         <p role="alert" className={`${ui.alertDanger} mt-6`}>
@@ -77,6 +87,12 @@ export default async function ClientTrainingPage() {
                       <ExerciseRow key={item.id} item={item} />
                     ))}
                   </ol>
+                  <Link
+                    href={`/app/client/entrenamiento/registrar?dia=${day.id}`}
+                    className={`${ui.btnSecondary} mt-4`}
+                  >
+                    Registrar este día
+                  </Link>
                 </div>
               </details>
             ))}

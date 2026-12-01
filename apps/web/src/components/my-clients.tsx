@@ -140,7 +140,7 @@ function Item({ label, children, wide = false }: { label: string; children: Reac
   return (
     <div className={wide ? "sm:col-span-2" : undefined}>
       <dt className="text-sm text-neutral-500">{label}</dt>
-      <dd className="mt-0.5 whitespace-pre-line text-neutral-800">{children}</dd>
+      <dd className="mt-0.5 whitespace-pre-line text-neutral-800 [overflow-wrap:anywhere]">{children}</dd>
     </div>
   );
 }

@@ -32,7 +32,8 @@ export function FormField({
   inputMode?: React.HTMLAttributes<HTMLInputElement>["inputMode"];
   // Da formato a lo que se escribe (por ejemplo, puntos de miles en el peso) y dice dónde
   // queda el cursor. Es comodidad: la validación real la hace la API.
-  sanitize?: (value: string, caret: number) => { value: string; caret: number };
+  // inserted: lo que se acaba de escribir o pegar (InputEvent.data), o null al borrar.
+  sanitize?: (value: string, caret: number, inserted?: string | null) => { value: string; caret: number };
   multiline?: boolean;
   required?: boolean;
 }) {
@@ -50,7 +51,8 @@ export function FormField({
     ) => {
       const input = event.target;
       if (sanitize) {
-        const result = sanitize(input.value, input.selectionStart ?? input.value.length);
+        const inserted = (event.nativeEvent as InputEvent).data ?? null;
+        const result = sanitize(input.value, input.selectionStart ?? input.value.length, inserted);
         if (result.value !== input.value) {
           input.value = result.value;
           input.setSelectionRange(result.caret, result.caret);
