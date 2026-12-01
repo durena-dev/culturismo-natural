@@ -3,6 +3,7 @@ import { TrainingPlanCard } from "@/components/training-plan-card";
 import { WorkoutHistoryCard } from "@/components/workout-history-card";
 import { MacroTargetCard } from "@/components/macro-target-card";
 import { MealPlanCard } from "@/components/meal-plan-card";
+import { CheckInHistoryCard } from "@/components/check-in-pages";
 
 export default async function CoachClientPage({
   params,
@@ -17,6 +18,7 @@ export default async function CoachClientPage({
       {/* El coach ve la meta de su nutricionista, pero no la cambia (RF-17). */}
       <MacroTargetCard clientId={id} />
       <MealPlanCard clientId={id} />
+      <CheckInHistoryCard clientId={id} basePath="/app/coach" />
     </ClientDetail>
   );
 }

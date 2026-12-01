@@ -6,6 +6,7 @@ import type { Role } from "@/lib/api";
 import {
   BriefcaseIcon,
   CardIcon,
+  CheckIcon,
   DumbbellIcon,
   HomeIcon,
   NutritionIcon,
@@ -25,6 +26,9 @@ type NavLink = {
   short?: string; // texto corto para la barra inferior
   Icon: (props: { className?: string }) => React.ReactNode;
   exact?: boolean;
+  // false: solo en el menú lateral. La barra inferior del celular tiene lugar para 5 enlaces;
+  // lo demás se alcanza desde el inicio (P16-2: check-ins del cliente).
+  bottom?: false;
 };
 
 const linksByRole: Record<Role, NavLink[]> = {
@@ -32,11 +36,18 @@ const linksByRole: Record<Role, NavLink[]> = {
     { href: "/app/client", label: "Inicio", Icon: HomeIcon, exact: true },
     { href: "/app/client/entrenamiento", label: "Mi entrenamiento", short: "Entreno", Icon: DumbbellIcon },
     { href: "/app/client/nutricion", label: "Mi nutrición", short: "Nutrición", Icon: NutritionIcon },
+    { href: "/app/client/check-ins", label: "Mis check-ins", Icon: CheckIcon, bottom: false },
     { href: "/app/client/perfil", label: "Mi perfil", short: "Perfil", Icon: UserIcon },
     { href: "/app/client/billing", label: "Mi suscripción", short: "Suscripción", Icon: CardIcon },
   ],
-  COACH: [{ href: "/app/coach", label: "Mis clientes", Icon: UsersIcon }],
-  NUTRITIONIST: [{ href: "/app/nutritionist", label: "Mis clientes", Icon: UsersIcon }],
+  COACH: [
+    { href: "/app/coach", label: "Mis clientes", short: "Clientes", Icon: UsersIcon },
+    { href: "/app/coach/check-ins", label: "Check-ins por revisar", short: "Check-ins", Icon: CheckIcon },
+  ],
+  NUTRITIONIST: [
+    { href: "/app/nutritionist", label: "Mis clientes", short: "Clientes", Icon: UsersIcon },
+    { href: "/app/nutritionist/check-ins", label: "Check-ins por revisar", short: "Check-ins", Icon: CheckIcon },
+  ],
   ADMIN: [
     { href: "/app/admin", label: "Inicio", Icon: HomeIcon, exact: true },
     { href: "/app/admin/solicitudes", label: "Solicitudes", Icon: InboxIcon },
@@ -49,10 +60,12 @@ export function AppNav({ role, variant }: { role: Role; variant: "sidebar" | "bo
   const pathname = usePathname();
   const links = linksByRole[role];
 
-  const isActive = (link: NavLink) =>
-    link.exact
-      ? pathname === link.href
-      : pathname === link.href || pathname.startsWith(`${link.href}/`);
+  // Resalta el enlace que mejor coincide con la dirección: el de ruta más larga. Así
+  // "/app/coach/check-ins" resalta "Check-ins" y no "Mis clientes" ("/app/coach").
+  const matches = (link: NavLink) =>
+    link.exact ? pathname === link.href : pathname === link.href || pathname.startsWith(`${link.href}/`);
+  const best = links.filter(matches).sort((a, b) => b.href.length - a.href.length)[0];
+  const isActive = (link: NavLink) => link === best;
 
   if (variant === "sidebar") {
     return (
@@ -82,16 +95,17 @@ export function AppNav({ role, variant }: { role: Role; variant: "sidebar" | "bo
     );
   }
 
-  // Un solo destino no necesita barra inferior (coach y nutricionista, por ahora).
-  if (links.length < 2) return null;
+  // En la barra inferior solo los enlaces que caben (bottom !== false).
+  const bottomLinks = links.filter((link) => link.bottom !== false);
+  if (bottomLinks.length < 2) return null;
 
   return (
     <nav
       aria-label="Menú principal"
       className="fixed inset-x-0 bottom-0 z-20 border-t border-neutral-200 bg-white pb-[env(safe-area-inset-bottom)] md:hidden"
     >
-      <ul className="grid" style={{ gridTemplateColumns: `repeat(${links.length}, minmax(0, 1fr))` }}>
-        {links.map((link) => {
+      <ul className="grid" style={{ gridTemplateColumns: `repeat(${bottomLinks.length}, minmax(0, 1fr))` }}>
+        {bottomLinks.map((link) => {
           const active = isActive(link);
           return (
             <li key={link.href}>

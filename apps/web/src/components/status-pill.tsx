@@ -45,6 +45,15 @@ export function ClientSubscriptionPill({ status }: { status: SubscriptionStatus 
   );
 }
 
+// Check-in semanal (RF-23, RF-25): enviado o revisado.
+export function CheckInStatusPill({ status }: { status: "SUBMITTED" | "REVIEWED" }) {
+  return status === "REVIEWED" ? (
+    <Pill text="Revisado" className="bg-success-bg text-success" />
+  ) : (
+    <Pill text="Enviado" className="bg-info-bg text-info" />
+  );
+}
+
 // Perfil del cliente (RF-11): completo o pendiente de llenar.
 export function ProfileStatusPill({ completed }: { completed: boolean }) {
   return completed ? (
