@@ -3,7 +3,7 @@ import { ui } from "@/components/ui";
 import { getMe } from "@/lib/api";
 import { getSubscriptionInfo } from "@/lib/subscription";
 import { SubscriptionStatusPill } from "@/components/status-pill";
-import { CardIcon, DumbbellIcon, NutritionIcon, UserIcon } from "@/components/icons";
+import { CardIcon, CheckIcon, DumbbellIcon, NutritionIcon, UserIcon } from "@/components/icons";
 import { MacroTargetFigures } from "@/components/macro-target-view";
 import { apiFetch } from "@/lib/api";
 import type { MacroTarget } from "@/lib/macro-target";
@@ -118,6 +118,18 @@ export default async function ClientPage() {
           )}
           <Link href="/app/client/entrenamiento" className={`${ui.btnSecondary} mt-4 self-start`}>
             Ver mi plan
+          </Link>
+        </li>
+
+        {/* RF-23: check-in semanal. En el celular se llega desde aquí (la barra inferior no tiene lugar). */}
+        <li className={`${ui.card} flex flex-col`}>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-bold uppercase tracking-[0.08em] text-neutral-500">Check-in semanal</p>
+            <CheckIcon className="size-6 text-primary-600" />
+          </div>
+          <p className="mt-3 text-neutral-600">Cuéntale cada semana a tu coach y a tu nutricionista cómo te fue.</p>
+          <Link href="/app/client/check-ins" className={`${ui.btnSecondary} mt-4 self-start`}>
+            Mis check-ins
           </Link>
         </li>
 

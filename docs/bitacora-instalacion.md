@@ -1040,3 +1040,24 @@ Pruebas contra la API, con sesiones de Clerk: 31 casos correctos.
 
 Problema resuelto (28): con `z.union([...]).pipe(...)`, un texto como "abc" en una medida opcional devolvía "Invalid input" (el mensaje genérico de Zod, en inglés). La medida opcional ahora se valida en un solo `transform` con `parseLocaleNumber` y siempre da un mensaje en español.
 
+### 25.2 Web (actividad P16-2)
+
+- **Cliente.**
+  - `/app/client/check-ins` muestra el estado de esta semana ("Enviar check-in" o la píldora Enviado / Revisado) y el historial con los comentarios de sus profesionales (autor, rol y fecha).
+  - `/app/client/check-ins/nuevo` tiene el formulario: semana (esta o la anterior; las ya enviadas salen deshabilitadas), peso, cintura, sueño, pasos, adherencia, ánimo de 1 a 5 con texto ("4 · Bien") y notas. Todo es opcional menos la semana.
+  - Sin suscripción activa, aviso con enlace a "Mi suscripción".
+- **Menú del cliente.** La barra inferior del celular ya tenía 5 enlaces. Se resolvió así, como propuesta (README de actividades): "Mis check-ins" está en el menú lateral, pero no en la barra inferior (`bottom: false` en `linksByRole`). En el celular se llega desde la tarjeta "Check-in semanal" del inicio.
+- **Coach y nutricionista.**
+  - Menú con "Mis clientes" y "Check-ins por revisar" (ahora tienen barra inferior en el celular).
+  - La página de pendientes lista los check-ins sin comentar de todos sus clientes, o "Todo al día".
+  - El detalle muestra lo que reportó el cliente, los comentarios y el formulario "Comentar y marcar revisado".
+  - En el detalle del cliente, sección "Check-ins" con los 3 últimos.
+- **Resaltado del menú.** `app-nav.tsx` ahora resalta el enlace de ruta más larga que coincide: `/app/coach/check-ins` resalta "Check-ins" y no "Mis clientes".
+- **Archivos.** `lib/check-in.ts`, `lib/check-in-actions.ts` (Server Action compartida por los dos roles), `components/check-in-view.tsx`, `check-in-comment-form.tsx` y `check-in-pages.tsx`, y `CheckInStatusPill` en `status-pill.tsx`.
+
+Pruebas en el navegador, con una suscripción de prueba para Laura que se borró al final:
+- Laura envió el check-in de esta semana con sueño 30 h y vio "Escribe las horas de sueño entre 0 y 24 h" junto al campo. Corrigió a 7,5 y lo envió: "62.3" quedó 62,30 kg y "9200" quedó 9.200 pasos.
+- Andrés lo vio en "Check-ins por revisar", lo comentó y quedó "Revisado"; su lista pasó a "Todo al día".
+- Laura ve el comentario en su historial a 360 px, sin desplazamiento horizontal.
+- Laura conserva ese check-in como dato de prueba.
+
