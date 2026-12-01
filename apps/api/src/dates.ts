@@ -27,3 +27,9 @@ export function addDays(isoDate: string, days: number) {
 // Para Prisma: una columna `date` se guarda y se lee como Date a medianoche UTC.
 export const toDbDate = (isoDate: string) => new Date(`${isoDate}T00:00:00Z`);
 export const fromDbDate = (date: Date) => date.toISOString().slice(0, 10);
+
+// Lunes de la semana de una fecha "AAAA-MM-DD" (la semana va de lunes a domingo, RF-23).
+export function mondayOf(isoDate: string) {
+  const day = new Date(`${isoDate}T00:00:00Z`).getUTCDay(); // 0 = domingo
+  return addDays(isoDate, -((day + 6) % 7));
+}
