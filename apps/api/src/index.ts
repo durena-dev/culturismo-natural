@@ -14,6 +14,7 @@ import {
   coachTrainingPlanRouter,
   exercisesRouter,
 } from "./routes/training-plans";
+import { clientMacroTargetRouter, professionalMacroTargetRouter } from "./routes/macro-targets";
 import { clientWorkoutsRouter, coachWorkoutsRouter } from "./routes/workouts";
 import { stripeWebhookHandler } from "./routes/stripe-webhook";
 
@@ -71,6 +72,9 @@ app.use("/professional/clients/:clientId/training-plan", coachTrainingPlanRouter
 // Solo COACH: historial de entrenamientos de un cliente suyo (RF-16).
 app.use("/professional/clients/:clientId/workouts", coachWorkoutsRouter);
 
+// Nutricionista (define) y coach (consulta): meta de macronutrientes de un cliente suyo (RF-17).
+app.use("/professional/clients/:clientId/macro-target", professionalMacroTargetRouter);
+
 // Coach y nutricionista: solo sus clientes asignados (RF-10, RNF-02).
 app.use("/professional", professionalRouter);
 
@@ -82,6 +86,9 @@ app.use("/client/profile", clientProfileRouter);
 
 // Cliente: consultar su plan de entrenamiento activo (RF-14).
 app.use("/client/training-plan", clientTrainingPlanRouter);
+
+// Cliente: consultar su meta de macronutrientes vigente (RF-19).
+app.use("/client/macro-target", clientMacroTargetRouter);
 
 // Cliente: registrar entrenamientos (exige suscripción activa) y ver su historial (RF-15, RF-16).
 app.use("/client/workouts", clientWorkoutsRouter);

@@ -3,7 +3,10 @@ import { ui } from "@/components/ui";
 import { getMe } from "@/lib/api";
 import { getSubscriptionInfo } from "@/lib/subscription";
 import { SubscriptionStatusPill } from "@/components/status-pill";
-import { CardIcon, DumbbellIcon, UserIcon } from "@/components/icons";
+import { CardIcon, DumbbellIcon, NutritionIcon, UserIcon } from "@/components/icons";
+import { MacroTargetFigures } from "@/components/macro-target-view";
+import { apiFetch } from "@/lib/api";
+import type { MacroTarget } from "@/lib/macro-target";
 import { getClientProfile } from "@/lib/client-profile";
 import { formatNumber } from "@/lib/number";
 import { experienceLabel } from "@/lib/experience";
@@ -12,11 +15,13 @@ import { getClientTrainingPlan } from "@/lib/client-training-plan";
 const today = new Intl.DateTimeFormat("es-CR", { weekday: "long", day: "numeric", month: "long" });
 
 export default async function ClientPage() {
-  const [me, info, profileData, trainingPlan] = await Promise.all([
+  const [me, info, profileData, trainingPlan, macroTarget] = await Promise.all([
     getMe(),
     getSubscriptionInfo(),
     getClientProfile(),
     getClientTrainingPlan(),
+    // RF-19: meta diaria vigente (null si no tiene; undefined si la API falló).
+    apiFetch("/client/macro-target").then((res) => (res.ok ? (res.json() as Promise<MacroTarget | null>) : undefined)),
   ]);
   const profile = profileData?.profile;
   const profilePending = profileData !== null && !profile?.onboardingCompleted;
@@ -69,7 +74,27 @@ export default async function ClientPage() {
         </div>
       )}
 
-      <ul className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      {/* RF-19: la meta diaria a todo el ancho, arriba de las tarjetas. */}
+      <section className={`${ui.card} mt-6`}>
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm font-bold uppercase tracking-[0.08em] text-neutral-500">Mi meta diaria</p>
+          <NutritionIcon className="size-6 text-primary-600" />
+        </div>
+        {macroTarget ? (
+          <>
+            <MacroTargetFigures target={macroTarget} />
+            <p className="mt-3 text-sm text-neutral-500">Definida por {macroTarget.nutritionistName}.</p>
+          </>
+        ) : (
+          <p className="mt-3 text-neutral-600">
+            {macroTarget === null
+              ? "Tu nutricionista todavía no define tu meta."
+              : "No se pudo cargar tu meta."}
+          </p>
+        )}
+      </section>
+
+      <ul className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {/* RF-14: resumen del plan de entrenamiento activo. */}
         <li className={`${ui.card} flex flex-col`}>
           <div className="flex items-center justify-between gap-3">

@@ -38,6 +38,8 @@ mensaje claro. El índice único de una meta vigente por cliente ya está en la 
 
 ## Decisiones antes de empezar
 
+**Aplicadas el 1/12/2026** con las propuestas de abajo (detalle en `docs/bitacora-instalacion.md`, sección 21).
+
 - **Máximos razonables** (para atrapar errores de tipeo). Propuesta: calorías hasta 10.000;
   cada macro hasta 1.000 g.
 - **Aviso de coherencia** (opcional): mostrar, sin bloquear, si `4·P + 4·C + 9·G` se aleja más
