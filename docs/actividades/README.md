@@ -39,8 +39,8 @@ Quien lidera actualiza esta tabla al asignar y al unir cada PR.
 | [P13-1](P13-1-api-comidas.md) | API de registro de comidas y cumplimiento | RF-20, RF-21 | P12-1 | — | Líder (con Claude Code) | Hecha |
 | [P13-2](P13-2-web-comidas.md) | Web: registrar comidas y ver cumplimiento | RF-20, RF-21 | P13-1 | — | Líder (con Claude Code) | Hecha |
 | [P14-1](P14-1-pdf-planes.md) | PDF del plan de entrenamiento y del alimenticio | RF-22 | P9-1, P12-2 | — | | Pendiente |
-| [P16-1](P16-1-api-checkins.md) | API de check-ins semanales (sin fotos) | RF-23, RF-24, RF-25 | — | — | Líder (con Claude Code) | En revisión |
-| [P16-2](P16-2-web-checkins.md) | Web: check-ins del cliente y revisión del profesional | RF-23, RF-24, RF-25 | P16-1 | — | | Pendiente |
+| [P16-1](P16-1-api-checkins.md) | API de check-ins semanales (sin fotos) | RF-23, RF-24, RF-25 | — | — | Líder (con Claude Code) | Hecha |
+| [P16-2](P16-2-web-checkins.md) | Web: check-ins del cliente y revisión del profesional | RF-23, RF-24, RF-25 | P16-1 | — | Líder (con Claude Code) | En revisión |
 | [P16-3](P16-3-fotos-checkin.md) | Fotos del check-in | RF-23 | P16-2 | — | | Pendiente |
 | [P17-1](P17-1-api-mensajes.md) | API de mensajes | RF-26 | — | — | | Pendiente |
 | [P17-2](P17-2-web-mensajes.md) | Web: mensajes | RF-26 | P17-1 | — | | Pendiente |
