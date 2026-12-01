@@ -36,8 +36,8 @@ Quien lidera actualiza esta tabla al asignar y al unir cada PR.
 | [P12-1](P12-1-metas-macros.md) | Metas de macronutrientes (API y web) | RF-17, RF-19 | — | — | Líder (con Claude Code) | Hecha |
 | [P12-2](P12-2-api-plan-alimenticio.md) | API del plan alimenticio | RF-18, RF-19 | P11-1 | — | Líder (con Claude Code) | Hecha |
 | [P12-3](P12-3-web-plan-alimenticio.md) | Web: el nutricionista arma y el cliente ve el plan alimenticio | RF-18, RF-19 | P12-1, P12-2 | — | Líder (con Claude Code) | Hecha |
-| [P13-1](P13-1-api-comidas.md) | API de registro de comidas y cumplimiento | RF-20, RF-21 | P12-1 | — | Líder (con Claude Code) | En revisión |
-| [P13-2](P13-2-web-comidas.md) | Web: registrar comidas y ver cumplimiento | RF-20, RF-21 | P13-1 | — | | Pendiente |
+| [P13-1](P13-1-api-comidas.md) | API de registro de comidas y cumplimiento | RF-20, RF-21 | P12-1 | — | Líder (con Claude Code) | Hecha |
+| [P13-2](P13-2-web-comidas.md) | Web: registrar comidas y ver cumplimiento | RF-20, RF-21 | P13-1 | — | Líder (con Claude Code) | En revisión |
 | [P14-1](P14-1-pdf-planes.md) | PDF del plan de entrenamiento y del alimenticio | RF-22 | P9-1, P12-2 | — | | Pendiente |
 | [P16-1](P16-1-api-checkins.md) | API de check-ins semanales (sin fotos) | RF-23, RF-24, RF-25 | — | — | | Pendiente |
 | [P16-2](P16-2-web-checkins.md) | Web: check-ins del cliente y revisión del profesional | RF-23, RF-24, RF-25 | P16-1 | — | | Pendiente |

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { apiFetch } from "@/lib/api";
 import { ui } from "@/components/ui";
 import { Breadcrumbs } from "@/components/breadcrumbs";
@@ -19,6 +20,12 @@ export default async function ClientNutritionPage() {
     <>
       <Breadcrumbs items={[{ label: "Inicio", href: "/app/client" }, { label: "Mi nutrición" }]} />
       <h1 className={ui.h1}>Mi nutrición</h1>
+      {/* RF-20 y RF-21: registrar lo que comió y ver su cumplimiento. */}
+      <div className="mt-4 flex flex-wrap gap-3">
+        <Link href="/app/client/nutricion/comidas" className={ui.btnPrimary}>
+          Registrar comidas y ver mi cumplimiento
+        </Link>
+      </div>
 
       <section className={`${ui.card} mt-6`}>
         <h2 className={ui.cardTitle}>Meta diaria</h2>

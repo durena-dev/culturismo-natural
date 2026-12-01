@@ -990,3 +990,20 @@ Pruebas contra la API, con sesiones de Clerk: 24 casos correctos.
 - Los entrenamientos conservan su mensaje de fecha.
 - La prueba creó suscripciones temporales y borró todo al terminar.
 
+### 24.2 Web (actividad P13-2)
+
+- **Cliente.** En "Mi nutrición", el botón "Registrar comidas y ver mi cumplimiento" abre `/app/client/nutricion/comidas`:
+  - **Formulario:** fecha (hoy por defecto, hasta 30 días atrás), comida, qué comió, calorías y macros, con el estándar de números.
+  - **Al guardar:** vuelve con "Tu comida se guardó" y el resumen de ese día.
+  - **Sin suscripción activa:** el formulario se reemplaza por el aviso y el enlace a "Mi suscripción".
+  - **Historial:** filtro de fechas y, por día, barras de cumplimiento de calorías, proteína, carbohidratos y grasas. Cada barra muestra el número y el porcentaje en texto; pasa de 100 % sin romper el diseño. Sin meta: totales y "Sin meta definida".
+- **Nutricionista.** Tarjeta "Comidas y cumplimiento" en el detalle del cliente (días registrados en 4 semanas y los 3 últimos con su porcentaje) y página `/app/nutritionist/clientes/[id]/comidas` con el mismo historial. El coach no la ve (RF-21 es del nutricionista).
+- **Archivos.** `lib/meal-log.ts`, `components/meal-summary.tsx` (barras y lista por día, compartidas) y `components/meal-log-card.tsx`.
+
+Pruebas en el navegador, con una suscripción de prueba para Laura que se borró al final:
+- Laura escribió "520.5" kcal y vio "Escribe las calorías sin decimales" junto al campo. Corrigió a 520 y guardó.
+- El resumen del día muestra 520 de 2.000 kcal (26 %), 25 de 150 g de proteína (16,67 %), 70,5 de 200 g de carbohidratos (35,25 %) y 14 de 55 g de grasas (25,45 %).
+- A 360 px no hay desplazamiento horizontal. "Carbohidratos (g)" partía la etiqueta en dos líneas: "en gramos" pasó a la ayuda.
+- Natalia ve la tarjeta y el historial de Laura con los mismos porcentajes.
+- Laura conserva esa comida como dato de prueba.
+
