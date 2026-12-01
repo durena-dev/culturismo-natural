@@ -32,6 +32,8 @@ Conversación entre el cliente y cada profesional asignado, con indicador de vis
 
 ## Decisiones antes de empezar
 
+**Aplicadas el 1/12/2026** con las propuestas de abajo (detalle en `docs/bitacora-instalacion.md`, sección 26).
+
 - **¿El cliente sin suscripción activa puede escribir?** La regla de P6 dice que sin suscripción
   solo puede ver, pagar y completar su perfil. Propuesta: puede **leer** pero no **enviar**.
 - **Largo máximo del mensaje:** propuesta: 2000 caracteres.

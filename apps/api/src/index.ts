@@ -22,6 +22,7 @@ import {
   professionalCheckInsRouter,
   professionalClientCheckInsRouter,
 } from "./routes/check-ins";
+import { conversationsRouter } from "./routes/messages";
 import { clientWorkoutsRouter, coachWorkoutsRouter } from "./routes/workouts";
 import { stripeWebhookHandler } from "./routes/stripe-webhook";
 
@@ -118,6 +119,9 @@ app.use("/client/meals", clientMealsRouter);
 
 // Cliente: enviar su check-in semanal (exige suscripción activa) y ver su historial (RF-23, RF-24).
 app.use("/client/check-ins", clientCheckInsRouter);
+
+// Cliente, coach y nutricionista: mensajes entre el cliente y sus profesionales (RF-26).
+app.use("/conversations", conversationsRouter);
 
 // Cliente: registrar entrenamientos (exige suscripción activa) y ver su historial (RF-15, RF-16).
 app.use("/client/workouts", clientWorkoutsRouter);

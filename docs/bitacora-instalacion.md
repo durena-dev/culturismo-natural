@@ -1061,3 +1061,31 @@ Pruebas en el navegador, con una suscripción de prueba para Laura que se borró
 - Laura ve el comentario en su historial a 360 px, sin desplazamiento horizontal.
 - Laura conserva ese check-in como dato de prueba.
 
+## 26. Mensajes (P17)
+
+### 26.1 API (actividad P17-1, 1/12/2026)
+
+Decisiones aprobadas el 1/12/2026:
+- El cliente sin suscripción activa puede leer pero no enviar.
+- Si la asignación terminó, el cliente sigue viendo el historial, pero nadie puede escribir.
+- Mensajes de hasta 2.000 caracteres.
+- Sin tiempo real: la web consulta cada pocos segundos.
+
+| Ruta | Rol | Qué hace |
+| --- | --- | --- |
+| `GET /conversations` | CLIENT, COACH o NUTRITIONIST | Una fila por pareja con asignación vigente (aunque no tenga mensajes) y, para el cliente, las de asignaciones terminadas con historial (`assigned: false`). Trae el otro participante, el último mensaje y los no leídos |
+| `GET /conversations/:otherId/messages?antes=` | los mismos | Los últimos 50 mensajes (o los anteriores a `antes`), del más viejo al más nuevo, con `canWrite` y el motivo si no puede escribir. Marca como vistos los recibidos (RF-26, paso 4) |
+| `POST /conversations/:otherId/messages` | los mismos | Crea o reutiliza la conversación (`upsert` por la pareja) y guarda el mensaje. Si no puede escribir: 403 `CANNOT_WRITE` con el motivo |
+
+Seguridad: la pareja se arma con `req.profile` y el id del otro, y la API decide quién es el cliente y quién el profesional según los roles. Cliente con cliente, profesional con profesional, administradores o ids inválidos: 403. Para leer o escribir se exige asignación vigente; el cliente solo puede leer el historial de una asignación terminada. Archivo nuevo: `src/routes/messages.ts`.
+
+Pruebas contra la API, con sesiones de Clerk: 25 casos correctos.
+- Lista inicial con Andrés y Natalia.
+- Sin suscripción: lee pero no envía.
+- Envío y respuesta; no leídos y "visto"; una sola conversación por pareja.
+- 403 para Beatriz, cliente con cliente, profesional con profesional e id inválido.
+- Mensaje vacío o de 2.001 caracteres: 400.
+- Paginación de 50 con `antes`.
+- Asignación terminada: Laura ve el historial sin poder escribir y Andrés recibe 403.
+- La prueba restauró la asignación y borró las conversaciones.
+
