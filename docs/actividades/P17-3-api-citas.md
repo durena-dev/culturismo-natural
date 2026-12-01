@@ -11,6 +11,8 @@ estado solo con transiciones permitidas.
 
 ## Decisión antes de empezar (bloquea la actividad)
 
+**Resuelto el 1/12/2026:** quien lidera aprobó las propuestas de esta sección tal como están.
+
 **Transiciones válidas** (pregunta abierta 11 de `CLAUDE.md`; RF-28 no las define). Propuesta
 para que el líder apruebe o ajuste:
 

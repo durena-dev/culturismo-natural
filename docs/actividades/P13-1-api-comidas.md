@@ -31,6 +31,8 @@ enum `MealType`; descripción obligatoria. Guarda valores directos, sin enlazar 
 
 ## Decisiones antes de empezar (bloquean la actividad)
 
+**Resuelto el 1/12/2026:** quien lidera aprobó las propuestas de esta sección tal como están.
+
 1. **Sin meta vigente** (RF-21 lo deja "no definido"). Propuesta: se muestran los totales y el
    cumplimiento sale como `null` con el texto "Sin meta definida".
 2. **Fórmula del cumplimiento.** Propuesta: por cada valor, `consumido / meta × 100`, redondeado

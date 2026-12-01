@@ -66,7 +66,7 @@ El stack lo define el documento de requerimientos (Tabla 3). Versiones:
 - Validación: **Zod 4.6.7**, instalado en `apps/api` en P4 (esquemas en `src/schemas/`; errores por campo con `z.flattenError`).
 - Pagos: **Stripe 20.4.1** (`stripe` en `apps/api`, API `2026-02-25.clover`), modo de prueba (sandbox), instalado en P6. Stripe Checkout en modo suscripción: la web no habla con Stripe y no se usa publishable key. En esta versión `current_period_end` está en `subscription.items.data[0]`, no en la suscripción. Variables: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (de `stripe listen`) y `WEB_URL`. Webhooks en local con la **Stripe CLI** 1.55.1 en `C:\Tools\stripe`. Tarjeta de prueba `4242 4242 4242 4242`.
 - Carga del `.env` de la raíz: la API con `--env-file` de Node en sus scripts; la web con `dotenv-cli` (`dotenv -e ../../.env -- next dev -p 3000`). En la web no sirven `loadEnvConfig` (caché) ni `node --env-file` (Next lo rechaza en `NODE_OPTIONS`), y el `-p 3000` evita que Next tome el `PORT` de la API.
-- PDF: `pdfmake` o `@react-pdf/renderer` (sin decidir).
+- PDF: **`pdfmake`** en la API (decidido el 1/12/2026; se instala en P14).
 - Node.js: la máquina de desarrollo usa v24.21.0. Editor: Visual Studio Code. Git y GitHub.
 
 ## Estructura de carpetas
@@ -143,7 +143,7 @@ Acuerdos de las conversaciones de análisis (válidos mientras el bloque de arri
 5. **Repo de referencia incompleto:** su API (`src/index.ts`, 29 rutas) llama `macroTarget`, `mealLog`, `conversation`, `message` y `appointment`, que no existen en su esquema ni en sus migraciones. No copiar su esquema tal cual.
 6. **Fechas del curso:** semanas 5, 10 y 15 las propuso el equipo; el profesor no las ha confirmado. Tampoco se confirmó si se entregan juntos el Word y el PowerPoint.
 7. **Equipo:** nombres de los integrantes y quién es Product Owner y Scrum Master están "por asignar".
-8. **Librería de PDF:** `pdfmake` o `@react-pdf/renderer`.
+8. **Resuelto el 1/12/2026:** librería de PDF `pdfmake`, en la API (el PDF se arma donde están los datos y los permisos).
 9. **Versión de Prisma: resuelto en P2.** Se instaló Prisma 6.19.3 fijando `prisma@6` (no el CLI 8.0.0-rc del laboratorio). Sigue sin definirse una versión mínima de Node.
 10. **Plan de suscripción:** en P6 se cargó un plan **provisional**, "Plan mensual", 25 USD al mes (`price_1UTWVoIPzpp5A3CxtLLXwEiC`, sandbox). Falta el precio y la moneda definitivos antes de la presentación. El primer `ADMIN` en **desarrollo** se crea con `pnpm dev:profile` (P3); en **producción** sigue sin definirse.
 19. **Resuelto en P4:** `/sign-up` ya no registra; el registro es solo por `/registro?token=...` y exige que el correo de la cuenta coincida con el de la solicitud.
@@ -153,11 +153,11 @@ Acuerdos de las conversaciones de análisis (válidos mientras el bloque de arri
 24. **Resuelto en P6:** sin suscripción activa el cliente solo ve, paga y completa su perfil (la API bloquea los registros con `requireActiveSubscription`, a usar desde P8); PAST_DUE conserva el acceso. El cliente no cancela desde la app (se hace en el panel de Stripe). El webhook de producción y su secreto se definen al desplegar.
 25. **Resuelto después de P6:** menú por rol en `/app` (`app-nav.tsx`) y ruta con "Volver" a la vista de arriba (`breadcrumbs.tsx`). Al agregar una sección nueva, sumar su enlace en `linksByRole`.
 23. **Profesionales (P5):** el correo y el rol de un profesional no se editan (si hay error, se desactiva y se crea otro). No hay aviso automático al profesional cuando se le crea la cuenta: el administrador le indica que use "¿Olvidaste tu contraseña?".
-11. **Citas (RF-28):** qué transiciones de estado son válidas (por ejemplo, desde CANCELED).
+11. **Resuelto el 1/12/2026:** transiciones de las citas (tabla en `docs/casos-de-uso.md`, RF-28): Programada → Confirmada (cliente) o Cancelada; Confirmada → Completada (profesional, después de la hora) o Cancelada; Cancelada y Completada son finales.
 12. **Check-in:** `avg_daily_steps` es el promedio diario (decidido). Los rangos de peso, cintura y altura siguen siendo propuestos, no definidos.
-13. **Fotos del check-in:** dónde se almacenan los archivos (la base solo guarda la referencia).
+13. **Resuelto el 1/12/2026:** las fotos del check-in se guardan en una carpeta local de la API, fuera de Git, y solo se entregan a quien tiene permiso. Para un despliegue real habrá que pasar a un servicio de archivos.
 14. **Respaldo (RNF-13):** se exige respaldo diario pero no se definió el mecanismo.
-15. **Datos de catálogo iniciales:** los catálogos `Exercise` y `Food` están decididos, pero falta la lista inicial (aprox. 30 ejercicios y 50 alimentos con valores nutricionales; puede prepararla el equipo). Tampoco se definió `Plan`.
+15. **Datos de catálogo iniciales:** `Exercise` cargado en P8 (30 ejercicios). Para `Food` se decidió el 1/12/2026 la porción de referencia (100 g o 100 ml; 1 unidad para huevo o tortilla) y la fuente (tabla del INCAP y, si no está ahí, USDA FoodData Central); la carga es la actividad P11-1. Tampoco se definió `Plan`.
 16. **Acceso al repositorio:** falta agregar como colaboradores en GitHub a todo el grupo y, si lo pide, al profesor.
 17. **Validación de RNF-11:** falta probar `docs/guia-instalacion.md` en una carpeta o equipo limpio.
 18. **Estilos:** la paleta se aplicó en P4 y el rediseño del lienzo en noviembre de 2026 (Barlow Condensed e Inter, portada, menú lateral y barra inferior en `/app`, tarjetas; ver `docs/guia-estilos.md`). Los formularios de Clerk usan la paleta (`appearance` en `app/layout.tsx`) y `/sign-in` oculta «Regístrate». Pendientes: modo oscuro, logo y las pantallas del cliente de entrenamiento y nutrición (se diseñaron en el lienzo y se construyen desde P8).
