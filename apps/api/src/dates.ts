@@ -33,3 +33,12 @@ export function mondayOf(isoDate: string) {
   const day = new Date(`${isoDate}T00:00:00Z`).getUTCDay(); // 0 = domingo
   return addDays(isoDate, -((day + 6) % 7));
 }
+
+// "AAAA-MM-DDTHH:mm" (hora de Costa Rica, como la manda un <input type="datetime-local">) o una
+// fecha ISO con zona → Date. Costa Rica está en UTC−6 todo el año (no tiene horario de verano).
+// Devuelve null si el texto no es una fecha válida.
+export function parseCostaRicaDateTime(text: string) {
+  const local = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/.test(text);
+  const date = new Date(local ? `${text}${text.length === 16 ? ":00" : ""}-06:00` : text);
+  return Number.isNaN(date.getTime()) ? null : date;
+}
