@@ -1089,3 +1089,25 @@ Pruebas contra la API, con sesiones de Clerk: 25 casos correctos.
 - Asignación terminada: Laura ve el historial sin poder escribir y Andrés recibe 403.
 - La prueba restauró la asignación y borró las conversaciones.
 
+### 26.2 Web (actividad P17-2)
+
+- **Una sola sección para los tres roles:** `/app/mensajes` (lista) y `/app/mensajes/[otherId]` (conversación). La API decide con quién puede hablar cada uno, así que no hace falta una copia por rol.
+- **Lista:** cada conversación posible con el otro participante y su rol, el último mensaje ("Tú: …"), la hora y los no leídos ("1 nuevo"). Una asignación terminada dice "solo lectura".
+- **Conversación:**
+  - burbujas (propias a la derecha), hora de Costa Rica y "Visto" bajo el último mensaje propio leído;
+  - "Ver mensajes anteriores" para pasar de 50;
+  - Enter envía y Shift + Enter hace un salto de línea;
+  - si no puede escribir (sin suscripción o sin asignación), se muestra el motivo en lugar del cuadro de texto.
+- **Actualización:** la conversación consulta cada 5 segundos mientras está abierta (decisión: sin tiempo real). El componente `"use client"` no puede importar `lib/api.ts`, así que habla con la API a través de una ruta de Next, `app/api/conversations/[otherId]/messages/route.ts`, que agrega el token de la sesión y devuelve la respuesta tal cual.
+- **Menú:**
+  - El cliente tiene "Mensajes" en la barra inferior. "Mi suscripción" pasa a solo el menú lateral (`bottom: false`) y en el celular se llega desde la tarjeta del inicio.
+  - Coach y nutricionista tienen "Mensajes" como tercer enlace.
+- **Archivos:** `lib/messages.ts`, `app/app/mensajes/` y la ruta de `app/api/`.
+
+Pruebas en el navegador, con una suscripción de prueba para Laura que se borró al final:
+- Laura escribió a Andrés con Enter.
+- Con la conversación abierta, un mensaje de Andrés (insertado en la base) apareció solo en unos 5 segundos.
+- Andrés vio "1 nuevo" en su lista. Al abrir la conversación, su respuesta mostraba "Visto" porque Laura ya la había leído.
+- A 360 px no hay desplazamiento horizontal.
+- Laura conserva esa conversación como dato de prueba.
+
