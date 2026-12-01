@@ -867,3 +867,24 @@ Pruebas en el navegador:
 | 26 | "42.5" pegado de una vez en el peso quedaba "425" | `formatNumberInput` solo tomaba como coma decimal un punto recién tecleado, no uno dentro de un texto pegado | La función recibe lo insertado (`InputEvent.data`): si trae un punto y no hay coma, ese punto es la coma; "1.000" pegado se respeta como miles. También aplica al perfil (`FormField`) |
 | 27 | "A tree hydrated but some attributes ... didn't match" en el formulario de registro | Las claves de la lista salían de un contador y el servidor y el navegador generaban números distintos, que iban en los `id` de las cajas | Las claves del formulario inicial salen de los ids del plan; el contador solo se usa para lo que se agrega después |
 
+## 21. Metas de macronutrientes (P12, actividad P12-1, 1/12/2026)
+
+Decisiones de la ficha aplicadas (propuestas que no cambian el alcance): calorías enteras de 1 a 10.000; proteína, carbohidratos y grasas de 0 a 1.000 g con 2 decimales; aviso, sin bloquear, cuando `4·P + 4·C + 9·G` se aleja más de un 10 % de las calorías. Todos los números con el estándar ("2.450" kcal, "220,5" g).
+
+| Ruta | Rol | Qué hace |
+| --- | --- | --- |
+| `PUT /professional/clients/:clientId/macro-target` | NUTRITIONIST + `requireAssignedClient` | En una transacción desactiva la meta vigente y crea la nueva (`nutritionist_id` = quien llama). 400 con `fieldErrors`; 409 si otro guardado simultáneo ganó el índice único |
+| `GET /professional/clients/:clientId/macro-target` | NUTRITIONIST o COACH asignado | Meta vigente o `null` |
+| `GET /client/macro-target` | CLIENT (solo consulta) | Meta vigente o `null` (RF-19) |
+
+Web:
+- Detalle del cliente del nutricionista: tarjeta **Meta diaria** con las cifras, el aviso de coherencia y "Definir meta" / "Cambiar meta". El botón abre `/app/nutritionist/clientes/[id]/meta`, con un formulario que parte de la meta vigente y vuelve al detalle al guardar.
+- El coach ve la misma tarjeta, sin botón.
+- El cliente ve "Mi meta diaria" arriba de las tarjetas de su inicio, o "Tu nutricionista todavía no define tu meta".
+- Archivos: `src/schemas/macro-target.ts` y `src/routes/macro-targets.ts` en la API; `lib/macro-target.ts`, `components/macro-target-view.tsx` y `components/macro-target-card.tsx` en la web.
+
+Pruebas:
+- Contra la API, con sesiones de Clerk: 17 casos correctos. Natalia define 2.450 kcal con "220,5" g y la cambia, y queda una sola vigente. Andrés la ve pero recibe 403 al cambiarla. Beatriz y Laura reciben 403 en la ruta de profesional y Mario recibe `null`. Se rechazan -5, "abc", "2.450,5" (decimales), 10.001 kcal, 1.001 g y un campo vacío.
+- En el navegador: Natalia ve el aviso de coherencia con 2.200 kcal (los macros suman 1.945). Al guardar "2.000,5" ve "Escribe las calorías sin decimales" junto al campo. Guarda 2.000 kcal y vuelve al detalle sin aviso. Laura ve su meta en el inicio a 360 px, sin desplazamiento horizontal.
+- Laura conserva esa meta (2.000 kcal) como dato de prueba.
+

@@ -36,7 +36,12 @@ export async function saveMacroTarget(
     const error = await res.json().catch(() => ({}));
     return {
       status: "error",
-      message: res.status === 403 ? "No tienes acceso a este cliente." : (error.error ?? "No se pudo guardar la meta."),
+      message:
+        res.status === 403
+          ? "No tienes acceso a este cliente."
+          : error.fieldErrors
+            ? "Revisa los campos marcados."
+            : (error.error ?? "No se pudo guardar la meta."),
       fieldErrors: error.fieldErrors,
       values,
     };
