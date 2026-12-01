@@ -888,3 +888,25 @@ Pruebas:
 - En el navegador: Natalia ve el aviso de coherencia con 2.200 kcal (los macros suman 1.945). Al guardar "2.000,5" ve "Escribe las calorías sin decimales" junto al campo. Guarda 2.000 kcal y vuelve al detalle sin aviso. Laura ve su meta en el inicio a 360 px, sin desplazamiento horizontal.
 - Laura conserva esa meta (2.000 kcal) como dato de prueba.
 
+## 22. Carga del catálogo `Food` (P11, actividad P11-1, 1/12/2026)
+
+Decisión aprobada el 1/12/2026:
+- Porción de referencia de 100 g para sólidos y 100 ml para líquidos.
+- 1 unidad cuando así se mide en la práctica: huevo grande (50 g) y tortilla de maíz (26 g).
+- Fuente: tabla del INCAP y, si no está ahí, USDA.
+
+`apps/api/prisma/seed.ts` carga **49 alimentos** con `upsert` por nombre, igual que los ejercicios:
+- proteínas (10);
+- lácteos (5);
+- cereales y tubérculos (10);
+- leguminosas (4);
+- frutas (8);
+- verduras (7);
+- grasas (5).
+
+Los valores salen de USDA FoodData Central (SR Legacy). Los líquidos se pasaron a 100 ml con su densidad (leche 1,03 g/ml, aceite 0,91 g/ml). Los alimentos que se comen cocidos lo dicen en el nombre ("Arroz blanco, cocido").
+
+**Pendiente para quien hace de nutricionista:** revisar los valores contra la tabla del INCAP y, si alguno difiere, cambiarlo en `seed.ts` y correr `pnpm db:seed` (se actualiza sin duplicar).
+
+Prueba: `pnpm db:seed` dos veces seguidas. Las dos dicen "Catálogo Food listo: 49 alimentos cargados, 49 en la tabla".
+

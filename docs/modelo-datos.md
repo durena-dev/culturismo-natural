@@ -602,11 +602,10 @@ erDiagram
 
 ## 7. Datos de catálogo iniciales
 
-**No se definieron datos de catálogo iniciales.** Lo que sí se sabe:
-
 - Las enumeraciones (sección 2) son parte del esquema, no son datos.
-- Tablas que necesitarán datos antes de usar el sistema: `Plan` (al menos un plan mensual; **el precio y el id de Stripe no están definidos**), `Exercise` y `Food` (catálogos decididos; falta la lista inicial, aprox. 30 ejercicios y 50 alimentos con sus valores nutricionales, que puede preparar el equipo) y un usuario `ADMIN` inicial (cómo se crea no está definido).
-- Los contenidos concretos de `Exercise` y `Food` no se definieron.
+- `Exercise`: 30 ejercicios aprobados el 9/11/2026, cargados con `pnpm db:seed` (`apps/api/prisma/seed.ts`).
+- `Food`: 49 alimentos cargados el 1/12/2026 con el mismo comando. Porción de referencia de 100 g (sólidos) o 100 ml (líquidos), y 1 unidad para el huevo (50 g) y la tortilla de maíz (26 g). Valores de USDA FoodData Central (SR Legacy). La decisión pide la tabla del INCAP primero: la nutricionista puede reemplazar los valores en `seed.ts` y volver a cargar.
+- `Plan`: hay un plan provisional (25 USD al mes); **el precio definitivo no está definido**. El usuario `ADMIN` inicial se crea en desarrollo con `pnpm dev:profile`; en producción no está definido.
 
 ## 8. Comparación con el repo de referencia
 
