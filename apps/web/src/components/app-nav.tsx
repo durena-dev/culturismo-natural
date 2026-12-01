@@ -11,6 +11,7 @@ import {
   HomeIcon,
   NutritionIcon,
   InboxIcon,
+  MessageIcon,
   UserIcon,
   UsersIcon,
 } from "@/components/icons";
@@ -38,15 +39,19 @@ const linksByRole: Record<Role, NavLink[]> = {
     { href: "/app/client/nutricion", label: "Mi nutrición", short: "Nutrición", Icon: NutritionIcon },
     { href: "/app/client/check-ins", label: "Mis check-ins", Icon: CheckIcon, bottom: false },
     { href: "/app/client/perfil", label: "Mi perfil", short: "Perfil", Icon: UserIcon },
-    { href: "/app/client/billing", label: "Mi suscripción", short: "Suscripción", Icon: CardIcon },
+    { href: "/app/mensajes", label: "Mensajes", Icon: MessageIcon },
+    // La suscripción se alcanza en el celular desde la tarjeta del inicio (la barra tiene 5 lugares).
+    { href: "/app/client/billing", label: "Mi suscripción", short: "Suscripción", Icon: CardIcon, bottom: false },
   ],
   COACH: [
     { href: "/app/coach", label: "Mis clientes", short: "Clientes", Icon: UsersIcon },
     { href: "/app/coach/check-ins", label: "Check-ins por revisar", short: "Check-ins", Icon: CheckIcon },
+    { href: "/app/mensajes", label: "Mensajes", Icon: MessageIcon },
   ],
   NUTRITIONIST: [
     { href: "/app/nutritionist", label: "Mis clientes", short: "Clientes", Icon: UsersIcon },
     { href: "/app/nutritionist/check-ins", label: "Check-ins por revisar", short: "Check-ins", Icon: CheckIcon },
+    { href: "/app/mensajes", label: "Mensajes", Icon: MessageIcon },
   ],
   ADMIN: [
     { href: "/app/admin", label: "Inicio", Icon: HomeIcon, exact: true },
