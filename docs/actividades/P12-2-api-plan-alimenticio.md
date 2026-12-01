@@ -39,6 +39,8 @@ P12-3.
 
 ## Decisiones antes de empezar
 
+**Aplicadas el 1/12/2026** con las propuestas de abajo (detalle en `docs/bitacora-instalacion.md`, sección 23).
+
 - **Largos máximos:** propuesta: título 100, notas 500 (como P9-1).
 - **Días:** RF-18 dice "por días". Propuesta: el plan puede tener de 1 a 7 días; un plan de 1
   día significa "igual todos los días".

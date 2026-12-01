@@ -15,6 +15,7 @@ import {
   exercisesRouter,
 } from "./routes/training-plans";
 import { clientMacroTargetRouter, professionalMacroTargetRouter } from "./routes/macro-targets";
+import { clientMealPlanRouter, foodsRouter, professionalMealPlanRouter } from "./routes/meal-plans";
 import { clientWorkoutsRouter, coachWorkoutsRouter } from "./routes/workouts";
 import { stripeWebhookHandler } from "./routes/stripe-webhook";
 
@@ -75,6 +76,12 @@ app.use("/professional/clients/:clientId/workouts", coachWorkoutsRouter);
 // Nutricionista (define) y coach (consulta): meta de macronutrientes de un cliente suyo (RF-17).
 app.use("/professional/clients/:clientId/macro-target", professionalMacroTargetRouter);
 
+// Nutricionista (arma) y coach (consulta): plan alimenticio de un cliente suyo (RF-18).
+app.use("/professional/clients/:clientId/meal-plan", professionalMealPlanRouter);
+
+// Catálogo de alimentos (P12): cualquier rol con sesión.
+app.use("/foods", foodsRouter);
+
 // Coach y nutricionista: solo sus clientes asignados (RF-10, RNF-02).
 app.use("/professional", professionalRouter);
 
@@ -89,6 +96,9 @@ app.use("/client/training-plan", clientTrainingPlanRouter);
 
 // Cliente: consultar su meta de macronutrientes vigente (RF-19).
 app.use("/client/macro-target", clientMacroTargetRouter);
+
+// Cliente: consultar su plan alimenticio vigente (RF-19).
+app.use("/client/meal-plan", clientMealPlanRouter);
 
 // Cliente: registrar entrenamientos (exige suscripción activa) y ver su historial (RF-15, RF-16).
 app.use("/client/workouts", clientWorkoutsRouter);
