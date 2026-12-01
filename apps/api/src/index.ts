@@ -17,6 +17,11 @@ import {
 import { clientMacroTargetRouter, professionalMacroTargetRouter } from "./routes/macro-targets";
 import { clientMealPlanRouter, foodsRouter, professionalMealPlanRouter } from "./routes/meal-plans";
 import { clientMealsRouter, nutritionistMealsRouter } from "./routes/meal-logs";
+import {
+  clientCheckInsRouter,
+  professionalCheckInsRouter,
+  professionalClientCheckInsRouter,
+} from "./routes/check-ins";
 import { clientWorkoutsRouter, coachWorkoutsRouter } from "./routes/workouts";
 import { stripeWebhookHandler } from "./routes/stripe-webhook";
 
@@ -83,6 +88,10 @@ app.use("/professional/clients/:clientId/meal-plan", professionalMealPlanRouter)
 // Solo NUTRITIONIST: comidas y cumplimiento de un cliente suyo (RF-21).
 app.use("/professional/clients/:clientId/meals", nutritionistMealsRouter);
 
+// Coach y nutricionista: check-ins de un cliente suyo (RF-24), pendientes y comentarios (RF-25).
+app.use("/professional/clients/:clientId/check-ins", professionalClientCheckInsRouter);
+app.use("/professional/check-ins", professionalCheckInsRouter);
+
 // Catálogo de alimentos (P12): cualquier rol con sesión.
 app.use("/foods", foodsRouter);
 
@@ -106,6 +115,9 @@ app.use("/client/meal-plan", clientMealPlanRouter);
 
 // Cliente: registrar comidas (exige suscripción activa) y ver totales y cumplimiento (RF-20, RF-21).
 app.use("/client/meals", clientMealsRouter);
+
+// Cliente: enviar su check-in semanal (exige suscripción activa) y ver su historial (RF-23, RF-24).
+app.use("/client/check-ins", clientCheckInsRouter);
 
 // Cliente: registrar entrenamientos (exige suscripción activa) y ver su historial (RF-15, RF-16).
 app.use("/client/workouts", clientWorkoutsRouter);
