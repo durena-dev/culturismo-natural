@@ -100,7 +100,7 @@ De P9 a P18, cada paso está dividido en actividades de un PR cada una en `docs/
 
 **P11. Base de datos del Módulo C.** **Completado** (carga de `Food` el 1/12/2026, actividad P11-1). `MacroTarget`, `Food`, `MealPlan`, `MealPlanDay`, `MealPlanMeal`, `MealPlanItem`, `MealLog`; migración 3; carga inicial de `Food`. La carga de `Food` (49 alimentos) está en `pnpm db:seed`.
 
-**P12. Metas y plan alimenticio.** **En curso:** metas de macronutrientes (P12-1) y API del plan alimenticio (P12-2) hechas el 1/12/2026; faltan las pantallas del plan alimenticio (P12-3). El nutricionista define la meta de macronutrientes y arma el plan; el cliente los consulta. *Cubre:* RF-17, RF-18, RF-19.
+**P12. Metas y plan alimenticio.** **Completado** (1/12/2026; actividades P12-1, P12-2 y P12-3). El nutricionista define la meta de macronutrientes y arma el plan; el cliente los consulta. *Cubre:* RF-17, RF-18, RF-19.
 
 **P13. Comidas y cumplimiento.** Registro de comidas del cliente; consulta con totales por día y porcentaje de cumplimiento (consulta o vista `DailyMacroSummary`). *Cubre:* RF-20, RF-21. *Listo cuando:* los totales coinciden con la suma de los registros del día.
 

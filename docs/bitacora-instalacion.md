@@ -910,7 +910,7 @@ Los valores salen de USDA FoodData Central (SR Legacy). Los líquidos se pasaron
 
 Prueba: `pnpm db:seed` dos veces seguidas. Las dos dicen "Catálogo Food listo: 49 alimentos cargados, 49 en la tabla".
 
-## 23. Plan alimenticio: API (P12, actividad P12-2, 1/12/2026)
+## 23. Plan alimenticio (P12: actividades P12-2 y P12-3, 1/12/2026)
 
 Decisiones de la ficha aplicadas:
 - Título hasta 100 caracteres y notas hasta 500.
@@ -939,4 +939,22 @@ Pruebas contra la API, con sesiones de Clerk: 21 casos correctos.
 - Andrés lo ve pero recibe 403 al crear; Beatriz recibe 403; Mario recibe `null`.
 - Rechazos con la ruta del campo: día repetido, día 8, 0 porciones, comida sin alimentos, tipo de comida inválido y alimento inexistente.
 - La prueba borró sus planes al terminar. `pnpm db:test` sigue sin fallas.
+
+### 23.1 Web (actividad P12-3)
+
+- **Nutricionista.** En el detalle del cliente, tarjeta **Plan alimenticio** con el plan vigente (título y total de cada día) y "Crear plan" / "Crear plan nuevo". El botón abre `/app/nutritionist/clientes/[id]/plan`, con el formulario de tres niveles:
+  - días de lunes a domingo, sin repetir;
+  - comidas: desayuno, almuerzo, cena y merienda, que se pueden ordenar;
+  - alimentos del catálogo, con sus porciones ("0,5" × 100 g).
+- **Totales en vivo.** El formulario muestra el total de cada día frente a la meta ("333 de 2.000 kcal"). Si ya hay plan, parte de una copia y avisa que lo reemplaza. Los errores de la API salen junto a cada campo.
+- **Coach.** Ve la misma tarjeta, sin botón.
+- **Cliente.** "Mi nutrición" (`/app/client/nutricion`, en el menú con el ícono de nutrición): su meta diaria arriba y el plan por día (bloques plegables) con cada comida, sus alimentos y porciones, y el total del día frente a la meta. Si no tiene plan o meta, se le informa (RF-19, 2a). Un plan de un solo día dice "Vale para todos los días".
+- **Menú.** La barra inferior del cliente queda con 5 enlaces (Inicio, Entreno, Nutrición, Perfil, Suscripción), el máximo que acordamos.
+- **Archivos.** `lib/meal-plan.ts` (tipos, textos de comidas y días, totales), `components/meal-plan-view.tsx` y `components/meal-plan-card.tsx`.
+
+Pruebas en el navegador:
+- Natalia armó para Laura el plan "Déficit moderado": desayuno con 0,5 de avena y 2 huevos, y merienda con banano. El total en vivo dijo 333 de 2.000 kcal.
+- Con 0 porciones de banano vio "Hay 1 campo por corregir" junto al campo. Lo corrigió y guardó; la tarjeta muestra 422 kcal.
+- Laura ve su meta y el plan en "Mi nutrición" a 360 px, sin desplazamiento horizontal.
+- Laura conserva ese plan como dato de prueba.
 
