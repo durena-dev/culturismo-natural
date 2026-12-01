@@ -828,7 +828,7 @@ Pruebas en el navegador (26/11/2026): Andrés guardó con errores a propósito (
 
 Pruebas en el navegador (26/11/2026): Laura ve "Fuerza 2 días v2" con los ejercicios en el orden que dejó Andrés y el descanso como "1 min 30 s"; el Día 2 se despliega. Mario ve el mensaje de "todavía no" en la página y en su inicio. A 360 px no hay desplazamiento horizontal; en celular "series × repeticiones" va debajo del nombre para no apretarlo.
 
-## 20. Registro e historial de entrenamientos (P10)
+## 20. Registro e historial de entrenamientos (P10: actividades P10-1 y P10-2)
 
 ### 20.1 API (actividad P10-1, 26/11/2026)
 
@@ -843,4 +843,27 @@ Decisiones aprobadas: la fecha del entrenamiento no puede ser futura ni de hace 
 Archivos: `src/schemas/workout.ts`, `src/routes/workouts.ts` y `src/dates.ts`. Cambios de orden: `requireAssignedClient` pasó a `src/access.ts` para que lo usen todas las rutas `/professional/clients/:clientId/...`, y `integerField`, `labeledText` y `labeledOptionalText` pasaron a `src/schemas/common.ts`. Las series del historial salen ordenadas por ejercicio y número de serie (la tabla no guarda el orden en que se escribieron).
 
 Pruebas: script temporal con sesiones de Clerk contra la API, 25 casos correctos (sin suscripción → 403 `SUBSCRIPTION_INACTIVE` y sí puede ver; registro con series numeradas, `42,5` y peso corporal `0`; fecha futura, de hace 31 días o inexistente; peso de 1.000 kg; repeticiones `8,5`; sin series; ejercicio inexistente; día del plan de otro cliente; historial por defecto de 28 días, por rango y con rango invertido; Mario no ve lo de Laura; Andrés ve el historial y Beatriz y Natalia reciben 403). La prueba creó una suscripción ACTIVE temporal para Laura y la borró al final junto con sus registros. `pnpm db:test`: 88 casos correctos.
+
+### 20.2 Web (actividad P10-2, 1/12/2026)
+
+- **Cliente.** En "Mi entrenamiento" hay botones "Registrar entrenamiento" y "Ver historial", y cada día del plan tiene "Registrar este día".
+- **Registrar** (`/app/client/entrenamiento/registrar?dia=<id>`). El formulario parte de los ejercicios del día, con tantas series como pide el plan y lo que pide el plan a la vista ("Tu plan: 4 × 8-10"). En cada serie se anotan repeticiones y peso (0 = peso corporal). Se pueden agregar o quitar series y ejercicios, cambiar de día o registrar "Fuera del plan". La fecha va de hoy a 30 días atrás. Al guardar lleva al historial con "Tu entrenamiento se guardó". Sin suscripción activa, la página muestra el aviso y el enlace a "Mi suscripción" en lugar del formulario.
+- **Historial** (`/app/client/entrenamiento/historial`). Filtro de fechas (un formulario GET: el rango queda en la URL y funciona sin JavaScript). Cada sesión muestra la fecha, el día del plan y las series por ejercicio ("10 reps × 42,50 kg", "peso corporal").
+- **Coach.** Tarjeta "Entrenamientos realizados" en el detalle del cliente (cuántos en 4 semanas y los 3 últimos) y página `/app/coach/clientes/[id]/entrenamientos` con el mismo historial y filtro. El nutricionista no la ve.
+- **Archivos.** `lib/workout.ts` (tipos, "hoy" en Costa Rica y fechas sin correrse de día), `components/workout-history.tsx` (lista y filtro, compartidos) y `components/workout-history-card.tsx`.
+- **De paso.** El correo largo de "Contacto" en el detalle del cliente ya no provoca desplazamiento horizontal (pendiente anotado en P9).
+
+Pruebas en el navegador:
+- Laura (con una suscripción de prueba que se borró al final) registró el "Día 1" con errores a propósito: un peso vacío, 1.000 kg y una serie sin datos. Vio "Hay 4 campos por corregir" con cada mensaje junto a su serie y sin perder lo escrito. Corrigió, quitó una serie y guardó.
+- El historial muestra lo guardado. Con el filtro del 20 al 25 de noviembre muestra "No registraste entrenamientos en estas fechas".
+- Andrés ve la tarjeta y el historial de Laura. Beatriz ve "Acceso denegado" en el historial de Laura y "Todavía no registra entrenamientos" en el de Mario.
+- A 360 px no hay desplazamiento horizontal.
+- Laura conserva ese entrenamiento como dato de prueba.
+
+### 20.3 Problemas resueltos
+
+| # | Problema | Causa | Solución |
+| --- | --- | --- | --- |
+| 26 | "42.5" pegado de una vez en el peso quedaba "425" | `formatNumberInput` solo tomaba como coma decimal un punto recién tecleado, no uno dentro de un texto pegado | La función recibe lo insertado (`InputEvent.data`): si trae un punto y no hay coma, ese punto es la coma; "1.000" pegado se respeta como miles. También aplica al perfil (`FormField`) |
+| 27 | "A tree hydrated but some attributes ... didn't match" en el formulario de registro | Las claves de la lista salían de un contador y el servidor y el navegador generaban números distintos, que iban en los `id` de las cajas | Las claves del formulario inicial salen de los ids del plan; el contador solo se usa para lo que se agrega después |
 

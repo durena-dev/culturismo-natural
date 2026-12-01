@@ -29,7 +29,8 @@ Estado actual (15/10/2026):
 - **Navegación completada** (octubre de 2026), pedida al probar P6: menú por rol en `/app` y ruta de migas con "Volver" a la vista de arriba. Detalle en `@docs/bitacora-instalacion.md`, sección 16.
 - **Base de datos de P7, P11 y P15 adelantada** (8/11/2026), para mostrar el modelo completo en la entrega 2: migraciones 2 a 4 (`modulo_b`, `modulo_c`, `modulo_d`) aplicadas, con lo que existen las 27 tablas, y sus restricciones probadas con `pnpm db:test` (A, B, C y D: 88 casos correctos). Falta de esos pasos la carga inicial de `Food` (P11) y decidir dónde se guardan las fotos de los check-ins (P15). Detalle en `@docs/bitacora-instalacion.md`, sección 17.
 - **P8 completado** (noviembre de 2026): carga de 30 ejercicios (`pnpm db:seed`, pendiente de P7), perfil del cliente con `/app/client/onboarding` y `/app/client/perfil`, "Mis clientes" con perfil y estado, estándar de números (punto de miles, coma decimal, 2 decimales) y migración 5 (`decimales_2`). Detalle en `@docs/bitacora-instalacion.md`, sección 18. 
-- **P9 completado** (26/11/2026), en tres actividades con su PR: API del plan de entrenamiento (P9-1), pantalla donde el coach lo arma (P9-2) y vista del cliente (P9-3). Detalle en `@docs/bitacora-instalacion.md`, sección 19. **Siguiente paso: P10.**
+- **P9 completado** (26/11/2026), en tres actividades con su PR: API del plan de entrenamiento (P9-1), pantalla donde el coach lo arma (P9-2) y vista del cliente (P9-3). Detalle en `@docs/bitacora-instalacion.md`, sección 19. 
+- **P10 completado** (1/12/2026): API (P10-1) y pantallas para registrar entrenamientos y ver el historial, del cliente y del coach (P10-2). Detalle en la sección 20 de la bitácora. **Siguiente:** P11 (carga de `Food`) y P12.
 
 ## 2. Reglas para ordenar el trabajo
 
@@ -91,7 +92,7 @@ De P9 a P18, cada paso está dividido en actividades de un PR cada una en `docs/
 
 **P9. Plan de entrenamiento.** **Completado** (26/11/2026; actividades P9-1, P9-2 y P9-3). El coach crea el plan (días, ejercicios, series, repeticiones, RIR, descanso, tempo, notas), la API desactiva el plan anterior y el cliente consulta su plan activo. *Cubre:* RF-13, RF-14. *Listo cuando:* queda un único plan activo por cliente y, si no hay plan, se informa.
 
-**P10. Registro e historial de entrenamientos.** **En curso:** API hecha (actividad P10-1, 26/11/2026); faltan las pantallas (P10-2). El cliente registra lo realizado; cliente y coach consultan el historial con las restricciones de propiedad. *Cubre:* RF-15, RF-16.
+**P10. Registro e historial de entrenamientos.** **Completado** (1/12/2026; actividades P10-1 y P10-2). El cliente registra lo realizado; cliente y coach consultan el historial con las restricciones de propiedad. *Cubre:* RF-15, RF-16.
 
 > **Cierre de la Entrega 2:** RF-01 a RF-16 funcionando en interfaz web y API.
 
