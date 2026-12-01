@@ -3,7 +3,8 @@ import { ui } from "@/components/ui";
 import { getMe } from "@/lib/api";
 import { getSubscriptionInfo } from "@/lib/subscription";
 import { SubscriptionStatusPill } from "@/components/status-pill";
-import { CardIcon, CheckIcon, DumbbellIcon, NutritionIcon, UserIcon } from "@/components/icons";
+import { CalendarIcon, CardIcon, CheckIcon, DumbbellIcon, NutritionIcon, UserIcon } from "@/components/icons";
+import { appointmentTypeLabels, formatAppointment, nextAppointment as findNext, type Appointment } from "@/lib/appointment";
 import { MacroTargetFigures } from "@/components/macro-target-view";
 import { apiFetch } from "@/lib/api";
 import type { MacroTarget } from "@/lib/macro-target";
@@ -15,14 +16,17 @@ import { getClientTrainingPlan } from "@/lib/client-training-plan";
 const today = new Intl.DateTimeFormat("es-CR", { weekday: "long", day: "numeric", month: "long" });
 
 export default async function ClientPage() {
-  const [me, info, profileData, trainingPlan, macroTarget] = await Promise.all([
+  const [me, info, profileData, trainingPlan, macroTarget, appointments] = await Promise.all([
     getMe(),
     getSubscriptionInfo(),
     getClientProfile(),
     getClientTrainingPlan(),
     // RF-19: meta diaria vigente (null si no tiene; undefined si la API falló).
     apiFetch("/client/macro-target").then((res) => (res.ok ? (res.json() as Promise<MacroTarget | null>) : undefined)),
+    // RF-28: la próxima cita que no esté cancelada.
+    apiFetch("/appointments").then((res) => (res.ok ? (res.json() as Promise<Appointment[]>) : [])),
   ]);
+  const nextAppointment = findNext(appointments);
   const profile = profileData?.profile;
   const profilePending = profileData !== null && !profile?.onboardingCompleted;
   const firstName = me?.fullName.split(" ")[0] ?? "";
@@ -118,6 +122,28 @@ export default async function ClientPage() {
           )}
           <Link href="/app/client/entrenamiento" className={`${ui.btnSecondary} mt-4 self-start`}>
             Ver mi plan
+          </Link>
+        </li>
+
+        {/* RF-28: próxima cita. En el celular se llega a la agenda desde aquí. */}
+        <li className={`${ui.card} flex flex-col`}>
+          <div className="flex items-center justify-between gap-3">
+            <p className="text-sm font-bold uppercase tracking-[0.08em] text-neutral-500">Próxima cita</p>
+            <CalendarIcon className="size-6 text-primary-600" />
+          </div>
+          {nextAppointment ? (
+            <>
+              <p className={`${ui.cardTitle} mt-3 first-letter:uppercase`}>{formatAppointment(nextAppointment.startsAt)}</p>
+              <p className="mt-1 text-neutral-600">
+                {appointmentTypeLabels[nextAppointment.type]} con {nextAppointment.other.fullName}
+                {nextAppointment.status === "SCHEDULED" && " · por confirmar"}
+              </p>
+            </>
+          ) : (
+            <p className="mt-3 text-neutral-600">No tienes citas próximas.</p>
+          )}
+          <Link href="/app/citas" className={`${ui.btnSecondary} mt-4 self-start`}>
+            Mis citas
           </Link>
         </li>
 

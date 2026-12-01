@@ -1144,3 +1144,27 @@ Pruebas contra la API, con sesiones de Clerk: 29 casos correctos.
 - Filtro `?desde`.
 - La prueba borró sus citas.
 
+### 27.2 Web (actividad P17-4)
+
+- **Agenda `/app/citas`, la misma para los tres roles:**
+  - "Próximas y pendientes": incluye las que ya pasaron pero tienen algo por hacer, como marcar completada.
+  - "Anteriores".
+  - Cada cita muestra la fecha y la hora de Costa Rica ("jueves, 3 de diciembre, 10:30 a. m."), el tipo, la duración, el otro participante, el estado (píldora) y las notas.
+  - Solo aparecen los botones de los cambios que la API permite a quien mira (Confirmar, Cancelar, Marcar completada). Cancelar pide confirmación.
+- **Profesional:**
+  - Tarjeta "Citas" en el detalle del cliente, con sus próximas citas con ese cliente y "Agendar cita".
+  - El botón abre `/app/<rol>/clientes/[id]/cita`: fecha y hora (`datetime-local`, mínimo ahora), tipo (entrenamiento para el coach y nutrición para el nutricionista por defecto), duración y notas.
+- **Cliente:**
+  - Tarjeta "Próxima cita" en el inicio ("por confirmar" si está programada).
+  - "Citas" va en el menú lateral; en el celular se llega desde esa tarjeta (la barra inferior ya tiene 5 enlaces).
+- **Coach y nutricionista:** "Citas" como cuarto enlace de su menú.
+- **Ajuste en la API:** con la fecha vacía ahora se dice "Elige la fecha y la hora".
+- **React:** el lint no permite llamar a `Date.now()` mientras se dibuja un componente. Las comparaciones con la hora actual quedaron en `lib/appointment.ts` (`splitAppointments`, `nextAppointment`, `upcomingWith`).
+- **Archivos:** `lib/appointment.ts`, `lib/appointment-actions.ts` (Server Actions), `components/appointment-actions.tsx`, `appointment-form.tsx` y `appointment-pages.tsx`, `AppointmentStatusPill` y `CalendarIcon`.
+
+Pruebas en el navegador:
+- Natalia envió el formulario sin fecha y vio el error. Agendó para Laura el jueves 3 a las 10:30 a. m.; su tarjeta muestra la cita como "Programada" a esa hora.
+- Laura la ve en "Próxima cita" del inicio ("por confirmar").
+- En "Citas" (360 px), Laura la confirmó; quedó "Confirmada" y solo con "Cancelar".
+- Laura conserva esa cita como dato de prueba.
+

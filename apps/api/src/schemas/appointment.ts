@@ -16,6 +16,10 @@ export const appointmentSchema = z.object({
     .string({ error: "Elige la fecha y la hora" })
     .trim()
     .transform((text, ctx) => {
+      if (text === "") {
+        ctx.addIssue({ code: "custom", message: "Elige la fecha y la hora" });
+        return z.NEVER;
+      }
       const date = parseCostaRicaDateTime(text);
       if (!date) {
         ctx.addIssue({ code: "custom", message: "Elige una fecha y una hora válidas" });

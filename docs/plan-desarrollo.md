@@ -110,7 +110,7 @@ De P9 a P18, cada paso está dividido en actividades de un PR cada una en `docs/
 
 **P16. Check-ins semanales.** **En curso:** API (P16-1) y pantallas (P16-2) hechas el 1/12/2026; faltan las fotos (P16-3). Envío del check-in (uno por cliente y semana), historial y revisión con comentario por el profesional. *Cubre:* RF-23, RF-24, RF-25.
 
-**P17. Mensajes y citas.** **En curso:** mensajes (P17-1 y P17-2) y API de citas (P17-3) hechos el 1/12/2026; falta la agenda en la web (P17-4). Conversación cliente–profesional con indicador de visto; agenda de citas con fecha futura y cambio de estado con transiciones válidas. *Cubre:* RF-26, RF-27, RF-28.
+**P17. Mensajes y citas.** **Completado** (1/12/2026; actividades P17-1 a P17-4). Conversación cliente–profesional con indicador de visto; agenda de citas con fecha futura y cambio de estado con transiciones válidas. *Cubre:* RF-26, RF-27, RF-28.
 
 **P18. Pruebas, correcciones y cierre.** Recorrer los criterios de aceptación de los 28 RF y los métodos de validación de los RNF: acceso sin sesión y entre roles (RNF-01, RNF-02), revisión de secretos (RNF-03), carga básica (RNF-06), `/health` (RNF-07), pantallas entre 360 y 1920 px (RNF-08), navegadores (RNF-09), respaldo y restauración (RNF-13). Preparar la presentación final.
 

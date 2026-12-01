@@ -4,6 +4,7 @@ import { WorkoutHistoryCard } from "@/components/workout-history-card";
 import { MacroTargetCard } from "@/components/macro-target-card";
 import { MealPlanCard } from "@/components/meal-plan-card";
 import { CheckInHistoryCard } from "@/components/check-in-pages";
+import { AppointmentCard } from "@/components/appointment-pages";
 
 export default async function CoachClientPage({
   params,
@@ -19,6 +20,7 @@ export default async function CoachClientPage({
       <MacroTargetCard clientId={id} />
       <MealPlanCard clientId={id} />
       <CheckInHistoryCard clientId={id} basePath="/app/coach" />
+      <AppointmentCard clientId={id} basePath="/app/coach" />
     </ClientDetail>
   );
 }
