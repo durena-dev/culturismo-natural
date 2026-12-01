@@ -31,6 +31,8 @@ nutricionista pueda armar planes (P12). Es lo único que falta de P11: la tabla 
 
 ## Decisiones antes de empezar (las aprueba quien lidera)
 
+**Resuelto el 1/12/2026:** quien lidera aprobó las propuestas de esta sección tal como están.
+
 1. **Porción de referencia.** Propuesta: 100 `g` para sólidos, 100 `ml` para líquidos y 1
    `unidad` solo cuando así se mide en la práctica (por ejemplo, huevo o tortilla).
 2. **Fuente de los valores.** No se inventan. Propuesta: Tabla de Composición de Alimentos de

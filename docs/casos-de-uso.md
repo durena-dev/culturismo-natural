@@ -317,7 +317,8 @@ Relaciones entre casos de uso mencionadas en el documento: RF-12 depende de RF-1
   3. El sistema calcula el porcentaje de cumplimiento frente a la meta vigente.
   4. El sistema muestra el historial y el porcentaje.
 - **Flujos alternos:**
-  - Si no hay meta vigente, el porcentaje no se puede calcular *(derivado; comportamiento no definido)*.
+  - Si no hay meta vigente, se muestran los totales del día y, en lugar del porcentaje, "Sin meta definida" *(decidido el 1/12/2026)*.
+- **Cálculo del cumplimiento** *(decidido el 1/12/2026)*: por cada valor, consumido / meta × 100, redondeado a 2 decimales y sin tope (puede pasar de 100 %), frente a la meta vigente hoy.
 - **Postcondiciones:** Los totales coinciden con la suma de los registros del día.
 - **Cubre:** RF-21. **Relacionado:** RF-17, RF-20.
 
@@ -411,7 +412,15 @@ Relaciones entre casos de uso mencionadas en el documento: RF-12 depende de RF-1
   - 3a. Transición no permitida: se rechaza.
   - 2a. El actor no es participante de la cita: acceso denegado.
 - **Postcondiciones:** La cita queda con el nuevo estado.
-- **Cubre:** RF-28. **Relacionado:** RF-27. *Las transiciones válidas no están definidas: ver "Preguntas abiertas" en `CLAUDE.md`.*
+- **Cubre:** RF-28. **Relacionado:** RF-27. **Transiciones válidas** *(decididas el 1/12/2026)*:
+
+  | Desde | Puede pasar a | Quién |
+  | --- | --- | --- |
+  | Programada (`SCHEDULED`) | Confirmada (`CONFIRMED`) | el cliente |
+  | Programada | Cancelada (`CANCELED`) | cualquiera de los dos |
+  | Confirmada | Cancelada | cualquiera de los dos |
+  | Confirmada | Completada (`COMPLETED`) | el profesional, cuando la hora ya pasó |
+  | Cancelada, Completada | — (estados finales) | — |
 
 ---
 

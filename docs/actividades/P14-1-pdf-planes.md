@@ -10,6 +10,8 @@ Que cliente, coach y nutricionista descarguen en PDF el plan al que tienen acces
 
 ## Decisión antes de empezar (bloquea la actividad)
 
+**Resuelto el 1/12/2026:** quien lidera aprobó las propuestas de esta sección tal como están.
+
 **Librería:** `pdfmake` o `@react-pdf/renderer` (pregunta abierta 8 de `CLAUDE.md`). Propuesta:
 `pdfmake` en la API, porque el PDF se arma donde están los datos y los permisos, y no agrega
 peso a la web. Al aprobarla, se instala con `pnpm --filter @culturismo/api add pdfmake` y se

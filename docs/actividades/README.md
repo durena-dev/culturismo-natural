@@ -36,15 +36,15 @@ Quien lidera actualiza esta tabla al asignar y al unir cada PR.
 | [P12-1](P12-1-metas-macros.md) | Metas de macronutrientes (API y web) | RF-17, RF-19 | — | — | Líder (con Claude Code) | En revisión |
 | [P12-2](P12-2-api-plan-alimenticio.md) | API del plan alimenticio | RF-18, RF-19 | P11-1 | — | | Pendiente |
 | [P12-3](P12-3-web-plan-alimenticio.md) | Web: el nutricionista arma y el cliente ve el plan alimenticio | RF-18, RF-19 | P12-1, P12-2 | — | | Pendiente |
-| [P13-1](P13-1-api-comidas.md) | API de registro de comidas y cumplimiento | RF-20, RF-21 | P12-1 | Decisión | | Pendiente |
+| [P13-1](P13-1-api-comidas.md) | API de registro de comidas y cumplimiento | RF-20, RF-21 | P12-1 | — | | Pendiente |
 | [P13-2](P13-2-web-comidas.md) | Web: registrar comidas y ver cumplimiento | RF-20, RF-21 | P13-1 | — | | Pendiente |
-| [P14-1](P14-1-pdf-planes.md) | PDF del plan de entrenamiento y del alimenticio | RF-22 | P9-1, P12-2 | Decisión (librería) | | Pendiente |
+| [P14-1](P14-1-pdf-planes.md) | PDF del plan de entrenamiento y del alimenticio | RF-22 | P9-1, P12-2 | — | | Pendiente |
 | [P16-1](P16-1-api-checkins.md) | API de check-ins semanales (sin fotos) | RF-23, RF-24, RF-25 | — | — | | Pendiente |
 | [P16-2](P16-2-web-checkins.md) | Web: check-ins del cliente y revisión del profesional | RF-23, RF-24, RF-25 | P16-1 | — | | Pendiente |
-| [P16-3](P16-3-fotos-checkin.md) | Fotos del check-in | RF-23 | P16-2 | Decisión (almacenamiento) | | Pendiente |
+| [P16-3](P16-3-fotos-checkin.md) | Fotos del check-in | RF-23 | P16-2 | — | | Pendiente |
 | [P17-1](P17-1-api-mensajes.md) | API de mensajes | RF-26 | — | — | | Pendiente |
 | [P17-2](P17-2-web-mensajes.md) | Web: mensajes | RF-26 | P17-1 | — | | Pendiente |
-| [P17-3](P17-3-api-citas.md) | API de citas | RF-27, RF-28 | — | Decisión (transiciones) | | Pendiente |
+| [P17-3](P17-3-api-citas.md) | API de citas | RF-27, RF-28 | — | — | | Pendiente |
 | [P17-4](P17-4-web-citas.md) | Web: agenda de citas | RF-27, RF-28 | P17-3 | — | | Pendiente |
 | [P18-1](P18-1-pruebas-cierre.md) | Pruebas de aceptación y cierre | RF-01 a RF-28 | todas | — | | Pendiente |
 

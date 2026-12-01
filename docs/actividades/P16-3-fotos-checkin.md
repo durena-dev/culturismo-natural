@@ -11,6 +11,8 @@ profesionales asignados puedan verlas.
 
 ## Decisión antes de empezar (bloquea la actividad)
 
+**Resuelto el 1/12/2026:** quien lidera aprobó las propuestas de esta sección tal como están.
+
 **Dónde se guardan los archivos** (pregunta abierta 13 de `CLAUDE.md`; la base solo guarda
 `storage_key` en `CheckInPhoto`). Opciones para que el líder elija:
 
