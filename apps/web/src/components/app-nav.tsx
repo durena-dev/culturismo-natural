@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import type { Role } from "@/lib/api";
 import {
   BriefcaseIcon,
+  CalendarIcon,
   CardIcon,
   CheckIcon,
   DumbbellIcon,
@@ -40,6 +41,7 @@ const linksByRole: Record<Role, NavLink[]> = {
     { href: "/app/client/check-ins", label: "Mis check-ins", Icon: CheckIcon, bottom: false },
     { href: "/app/client/perfil", label: "Mi perfil", short: "Perfil", Icon: UserIcon },
     { href: "/app/mensajes", label: "Mensajes", Icon: MessageIcon },
+    { href: "/app/citas", label: "Citas", Icon: CalendarIcon, bottom: false },
     // La suscripción se alcanza en el celular desde la tarjeta del inicio (la barra tiene 5 lugares).
     { href: "/app/client/billing", label: "Mi suscripción", short: "Suscripción", Icon: CardIcon, bottom: false },
   ],
@@ -47,11 +49,13 @@ const linksByRole: Record<Role, NavLink[]> = {
     { href: "/app/coach", label: "Mis clientes", short: "Clientes", Icon: UsersIcon },
     { href: "/app/coach/check-ins", label: "Check-ins por revisar", short: "Check-ins", Icon: CheckIcon },
     { href: "/app/mensajes", label: "Mensajes", Icon: MessageIcon },
+    { href: "/app/citas", label: "Citas", Icon: CalendarIcon },
   ],
   NUTRITIONIST: [
     { href: "/app/nutritionist", label: "Mis clientes", short: "Clientes", Icon: UsersIcon },
     { href: "/app/nutritionist/check-ins", label: "Check-ins por revisar", short: "Check-ins", Icon: CheckIcon },
     { href: "/app/mensajes", label: "Mensajes", Icon: MessageIcon },
+    { href: "/app/citas", label: "Citas", Icon: CalendarIcon },
   ],
   ADMIN: [
     { href: "/app/admin", label: "Inicio", Icon: HomeIcon, exact: true },

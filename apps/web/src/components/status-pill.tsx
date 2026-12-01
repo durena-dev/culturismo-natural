@@ -54,6 +54,20 @@ export function CheckInStatusPill({ status }: { status: "SUBMITTED" | "REVIEWED"
   );
 }
 
+// Cita (RF-27, RF-28): programada, confirmada, cancelada o completada.
+const appointmentStatus = {
+  SCHEDULED: { text: "Programada", className: "bg-info-bg text-info" },
+  CONFIRMED: { text: "Confirmada", className: "bg-success-bg text-success" },
+  CANCELED: { text: "Cancelada", className: "bg-danger-bg text-danger" },
+  COMPLETED: { text: "Completada", className: "bg-neutral-state-bg text-neutral-state" },
+} as const;
+
+export type AppointmentStatus = keyof typeof appointmentStatus;
+
+export function AppointmentStatusPill({ status }: { status: AppointmentStatus }) {
+  return <Pill {...appointmentStatus[status]} />;
+}
+
 // Perfil del cliente (RF-11): completo o pendiente de llenar.
 export function ProfileStatusPill({ completed }: { completed: boolean }) {
   return completed ? (
