@@ -910,3 +910,33 @@ Los valores salen de USDA FoodData Central (SR Legacy). Los líquidos se pasaron
 
 Prueba: `pnpm db:seed` dos veces seguidas. Las dos dicen "Catálogo Food listo: 49 alimentos cargados, 49 en la tabla".
 
+## 23. Plan alimenticio: API (P12, actividad P12-2, 1/12/2026)
+
+Decisiones de la ficha aplicadas:
+- Título hasta 100 caracteres y notas hasta 500.
+- De 1 a 7 días; un plan de 1 día significa "igual todos los días".
+
+Límites para atrapar errores, con el mismo criterio que el plan de entrenamiento: hasta 8 comidas por día, 20 alimentos por comida y de más de 0 a 100 porciones por alimento ("1,5" porciones).
+
+| Ruta | Rol | Qué hace |
+| --- | --- | --- |
+| `GET /foods?buscar=` | cualquiera con sesión | Catálogo ordenado por nombre; `buscar` filtra sin distinguir mayúsculas |
+| `POST /professional/clients/:clientId/meal-plan` | NUTRITIONIST + `requireAssignedClient` | En una transacción desactiva el plan vigente y crea el nuevo con días, comidas y alimentos. La posición de cada comida la calcula la API. 400 con `issues` (ruta del campo); 409 si otro guardado simultáneo ganó el índice único |
+| `GET /professional/clients/:clientId/meal-plan` | NUTRITIONIST o COACH asignado | Plan vigente o `null` |
+| `GET /client/meal-plan` | CLIENT (solo consulta) | Plan vigente o `null` (RF-19) |
+
+Las respuestas traen **totales calculados**, que no se guardan:
+- por alimento: valores por porción × porciones;
+- por comida y por día: la suma, con 2 decimales.
+
+`MealPlanItem` no guarda posición, así que los alimentos de cada comida salen ordenados por nombre. Archivos: `src/schemas/meal-plan.ts` y `src/routes/meal-plans.ts`.
+
+Pruebas contra la API, con sesiones de Clerk: 21 casos correctos.
+- 49 alimentos en el catálogo; buscar "ARROZ" trae 2.
+- Totales: desayuno de 0,5 porciones de avena y 2 huevos = 332,5 kcal; día 1 = 929 kcal.
+- Comidas en orden 1, 2 y 3.
+- Un solo plan vigente al reemplazar.
+- Andrés lo ve pero recibe 403 al crear; Beatriz recibe 403; Mario recibe `null`.
+- Rechazos con la ruta del campo: día repetido, día 8, 0 porciones, comida sin alimentos, tipo de comida inválido y alimento inexistente.
+- La prueba borró sus planes al terminar. `pnpm db:test` sigue sin fallas.
+
