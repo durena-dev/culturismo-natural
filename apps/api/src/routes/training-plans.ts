@@ -12,7 +12,7 @@ import { trainingPlanSchema, type TrainingPlanInput } from "../schemas/training-
 // nuevo coach arme otro (decisión del 26/11/2026).
 
 // El plan activo con sus días y ejercicios en orden (como un Include/ThenInclude de EF).
-async function findActivePlan(clientId: string) {
+export async function findActivePlan(clientId: string) {
   return prisma.trainingPlan.findFirst({
     where: { clientId, isActive: true },
     include: {
@@ -33,7 +33,7 @@ async function findActivePlan(clientId: string) {
 type ActivePlan = NonNullable<Awaited<ReturnType<typeof findActivePlan>>>;
 
 // Lo que ve la web: sin ids internos de la base que no necesita, con el ejercicio ya resuelto.
-function toTrainingPlanDto(plan: ActivePlan) {
+export function toTrainingPlanDto(plan: ActivePlan) {
   return {
     id: plan.id,
     title: plan.title,

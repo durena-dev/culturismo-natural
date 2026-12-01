@@ -22,9 +22,17 @@ export async function TrainingPlanCard({ clientId }: { clientId: string }) {
           <DumbbellIcon className="size-5 shrink-0" />
           Plan de entrenamiento
         </h2>
-        <Link href={href} className={ui.btnPrimary}>
-          {plan ? "Crear plan nuevo" : "Crear plan"}
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          {/* RF-22: PDF del plan activo de este cliente. */}
+          {plan && (
+            <a href={`/api/pdf/plan-entrenamiento?cliente=${clientId}`} download className={ui.btnOutline}>
+              PDF
+            </a>
+          )}
+          <Link href={href} className={ui.btnPrimary}>
+            {plan ? "Crear plan nuevo" : "Crear plan"}
+          </Link>
+        </div>
       </div>
 
       {plan ? (

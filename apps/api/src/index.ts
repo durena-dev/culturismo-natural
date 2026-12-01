@@ -24,6 +24,7 @@ import {
 } from "./routes/check-ins";
 import { conversationsRouter } from "./routes/messages";
 import { appointmentsRouter, professionalAppointmentsRouter } from "./routes/appointments";
+import { clientPdfRouter, professionalPdfRouter } from "./routes/pdfs";
 import { clientWorkoutsRouter, coachWorkoutsRouter } from "./routes/workouts";
 import { stripeWebhookHandler } from "./routes/stripe-webhook";
 
@@ -97,6 +98,9 @@ app.use("/professional/check-ins", professionalCheckInsRouter);
 // Coach y nutricionista: agendar citas con un cliente suyo (RF-27).
 app.use("/professional/clients/:clientId/appointments", professionalAppointmentsRouter);
 
+// PDF de los planes de un cliente suyo (RF-22).
+app.use("/professional/clients/:clientId/pdf", professionalPdfRouter);
+
 // Catálogo de alimentos (P12): cualquier rol con sesión.
 app.use("/foods", foodsRouter);
 
@@ -129,6 +133,9 @@ app.use("/conversations", conversationsRouter);
 
 // Participantes: agenda de citas y cambio de estado con transiciones válidas (RF-28).
 app.use("/appointments", appointmentsRouter);
+
+// Cliente: PDF de sus planes (RF-22).
+app.use("/client/pdf", clientPdfRouter);
 
 // Cliente: registrar entrenamientos (exige suscripción activa) y ver su historial (RF-15, RF-16).
 app.use("/client/workouts", clientWorkoutsRouter);

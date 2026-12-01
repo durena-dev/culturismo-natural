@@ -104,7 +104,7 @@ De P9 a P18, cada paso está dividido en actividades de un PR cada una en `docs/
 
 **P13. Comidas y cumplimiento.** **Completado** (1/12/2026; actividades P13-1 y P13-2). Registro de comidas del cliente; consulta con totales por día y porcentaje de cumplimiento (consulta o vista `DailyMacroSummary`). *Cubre:* RF-20, RF-21. *Listo cuando:* los totales coinciden con la suma de los registros del día.
 
-**P14. PDF de planes.** Generar el PDF del plan de entrenamiento y del alimenticio. La librería (`pdfmake` o `@react-pdf/renderer`) está por decidir. *Cubre:* RF-22.
+**P14. PDF de planes.** **Completado** (1/12/2026; actividad P14-1, con `pdfmake` en la API). Generar el PDF del plan de entrenamiento y del alimenticio. La librería (`pdfmake` o `@react-pdf/renderer`) está por decidir. *Cubre:* RF-22.
 
 **P15. Base de datos del Módulo D.** `WeeklyCheckIn`, `CheckInPhoto`, `CheckInComment`, `Conversation`, `Message`, `Appointment`; migración 4. Decidir dónde se guardan las fotos (la BD solo guarda la referencia).
 

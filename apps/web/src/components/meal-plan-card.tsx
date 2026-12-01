@@ -20,11 +20,19 @@ export async function MealPlanCard({ clientId, editHref }: { clientId: string; e
           <NutritionIcon className="size-5 shrink-0" />
           Plan alimenticio
         </h2>
-        {editHref && (
-          <Link href={editHref} className={ui.btnPrimary}>
-            {plan ? "Crear plan nuevo" : "Crear plan"}
-          </Link>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {/* RF-22: PDF del plan vigente de este cliente (nutricionista y coach). */}
+          {plan && (
+            <a href={`/api/pdf/plan-alimenticio?cliente=${clientId}`} download className={ui.btnOutline}>
+              PDF
+            </a>
+          )}
+          {editHref && (
+            <Link href={editHref} className={ui.btnPrimary}>
+              {plan ? "Crear plan nuevo" : "Crear plan"}
+            </Link>
+          )}
+        </div>
       </div>
       {plan ? (
         <>

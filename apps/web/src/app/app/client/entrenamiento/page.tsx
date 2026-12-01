@@ -27,6 +27,12 @@ export default async function ClientTrainingPage() {
         <Link href="/app/client/entrenamiento/historial" className={ui.btnOutline}>
           Ver historial
         </Link>
+        {/* RF-22: el PDF solo si hay plan. Enlace normal: la ruta de Next devuelve el archivo. */}
+        {plan && (
+          <a href="/api/pdf/plan-entrenamiento" download className={ui.btnOutline}>
+            Descargar PDF
+          </a>
+        )}
       </div>
 
       {plan === undefined ? (

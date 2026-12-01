@@ -53,7 +53,7 @@ function toFoodDto(food: {
   };
 }
 
-async function findActivePlan(clientId: string) {
+export async function findActivePlan(clientId: string) {
   return prisma.mealPlan.findFirst({
     where: { clientId, isActive: true },
     include: {
@@ -74,7 +74,7 @@ async function findActivePlan(clientId: string) {
 
 type ActivePlan = NonNullable<Awaited<ReturnType<typeof findActivePlan>>>;
 
-function toMealPlanDto(plan: ActivePlan) {
+export function toMealPlanDto(plan: ActivePlan) {
   return {
     id: plan.id,
     title: plan.title,
