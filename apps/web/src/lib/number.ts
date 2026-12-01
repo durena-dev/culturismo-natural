@@ -34,10 +34,17 @@ export function formatMoney(cents: number, currency: string) {
 // Quien escribe nunca teclea los puntos de miles. Por eso, si teclea un punto y todavía no hay
 // coma, se toma como coma decimal (los teclados del celular en inglés solo tienen punto).
 // caret: posición del cursor; se devuelve la nueva para que no salte al final al editar.
-export function formatNumberInput(raw: string, caret: number) {
+// inserted: lo que se acaba de escribir o pegar (InputEvent.data). Si trae un punto y no hay
+// coma, ese punto es la coma decimal: así "42.5" pegado de una vez queda "42,5" y no "425".
+// Se respeta "1.000" pegado (miles bien agrupados, como pide el estándar).
+export function formatNumberInput(raw: string, caret: number, inserted?: string | null) {
   let text = raw;
-  if (text[caret - 1] === "." && !text.includes(",")) {
-    text = `${text.slice(0, caret - 1)},${text.slice(caret)}`;
+  const chunk = inserted ?? (text[caret - 1] === "." ? "." : "");
+  const dot = chunk.lastIndexOf(".");
+  const thousands = /^\d{1,3}(\.\d{3})+$/.test(chunk);
+  if (dot >= 0 && !thousands && !text.includes(",")) {
+    const at = caret - chunk.length + dot;
+    if (text[at] === ".") text = `${text.slice(0, at)},${text.slice(at + 1)}`;
   }
 
   // Cuántas cifras y comas hay antes del cursor (los puntos se recalculan).
