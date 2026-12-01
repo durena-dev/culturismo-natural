@@ -1111,3 +1111,36 @@ Pruebas en el navegador, con una suscripción de prueba para Laura que se borró
 - A 360 px no hay desplazamiento horizontal.
 - Laura conserva esa conversación como dato de prueba.
 
+## 27. Citas (P17)
+
+### 27.1 API (actividad P17-3, 1/12/2026)
+
+Transiciones aprobadas el 1/12/2026 (`docs/casos-de-uso.md`, RF-28):
+- Programada → Confirmada, solo por el cliente.
+- Programada o Confirmada → Cancelada, por cualquiera de los dos.
+- Confirmada → Completada, solo por el profesional y cuando la hora ya pasó.
+- Cancelada y Completada son finales.
+
+Otras reglas:
+- Duración de 1 a 240 minutos (30 por defecto).
+- Tipos propuestos: entrenamiento, nutrición y seguimiento.
+- No se validan choques de horario, porque RF-27 no lo pide.
+
+| Ruta | Rol | Qué hace |
+| --- | --- | --- |
+| `POST /professional/clients/:clientId/appointments` | COACH o NUTRITIONIST + `requireAssignedClient` | Agenda la cita con estado `SCHEDULED`. `startsAt` tiene que ser futura (RF-27, 2a) |
+| `GET /appointments?desde&hasta` | CLIENT, COACH o NUTRITIONIST | Citas donde participa, de la más próxima a la más lejana, con el otro participante y `allowedStatuses`: los cambios que puede hacer ahora |
+| `PATCH /appointments/:id/status` | participantes | Cambia el estado. Quien no participa recibe 403 (RF-28, 2a). Una transición no permitida, de otro lado o un "completada" antes de la hora da 409 `INVALID_TRANSITION` con un mensaje claro (RF-28, 3a). Solo actualiza si el estado no cambió mientras tanto |
+
+**Hora:** la web manda la hora de Costa Rica ("AAAA-MM-DDTHH:mm", como un `<input type="datetime-local">`). La API la interpreta en UTC−6 (`parseCostaRicaDateTime` en `src/dates.ts`) y la guarda en `timestamptz`. Archivos nuevos: `src/schemas/appointment.ts` (incluye la tabla `TRANSITIONS`) y `src/routes/appointments.ts`.
+
+Pruebas contra la API, con sesiones de Clerk: 29 casos correctos.
+- Agendar mañana; la hora se guarda en Costa Rica.
+- Validaciones: fecha pasada o inválida, duración 0 o 241, tipo inválido.
+- 403 para Beatriz y para el cliente al agendar.
+- La agenda de cada participante, con los cambios que puede hacer.
+- Recorrido completo: Natalia no puede confirmar; Laura confirma; completar antes de la hora da 409; ya pasada, Natalia la completa; Completada → Cancelada da 409.
+- Cancelada → Confirmada da 409.
+- Filtro `?desde`.
+- La prueba borró sus citas.
+
