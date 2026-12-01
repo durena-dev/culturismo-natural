@@ -25,6 +25,7 @@ import {
 import { conversationsRouter } from "./routes/messages";
 import { appointmentsRouter, professionalAppointmentsRouter } from "./routes/appointments";
 import { clientPdfRouter, professionalPdfRouter } from "./routes/pdfs";
+import { checkInPhotosRouter, clientCheckInPhotosRouter } from "./routes/check-in-photos";
 import { clientWorkoutsRouter, coachWorkoutsRouter } from "./routes/workouts";
 import { stripeWebhookHandler } from "./routes/stripe-webhook";
 
@@ -38,6 +39,10 @@ app.post(
   express.raw({ type: "application/json" }),
   stripeWebhookHandler,
 );
+
+// Fotos del check-in (P16-3). Van ANTES de express.json(): el cuerpo es la imagen, no JSON.
+// clerkMiddleware se aplica aquí también, porque requireRole lo necesita.
+app.use("/client/check-ins/:checkInId/photos", clerkMiddleware(), clientCheckInPhotosRouter);
 
 // Convierte el cuerpo JSON de la solicitud en req.body.
 app.use(express.json());
@@ -127,6 +132,9 @@ app.use("/client/meals", clientMealsRouter);
 
 // Cliente: enviar su check-in semanal (exige suscripción activa) y ver su historial (RF-23, RF-24).
 app.use("/client/check-ins", clientCheckInsRouter);
+
+// Cliente y profesionales asignados: ver una foto de check-in (RF-23, RNF-05).
+app.use("/check-in-photos", checkInPhotosRouter);
 
 // Cliente, coach y nutricionista: mensajes entre el cliente y sus profesionales (RF-26).
 app.use("/conversations", conversationsRouter);

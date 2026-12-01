@@ -9,6 +9,11 @@ export type CheckInComment = {
   createdAt: string;
 };
 
+export type CheckInPhoto = { id: string; angle: string | null; createdAt: string };
+
+// Ángulos de las fotos (P16-3).
+export const photoAngleLabels: Record<string, string> = { frente: "Frente", lado: "Lado", espalda: "Espalda" };
+
 export type CheckIn = {
   id: string;
   weekStart: string; // lunes, "AAAA-MM-DD"
@@ -23,6 +28,7 @@ export type CheckIn = {
   submittedAt: string;
   reviewedAt: string | null;
   comments: CheckInComment[];
+  photos: CheckInPhoto[];
   client?: { id: string; fullName: string };
 };
 

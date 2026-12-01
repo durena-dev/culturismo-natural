@@ -1199,3 +1199,40 @@ Decisión aprobada el 1/12/2026: **pdfmake en la API**, donde están los datos y
 - Se revisaron los dos PDF: texto, tildes y números correctos.
 - En el navegador, las rutas de Next devuelven `application/pdf` a Laura y a Andrés, y 403 a Laura en la de profesional.
 
+### 25.3 Fotos del check-in (actividad P16-3, 1/12/2026)
+
+Decisión aprobada el 1/12/2026:
+- Las fotos se guardan en una carpeta local de la API, **`apps/api/uploads/check-ins/<check-in>/<uuid>.<ext>`**, ignorada por Git (`.gitignore`).
+- La base solo guarda la referencia (`CheckInPhoto.storage_key`).
+- Son fotos corporales (RNF-05): nunca son públicas.
+- Para un despliegue real habrá que pasar a un servicio de archivos.
+
+| Ruta | Rol | Qué hace |
+| --- | --- | --- |
+| `POST /client/check-ins/:checkInId/photos?angulo=` | CLIENT dueño del check-in + `requireActiveSubscription` | Recibe la imagen como cuerpo (no JSON; va antes de `express.json()`). Revisa el tipo real por los primeros bytes: JPG, PNG o WEBP, o 415. Máximo 5 MB (413 con mensaje), hasta 3 fotos (409) y ángulo frente, lado o espalda (400). El nombre del archivo es aleatorio |
+| `DELETE /client/check-ins/:checkInId/photos/:photoId` | CLIENT dueño | Borra la foto y el archivo |
+| `GET /check-in-photos/:photoId` | el cliente dueño o un profesional asignado | Devuelve la imagen con `Cache-Control: private, no-store`. Cualquier otro: 403. Además comprueba que la ruta quede dentro de la carpeta |
+
+El historial de check-ins (cliente y profesional) trae ahora `photos` (id, ángulo y fecha).
+
+**Web:**
+- En el historial del cliente, cada check-in muestra sus fotos y un cargador: ángulo, archivo y "Subir foto", con "Borrar" en cada una y el aviso "Solo las ven tu coach y tu nutricionista".
+- El profesional ve las miniaturas en el detalle del check-in.
+- Las imágenes y la subida pasan por rutas de Next (`app/api/check-in-photos/[photoId]` y `app/api/check-ins/[checkInId]/photos`) que agregan el token.
+- Archivos: `src/routes/check-in-photos.ts` en la API; `components/check-in-photos.tsx` en la web.
+
+**Pruebas:**
+- Contra la API, con sesiones de Clerk: 21 casos correctos.
+  - Sin suscripción: 403.
+  - Sube PNG, JPG y WEBP en carpeta con nombre aleatorio. Una cuarta foto da 409.
+  - Rechazos: ángulo inválido, texto que dice ser PNG, más de 5 MB, cuerpo vacío y subir a un check-in ajeno.
+  - Ven la foto el dueño y sus dos profesionales; otro coach y otra clienta reciben 403.
+  - Al borrar, también se borra el archivo.
+  - La prueba borró sus datos y su carpeta.
+- En el navegador (Laura con una suscripción de prueba que se borró al final):
+  - Una imagen subida por la misma ruta que usa el botón se muestra como miniatura "Frente".
+  - "Subir foto" sin archivo dice "Elige una foto."
+  - Andrés ve la miniatura en el detalle del check-in, sin cargador ni "Borrar".
+  - La herramienta del navegador no puede elegir un archivo del disco, así que esa parte del botón se probó con una imagen generada en la página.
+- Laura conserva esa foto de prueba, que queda en `apps/api/uploads/` (fuera de Git).
+

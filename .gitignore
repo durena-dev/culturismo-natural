@@ -20,3 +20,6 @@ coverage/
 # Sistema operativo
 .DS_Store
 Thumbs.db
+
+# Fotos de los check-ins (P16-3): datos de salud, nunca se suben (RNF-05)
+apps/api/uploads/

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ui } from "@/components/ui";
 import { CheckInStatusPill } from "@/components/status-pill";
+import { CheckInPhotos } from "@/components/check-in-photos";
 import { formatNumber } from "@/lib/number";
 import { moodLabels, roleLabels, weekLabel, type CheckIn } from "@/lib/check-in";
 
@@ -54,7 +55,8 @@ export function CheckInComments({ checkIn }: { checkIn: CheckIn }) {
   );
 }
 
-export function CheckInCard({ checkIn, href }: { checkIn: CheckIn; href?: string }) {
+// editable: el cliente dueño puede subir y borrar fotos (P16-3).
+export function CheckInCard({ checkIn, href, editable = false }: { checkIn: CheckIn; href?: string; editable?: boolean }) {
   return (
     <li className={ui.card}>
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -62,6 +64,7 @@ export function CheckInCard({ checkIn, href }: { checkIn: CheckIn; href?: string
         <CheckInStatusPill status={checkIn.status} />
       </div>
       <CheckInValues checkIn={checkIn} />
+      <CheckInPhotos checkInId={checkIn.id} photos={checkIn.photos} editable={editable} />
       <CheckInComments checkIn={checkIn} />
       {href && (
         <Link href={href} className={`${ui.btnSecondary} mt-4`}>
