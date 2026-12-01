@@ -8,6 +8,7 @@ import {
   CardIcon,
   DumbbellIcon,
   HomeIcon,
+  NutritionIcon,
   InboxIcon,
   UserIcon,
   UsersIcon,
@@ -30,6 +31,7 @@ const linksByRole: Record<Role, NavLink[]> = {
   CLIENT: [
     { href: "/app/client", label: "Inicio", Icon: HomeIcon, exact: true },
     { href: "/app/client/entrenamiento", label: "Mi entrenamiento", short: "Entreno", Icon: DumbbellIcon },
+    { href: "/app/client/nutricion", label: "Mi nutrición", short: "Nutrición", Icon: NutritionIcon },
     { href: "/app/client/perfil", label: "Mi perfil", short: "Perfil", Icon: UserIcon },
     { href: "/app/client/billing", label: "Mi suscripción", short: "Suscripción", Icon: CardIcon },
   ],

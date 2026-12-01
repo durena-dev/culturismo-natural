@@ -2,6 +2,7 @@ import { ClientDetail } from "@/components/my-clients";
 import { TrainingPlanCard } from "@/components/training-plan-card";
 import { WorkoutHistoryCard } from "@/components/workout-history-card";
 import { MacroTargetCard } from "@/components/macro-target-card";
+import { MealPlanCard } from "@/components/meal-plan-card";
 
 export default async function CoachClientPage({
   params,
@@ -15,6 +16,7 @@ export default async function CoachClientPage({
       <WorkoutHistoryCard clientId={id} />
       {/* El coach ve la meta de su nutricionista, pero no la cambia (RF-17). */}
       <MacroTargetCard clientId={id} />
+      <MealPlanCard clientId={id} />
     </ClientDetail>
   );
 }
