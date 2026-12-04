@@ -18,6 +18,7 @@ Plataforma web de asesoría personalizada en entrenamiento y nutrición. Proyect
 - @docs/guia-instalacion.md: cómo levantar el proyecto en otro equipo (RNF-11).
 - @docs/bitacora-instalacion.md: qué se hizo en P0 a P18, la navegación y la base de datos de B a D, y los problemas resueltos.
 - @docs/pruebas-aceptacion.md: resultado de cada RF y RNF con su evidencia (P18).
+- `docs/manual-usuario.md`: manual de usuario por rol, con lo que hay que revisar en el QA.
 - @docs/guia-colaboracion.md: ramas, PR y revisión para el equipo (y `AGENTS.md` para Codex).
 - `docs/actividades/`: una ficha por actividad de P9 a P18 (una actividad = una rama = un PR), con alcance, reglas, decisiones pendientes y criterios de "listo". El `README.md` de la carpeta tiene la tabla de estado, dependencias y responsables.
 
