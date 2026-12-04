@@ -50,6 +50,14 @@ pnpm db:migrate
 
 Debe terminar con `Your database is now in sync with your schema` (o `Already in sync` si ya estaban aplicadas).
 
+Carga los catálogos de ejercicios y alimentos (se puede repetir sin duplicar):
+
+```
+pnpm db:seed
+```
+
+Debe decir que hay 30 ejercicios y 49 alimentos.
+
 Después arranca la API y la web a la vez:
 
 ```
@@ -62,7 +70,7 @@ La terminal queda ocupada mostrando los mensajes de los dos servicios. Es normal
 
 | Qué | Dirección | Resultado esperado |
 | --- | --- | --- |
-| Web | http://localhost:3000 | Página de bienvenida de Next.js |
+| Web | http://localhost:3000 | Portada de Culturismo Natural |
 | API | http://localhost:4000/health | `{"status":"ok","timestamp":"..."}` |
 | Base de datos | Puerto 5433 de tu computadora | Contenedor `culturismo_db` en estado `Up` |
 
@@ -85,7 +93,7 @@ Todas las líneas deben decir `OK` (ninguna `FALLA`). La prueba no deja datos en
 
 Para entrar a la parte privada (`/app`):
 
-1. Abre http://localhost:3000/sign-in y entra (o regístrate en `/sign-up`; en desarrollo el registro todavía es abierto).
+1. Abre http://localhost:3000/sign-in y entra. El registro es solo por invitación (`/registro`), así que la primera cuenta se crea desde el panel de Clerk (**Users → Create user**) o se usan las cuentas de prueba (ver más abajo).
 2. La primera vez, `/app` dirá "Acceso denegado" y mostrará tu **Id de Clerk** (`user_...`): todavía no tienes perfil en tu base local.
 3. Créalo con el rol que quieras probar (`CLIENT`, `COACH`, `NUTRITIONIST` o `ADMIN`):
 
@@ -94,6 +102,10 @@ pnpm dev:profile user_TuIdDeClerk ADMIN
 ```
 
 4. Recarga `/app`: te lleva al panel de ese rol. Para probar otro rol, repite el comando con otro rol.
+
+Cuentas de prueba: `pnpm dev:reset --confirmar` borra clientes y profesionales de tu base (conserva los ADMIN y los catálogos) y crea 5 cuentas `+clerk_test`: Laura y Mario (clientes), Andrés y Beatriz (coaches) y Natalia (nutricionista). Define su contraseña con `pnpm dev:password "<clave>"`.
+
+Con la API encendida, `pnpm dev:check-access` comprueba con esas cuentas que cada ruta privada rechace a quien no tiene permiso (246 comprobaciones).
 
 Para probar el registro por invitación (`/aplicar` → aprobar en `/app/admin/solicitudes` → abrir el enlace) necesitas un correo distinto al de tu cuenta. Usa un correo temporal o uno inventado con `+clerk_test` (por ejemplo `cliente+clerk_test@example.com`): en modo desarrollo Clerk acepta siempre el código `424242`. Abre el enlace en una ventana de incógnito.
 
@@ -162,6 +174,7 @@ Reglas básicas del repositorio:
 | `apps/api` | API con Express y TypeScript (puerto 4000) |
 | `apps/web` | Sitio web con Next.js y Tailwind (puerto 3000) |
 | `packages/shared` | Código compartido entre web y API (todavía vacío) |
+| `backups/` | Respaldos de la base (`pnpm db:backup`); no se sube a Git |
 | `docs/` | Requerimientos, casos de uso, modelo de datos, plan de desarrollo y esta guía |
 | `CLAUDE.md` | Contexto del proyecto para Claude Code |
 
@@ -187,7 +200,44 @@ Reglas básicas del repositorio:
 
 Si algo no aparece en esta tabla, copia el mensaje de error completo y compártelo con el grupo.
 
-## 8. Cómo validar esta guía (RNF-11)
+## 8. Respaldo y restauración de la base (RNF-13)
+
+Con el contenedor encendido (`pnpm db:up`):
+
+```
+pnpm db:backup
+```
+
+Ejecuta `pg_dump` dentro del contenedor `culturismo_db` (formato personalizado, comprimido) y deja el archivo en la carpeta `backups/` de la raíz con la fecha y la hora, por ejemplo `backups/culturismo_2026-12-03_182946.dump`. La carpeta `backups/` está en `.gitignore`: los respaldos tienen datos personales y **nunca se suben**.
+
+Para comprobar un respaldo sin tocar la base principal, restáuralo en una base aparte (el script la crea si no existe):
+
+```
+pnpm db:restore culturismo_2026-12-03_182946.dump --db culturismo_prueba
+```
+
+Debe terminar con `Listo: la base "culturismo_prueba" tiene 28 tablas`. Al terminar, bórrala:
+
+```
+docker exec culturismo_db dropdb -U culturismo culturismo_prueba
+```
+
+Para recuperar la base principal desde un respaldo (por ejemplo, después de borrar datos por error):
+
+1. Detén `pnpm dev` (`Ctrl + C`).
+2. Haz un respaldo del estado actual, por si acaso: `pnpm db:backup`.
+3. Restaura: `pnpm db:restore <archivo> --confirmar`.
+
+El script usa `pg_restore --clean --if-exists --single-transaction`: borra y vuelve a crear cada tabla del respaldo, y si algo falla no cambia nada. Lo que se haya guardado después del respaldo se pierde; por eso la base principal exige `--confirmar`. Sin él, el script se niega y explica qué haría.
+
+Notas:
+
+- El archivo se puede indicar por su nombre (se busca en `backups/`) o con una ruta.
+- Las **fotos de los check-ins** no están en la base sino en `apps/api/uploads/`. Para un respaldo completo, copia también esa carpeta.
+- El requisito pide un respaldo diario. En desarrollo basta con correr `pnpm db:backup` al terminar el día; en un servidor se programaría la misma orden (Programador de tareas de Windows o `cron`). Ese despliegue no está definido.
+- Probado el 3/12/2026: se respaldó la base local (68 KB), se restauró en una base temporal, las 28 tablas tenían la misma cantidad de filas que la original y las pruebas de restricciones (`modulo-a` a `modulo-d`) dieron `OK` sin ninguna `FALLA`.
+
+## 9. Cómo validar esta guía (RNF-11)
 
 La forma de comprobar que esta guía cumple el requisito es seguirla en un equipo limpio, o en una carpeta nueva de la misma computadora:
 
@@ -195,3 +245,5 @@ La forma de comprobar que esta guía cumple el requisito es seguirla en un equip
 2. Seguir las secciones 2 y 3 sin ayuda extra.
 3. Anotar cuántos comandos hicieron falta, si apareció algún error y cuánto tardó.
 4. Corregir esta guía con lo que no estuviera claro.
+
+Resultado del 3/12/2026 (P18): se clonó el repositorio desde GitHub en una carpeta temporal de la misma computadora. `pnpm install --frozen-lockfile`, `prisma generate`, las pruebas de tipos, el lint y la compilación terminaron sin errores en 39 segundos. La creación de la base desde cero (migraciones y `db:test`) la prueba el CI en cada PR. Falta que otra persona siga la guía en su propio equipo.

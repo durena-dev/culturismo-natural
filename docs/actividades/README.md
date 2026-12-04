@@ -41,12 +41,12 @@ Quien lidera actualiza esta tabla al asignar y al unir cada PR.
 | [P14-1](P14-1-pdf-planes.md) | PDF del plan de entrenamiento y del alimenticio | RF-22 | P9-1, P12-2 | — | Líder (con Claude Code) | Hecha |
 | [P16-1](P16-1-api-checkins.md) | API de check-ins semanales (sin fotos) | RF-23, RF-24, RF-25 | — | — | Líder (con Claude Code) | Hecha |
 | [P16-2](P16-2-web-checkins.md) | Web: check-ins del cliente y revisión del profesional | RF-23, RF-24, RF-25 | P16-1 | — | Líder (con Claude Code) | Hecha |
-| [P16-3](P16-3-fotos-checkin.md) | Fotos del check-in | RF-23 | P16-2 | — | Líder (con Claude Code) | En revisión |
+| [P16-3](P16-3-fotos-checkin.md) | Fotos del check-in | RF-23 | P16-2 | — | Líder (con Claude Code) | Hecha |
 | [P17-1](P17-1-api-mensajes.md) | API de mensajes | RF-26 | — | — | Líder (con Claude Code) | Hecha |
 | [P17-2](P17-2-web-mensajes.md) | Web: mensajes | RF-26 | P17-1 | — | Líder (con Claude Code) | Hecha |
 | [P17-3](P17-3-api-citas.md) | API de citas | RF-27, RF-28 | — | — | Líder (con Claude Code) | Hecha |
 | [P17-4](P17-4-web-citas.md) | Web: agenda de citas | RF-27, RF-28 | P17-3 | — | Líder (con Claude Code) | Hecha |
-| [P18-1](P18-1-pruebas-cierre.md) | Pruebas de aceptación y cierre | RF-01 a RF-28 | todas | — | | Pendiente |
+| [P18-1](P18-1-pruebas-cierre.md) | Pruebas de aceptación y cierre | RF-01 a RF-28 | todas | — | Líder (con Claude Code) | Hecha |
 
 ## Cómo repartir sin pisarse
 
