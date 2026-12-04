@@ -32,6 +32,8 @@
         "db:seed": "tsx --env-file=../../.env prisma/seed.ts",
         "dev:reset": "tsx --env-file=../../.env scripts/reset-test-data.ts",
         "dev:password": "tsx --env-file=../../.env scripts/set-test-passwords.ts",
-        "dev:check-access": "tsx --env-file=../../.env scripts/check-access.ts"
+        "dev:check-access": "tsx --env-file=../../.env scripts/check-access.ts",
+        "db:backup": "tsx scripts/backup-db.ts",
+        "db:restore": "tsx scripts/restore-db.ts"
     }
 }

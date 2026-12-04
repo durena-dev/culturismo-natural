@@ -187,7 +187,44 @@ Reglas básicas del repositorio:
 
 Si algo no aparece en esta tabla, copia el mensaje de error completo y compártelo con el grupo.
 
-## 8. Cómo validar esta guía (RNF-11)
+## 8. Respaldo y restauración de la base (RNF-13)
+
+Con el contenedor encendido (`pnpm db:up`):
+
+```
+pnpm db:backup
+```
+
+Ejecuta `pg_dump` dentro del contenedor `culturismo_db` (formato personalizado, comprimido) y deja el archivo en la carpeta `backups/` de la raíz con la fecha y la hora, por ejemplo `backups/culturismo_2026-12-03_182946.dump`. La carpeta `backups/` está en `.gitignore`: los respaldos tienen datos personales y **nunca se suben**.
+
+Para comprobar un respaldo sin tocar la base principal, restáuralo en una base aparte (el script la crea si no existe):
+
+```
+pnpm db:restore culturismo_2026-12-03_182946.dump --db culturismo_prueba
+```
+
+Debe terminar con `Listo: la base "culturismo_prueba" tiene 28 tablas`. Al terminar, bórrala:
+
+```
+docker exec culturismo_db dropdb -U culturismo culturismo_prueba
+```
+
+Para recuperar la base principal desde un respaldo (por ejemplo, después de borrar datos por error):
+
+1. Detén `pnpm dev` (`Ctrl + C`).
+2. Haz un respaldo del estado actual, por si acaso: `pnpm db:backup`.
+3. Restaura: `pnpm db:restore <archivo> --confirmar`.
+
+El script usa `pg_restore --clean --if-exists --single-transaction`: borra y vuelve a crear cada tabla del respaldo, y si algo falla no cambia nada. Lo que se haya guardado después del respaldo se pierde; por eso la base principal exige `--confirmar`. Sin él, el script se niega y explica qué haría.
+
+Notas:
+
+- El archivo se puede indicar por su nombre (se busca en `backups/`) o con una ruta.
+- Las **fotos de los check-ins** no están en la base sino en `apps/api/uploads/`. Para un respaldo completo, copia también esa carpeta.
+- El requisito pide un respaldo diario. En desarrollo basta con correr `pnpm db:backup` al terminar el día; en un servidor se programaría la misma orden (Programador de tareas de Windows o `cron`). Ese despliegue no está definido.
+- Probado el 3/12/2026: se respaldó la base local (68 KB), se restauró en una base temporal, las 28 tablas tenían la misma cantidad de filas que la original y las pruebas de restricciones (`modulo-a` a `modulo-d`) dieron `OK` sin ninguna `FALLA`.
+
+## 9. Cómo validar esta guía (RNF-11)
 
 La forma de comprobar que esta guía cumple el requisito es seguirla en un equipo limpio, o en una carpeta nueva de la misma computadora:
 

@@ -23,3 +23,6 @@ Thumbs.db
 
 # Fotos de los check-ins (P16-3): datos de salud, nunca se suben (RNF-05)
 apps/api/uploads/
+
+# Respaldos de la base (P18, RNF-13): datos personales, nunca se suben
+backups/
