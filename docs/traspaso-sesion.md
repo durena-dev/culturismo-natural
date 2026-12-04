@@ -12,7 +12,7 @@ Lo necesario para continuar en una sesión nueva. Leer junto con `CLAUDE.md` (es
 
 ## 2. Estado (3/12/2026)
 
-**Completado y unido a `main`, de P0 a P17, con los 28 RF funcionando.** Último merge: PR #22 (`e001043`, fotos del check-in).
+**Completado de P0 a P18, con los 28 RF funcionando y probados** (`docs/pruebas-aceptacion.md`). P18 se cerró con dos PR: #23 (corrección del desborde a 768 px en "Mis clientes") y el de `docs/p18-pruebas-cierre` (pruebas, respaldo y documentación).
 
 | Paso | Qué | PR |
 | --- | --- | --- |
@@ -24,42 +24,26 @@ Lo necesario para continuar en una sesión nueva. Leer junto con `CLAUDE.md` (es
 | P14 | PDF de los planes (pdfmake 0.2.23 en la API) | #21 |
 | P16 | Check-ins, revisión y fotos (`apps/api/uploads/`, fuera de Git) | #15, #16, #22 |
 | P17 | Mensajes (actualización cada 5 s) y citas (transiciones aprobadas) | #17 a #20 |
+| P18 | Pruebas y cierre (bitácora, sección 29) | #23 y el de `docs/p18-pruebas-cierre` |
 | — | Decisiones del 1/12/2026 (Food, cumplimiento, PDF, fotos, citas) | #9 |
 
-## 3. En curso: P18, pruebas y cierre
+## 3. Lo que queda
 
-**Rama `docs/p18-pruebas-cierre`** (sale de `main` en `e001043`). Ficha en `docs/actividades/P18-1-pruebas-cierre.md`.
+Herramientas que dejó P18:
 
-Hecho en la rama:
-
-1. **Prueba automática de acceso**: `apps/api/scripts/check-access.ts`, comando `pnpm dev:check-access`. Se corre con la API encendida. Revisa 41 rutas privadas sin sesión y con las 5 cuentas de prueba, **246 comprobaciones, todas correctas** el 1/12/2026. Está agregado en `package.json` de la raíz y de `apps/api`.
-2. **Búsqueda de secretos (RNF-03), sin hallazgos**:
-   - `.env` está ignorado; solo se versiona `.env.example`.
-   - No hay claves `sk_`, `pk_`, `whsec_` ni `ghp_` en el código ni en todo el historial.
-   - Las únicas URL con clave son ejemplos o la base de pruebas del CI: `cambiar_esta_clave` en `.env.example` y en la bitácora, y `culturismo_ci` en `ci.yml`.
-
-Falta (en este orden):
-
-3. **Respaldo y restauración (RNF-13, pregunta abierta 14)**:
-   - scripts `pnpm db:backup` (`docker exec culturismo_db pg_dump -Fc ...` a una carpeta `backups/` ignorada por Git) y `pnpm db:restore`;
-   - probar la restauración en una base temporal;
-   - documentarlo en `guia-instalacion.md`.
-4. **Instalación desde cero (RNF-11, pregunta abierta 17)**:
-   - clonar en una carpeta temporal y correr `pnpm install --frozen-lockfile`, `prisma generate`, `typecheck`, `lint` y `tsc`;
-   - la base desde cero ya la prueba el CI con `migrate deploy`;
-   - corregir la guía si falta algo.
-5. **Pantallas de 360 a 1920 px (RNF-08)**: recorrer las páginas principales de cada rol midiendo `scrollWidth`. Las de P9 a P17 ya se probaron a 360 px.
-6. **`docs/pruebas-aceptacion.md`**:
-   - una fila por RF (RF-01 a RF-28) con el caso, la cuenta, el resultado y la evidencia. La evidencia está en la bitácora: P3 a P6 en las secciones 12 a 15; P8 en la 18; P9 a P17 en la 19 a la 28;
-   - la tabla de RNF con su método de validación.
-7. Actualizar el plan, la tabla de actividades, la bitácora (sección 29), `CLAUDE.md` (preguntas abiertas 14 y 17) y este archivo. Después: PR, CI y unión.
+- `pnpm dev:check-access`: prueba de acceso de 41 rutas con las 5 cuentas (246 comprobaciones), con la API encendida.
+- `pnpm db:backup` y `pnpm db:restore <archivo> --db <base>` (o `--confirmar` para la principal): respaldo en `backups/`, fuera de Git (`guia-instalacion.md`, sección 8).
 
 **Le toca a la persona (QA manual)**:
 - probar en Chrome, Edge y Firefox (RNF-09) y en su celular real;
 - subir una foto real al check-in con el botón (la herramienta del navegador no puede elegir archivos);
 - revisar los valores de `Food` contra la tabla del INCAP (están tomados de USDA);
 - definir el precio final del plan (pregunta abierta 10);
-- dar acceso al repositorio al grupo (pregunta abierta 16).
+- dar acceso al repositorio al grupo (pregunta abierta 16) y, si se puede, que otra persona siga la guía de instalación en su equipo (pregunta abierta 17).
+
+Para un despliegue (no pedido por el curso): prueba de carga (RNF-06), HTTPS (RNF-03), programar el respaldo diario (RNF-13), servicio de archivos para las fotos y el webhook de Stripe de producción.
+
+Mejora posible anotada en P18: `Lead` y `Appointment` cambian de estado sin `updated_at` (RNF-15); haría falta una migración.
 
 ## 4. Cómo se trabaja en esta máquina
 
@@ -81,6 +65,7 @@ Falta (en este orden):
 - **Cuentas de prueba** (`pnpm dev:reset --confirmar`; el código de verificación de Clerk es `424242`):
   - Laura (`cliente.a+clerk_test@example.com`): sus profesionales son Andrés (coach, `coach.a+`) y Natalia (nutricionista, `nutri.a+`).
   - Mario (`cliente.b+`): sus profesionales son Beatriz (`coach.b+`) y Natalia.
+- **Respaldos**: `pnpm db:backup` antes de cualquier prueba que pueda dañar datos.
 - **Datos de prueba que quedaron en la base local**: Laura tiene un plan de entrenamiento ("Fuerza 2 días v2"), un entrenamiento del 1/12, meta de 2.000 kcal, plan alimenticio ("Déficit moderado"), una comida, un check-in comentado con una foto, una conversación con Andrés y una cita confirmada con Natalia (3/12, 10:30). Ninguno tiene suscripción.
 
 ## 5. Entregas del curso

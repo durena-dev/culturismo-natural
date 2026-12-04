@@ -24,7 +24,9 @@ Máquina de trabajo: Windows, PowerShell, Visual Studio Code. Ruta del proyecto:
 | Base de datos de los módulos B, C y D (27 tablas) | Listo | Migraciones 2 a 4 aplicadas; `pnpm db:test` con A, B, C y D todo OK (sección 17) |
 | Perfil del cliente y "Mis clientes" (P8) | Listo | Perfil de Laura guardado (165,00 cm y 62,50 kg); migración 5 aplicada; `pnpm db:test` 88/88 OK (sección 18) |
 | Plan de entrenamiento (P9) | Listo | 17 casos contra la API; el coach arma y reemplaza planes y el cliente los ve, probado en el navegador con las cuentas de prueba (sección 19) |
-| Prueba en equipo limpio (RNF-11) | **Por verificar** | Falta clonar en otra carpeta o con otra persona |
+| De P10 a P17 (28 RF) | Listo | Pruebas contra la API y en el navegador de las secciones 20 a 28 |
+| Pruebas y cierre (P18) | Listo | `pnpm dev:check-access` con 246 comprobaciones, respaldo restaurado, clon limpio y pantallas de 360 a 1920 px (sección 29); `docs/pruebas-aceptacion.md` |
+| Prueba en equipo limpio (RNF-11) | Listo en otra carpeta | Clon desde GitHub en una carpeta temporal: instalación, tipos, lint y compilación sin errores en 39 s (sección 29.4). Falta que otra persona lo haga en su equipo |
 | `packages/shared` | Pendiente | Carpeta creada pero vacía; se llena cuando haya código compartido |
 
 ## 1. Verificación de herramientas (P0)
@@ -1236,3 +1238,64 @@ El historial de check-ins (cliente y profesional) trae ahora `photos` (id, ángu
   - La herramienta del navegador no puede elegir un archivo del disco, así que esa parte del botón se probó con una imagen generada en la página.
 - Laura conserva esa foto de prueba, que queda en `apps/api/uploads/` (fuera de Git).
 
+## 29. Pruebas y cierre (P18, actividad P18-1, 1 a 3/12/2026)
+
+Resumen por RF y RNF en `docs/pruebas-aceptacion.md`.
+
+### 29.1 Prueba automática de acceso (RF-06, RNF-01, RNF-02)
+
+`apps/api/scripts/check-access.ts`, comando `pnpm dev:check-access` (con la API encendida). Recorre 41 rutas privadas sin sesión y con las 5 cuentas de prueba:
+
+- sin sesión, toda ruta privada responde 401;
+- quien no tiene permiso recibe 403 (nunca 2xx ni 400: no llega a validar los datos);
+- quien sí tiene permiso no recibe 401 ni 403.
+
+No cambia datos: las escrituras van con cuerpo vacío. Resultado del 1/12/2026: **246 comprobaciones, todas correctas**.
+
+### 29.2 Búsqueda de secretos (RNF-03)
+
+Sin hallazgos:
+
+- `.env` está ignorado; solo se versiona `.env.example`.
+- No hay claves `sk_`, `pk_`, `whsec_` ni `ghp_` en el código ni en el historial de Git (`git log -p --all`).
+- Las únicas URL con clave son ejemplos (`cambiar_esta_clave`) o la base temporal del CI (`culturismo_ci`).
+
+### 29.3 Respaldo y restauración (RNF-13, pregunta abierta 14)
+
+- `pnpm db:backup` (`apps/api/scripts/backup-db.ts`): `pg_dump -Fc` dentro del contenedor y `docker cp` a `backups/culturismo_<fecha>_<hora>.dump`. Se usa `docker cp` y no una redirección de la consola porque PowerShell daña los archivos binarios.
+- `pnpm db:restore <archivo> --db <base>` (`apps/api/scripts/restore-db.ts`): crea la base si no existe y ejecuta `pg_restore --clean --if-exists --no-owner --single-transaction`. Sobre la base principal exige `--confirmar`.
+- `backups/` está en `.gitignore`.
+- Prueba: respaldo de 68 KB; restaurado dos veces en `culturismo_prueba_restore` (la segunda sobre la primera, para probar `--clean`); las 28 tablas con la misma cantidad de filas que la original; las pruebas SQL de A a D sobre la copia sin ninguna `FALLA`; luego se borró la copia.
+- Se encontró y corrigió un error del propio script: sin `--db`, tomaba el primer argumento como nombre de la base.
+- Documentado en `guia-instalacion.md`, sección 8. Queda para el despliegue programar el respaldo diario.
+
+### 29.4 Instalación desde cero (RNF-11, pregunta abierta 17)
+
+Clon de la rama desde GitHub en una carpeta temporal, con los mismos pasos del CI:
+
+| Paso | Resultado |
+| --- | --- |
+| `pnpm install --frozen-lockfile` | 14,8 s, sin pedir `approve-builds` |
+| `prisma generate` | Correcto |
+| `typecheck` de la API | Sin errores |
+| `lint` de la web | Sin errores |
+| `tsc --noEmit` de la web | Sin errores |
+| `build` de la API | Sin errores |
+
+Total: 39 s. La base desde cero (las 5 migraciones con `migrate deploy` y `db:test`) la prueba el CI en cada PR. No se levantó un segundo contenedor porque usaría el mismo nombre (`culturismo_db`) y el mismo puerto.
+
+En la guía se corrigió lo que había quedado viejo: `/sign-up` ya no registra, la web no muestra la página de bienvenida de Next.js, faltaba `pnpm db:seed` y faltaban los comandos de respaldo y la prueba de acceso.
+
+### 29.5 Pantallas de 360 a 1920 px (RNF-08)
+
+Se cargó cada pantalla en un marco de 360, 768, 1280 y 1920 px de ancho con la sesión de cada rol (entrada con `signInTokens`) y se midió el `scrollWidth` del documento: 34 pantallas, 136 mediciones (detalle en `pruebas-aceptacion.md`, sección 4). Para el administrador se creó un ADMIN de prueba (`admin.prueba+clerk_test`), que se borró al terminar; la cuenta ADMIN de quien lidera no se usó.
+
+**Error encontrado:** a 768 px, "Mis clientes" del coach y de la nutricionista estiraba la página a 940 px. La causa era el texto `sr-only` del encabezado de la última columna: es `position: absolute` y el contenedor con `overflow-x-auto` no era `relative`, así que no lo recortaba. Corrección en su propio PR (#23, rama `fix/p18-tabla-clientes-768`): `relative` en el contenedor. Medido de nuevo: 768 px exactos a 768, 1024 y 1280.
+
+### 29.6 Pendiente (QA manual de quien lidera)
+
+- Chrome, Edge y Firefox (RNF-09) y un celular real.
+- Subir una foto real al check-in con el botón.
+- Revisar los valores de `Food` contra la tabla del INCAP (están tomados de USDA).
+- Precio final del plan (pregunta abierta 10) y acceso al repositorio para el grupo (pregunta abierta 16).
+- RNF-06 (carga) y la programación del respaldo diario quedan para cuando exista un entorno de demostración.

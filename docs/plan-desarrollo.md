@@ -104,7 +104,7 @@ De P9 a P18, cada paso está dividido en actividades de un PR cada una en `docs/
 
 **P13. Comidas y cumplimiento.** **Completado** (1/12/2026; actividades P13-1 y P13-2). Registro de comidas del cliente; consulta con totales por día y porcentaje de cumplimiento (consulta o vista `DailyMacroSummary`). *Cubre:* RF-20, RF-21. *Listo cuando:* los totales coinciden con la suma de los registros del día.
 
-**P14. PDF de planes.** **Completado** (1/12/2026; actividad P14-1, con `pdfmake` en la API). Generar el PDF del plan de entrenamiento y del alimenticio. La librería (`pdfmake` o `@react-pdf/renderer`) está por decidir. *Cubre:* RF-22.
+**P14. PDF de planes.** **Completado** (1/12/2026; actividad P14-1, con `pdfmake` en la API). Generar el PDF del plan de entrenamiento y del alimenticio. *Cubre:* RF-22.
 
 **P15. Base de datos del Módulo D.** `WeeklyCheckIn`, `CheckInPhoto`, `CheckInComment`, `Conversation`, `Message`, `Appointment`; migración 4. Decidir dónde se guardan las fotos (la BD solo guarda la referencia).
 
@@ -112,16 +112,15 @@ De P9 a P18, cada paso está dividido en actividades de un PR cada una en `docs/
 
 **P17. Mensajes y citas.** **Completado** (1/12/2026; actividades P17-1 a P17-4). Conversación cliente–profesional con indicador de visto; agenda de citas con fecha futura y cambio de estado con transiciones válidas. *Cubre:* RF-26, RF-27, RF-28.
 
-**P18. Pruebas, correcciones y cierre.** Recorrer los criterios de aceptación de los 28 RF y los métodos de validación de los RNF: acceso sin sesión y entre roles (RNF-01, RNF-02), revisión de secretos (RNF-03), carga básica (RNF-06), `/health` (RNF-07), pantallas entre 360 y 1920 px (RNF-08), navegadores (RNF-09), respaldo y restauración (RNF-13). Preparar la presentación final.
+**P18. Pruebas, correcciones y cierre.** **Completado** (3/12/2026; actividad P18-1). Resultado en `docs/pruebas-aceptacion.md`: los 28 RF pasan; RNF-06 (carga) y RNF-09 (navegadores) quedan para la prueba manual y el entorno de demostración. Se agregaron `pnpm dev:check-access`, `pnpm db:backup` y `pnpm db:restore`, y se corrigió un desborde a 768 px (PR #23). Recorrer los criterios de aceptación de los 28 RF y los métodos de validación de los RNF: acceso sin sesión y entre roles (RNF-01, RNF-02), revisión de secretos (RNF-03), carga básica (RNF-06), `/health` (RNF-07), pantallas entre 360 y 1920 px (RNF-08), navegadores (RNF-09), respaldo y restauración (RNF-13). Preparar la presentación final.
 
 ## 5. Pendientes que bloquean pasos
 
 | Bloquea | Pendiente |
 | --- | --- |
-| P1 | Nombre del repo decidido (`culturismo-natural`). Pendiente: dar acceso al resto del grupo en GitHub (Settings, Collaborators) y probar `@docs/guia-instalacion.md` en un equipo limpio (RNF-11). |
+| P1 | Nombre del repo decidido (`culturismo-natural`). Pendiente: dar acceso al resto del grupo en GitHub (Settings, Collaborators). La guía de instalación se probó en una carpeta limpia en P18 (RNF-11); falta que otra persona la siga en su equipo. |
 | Despliegue | Definir cómo se crea el primer usuario `ADMIN` en producción (en desarrollo se usa `pnpm dev:profile`). |
 | P4 (contenido) | Textos comerciales de `/` y `/servicios` y el aviso de privacidad de la Ley 8968 (RNF-05): hoy son provisionales. |
 | Presentación | Poner el precio y la moneda definitivos del plan (hoy 25 USD provisional): editar o crear el precio en Stripe y correr `pnpm dev:plan <price_id>`. |
-| P14 | Elegir `pdfmake` o `@react-pdf/renderer`. |
 | P15 | Elegir dónde se guardan las fotos de los check-ins. |
 | Todas | Confirmar fechas de entrega con el profesor. |
