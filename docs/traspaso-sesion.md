@@ -1,71 +1,88 @@
-# Traspaso de sesión (8 de noviembre de 2026)
+# Traspaso de sesión (3 de diciembre de 2026)
 
-Resumen de lo que hay que recordar para continuar en una sesión nueva. Leer junto con `CLAUDE.md`.
+Lo necesario para continuar en una sesión nueva. Leer junto con `CLAUDE.md` (estado general y reglas), `docs/actividades/README.md` (tabla de actividades) y `docs/bitacora-instalacion.md` (detalle de cada paso, secciones 18 a 28).
 
 ## 1. Forma de trabajar (acordada)
 
-- Quien programa lidera el proyecto y **decide**: lo que aprueba queda decidido, no "pendiente del equipo".
-- Viene de .NET y SQL Server: explicar con analogías de .NET y SQL Server, en español.
-- Un paso a la vez. Dar comandos exactos y esperar la salida que pega. Commit solo cuando lo pide y **sin push**.
-- Antes de generar entregables (Word, PowerPoint), mostrar el contenido para su visto bueno.
+- **Quien lidera decide**: lo que aprueba queda decidido.
+- **Desde el 26/11/2026, modo autónomo**: Claude hace cada actividad completa sin esperar aprobación del plan. Eso incluye código, prueba contra la API con sesiones reales, prueba en el navegador (computadora y 360 px) y documentación. Después abre el PR, espera el CI en verde y lo une. La persona hace QA y gestión, y revisa todo al final.
+- **Una actividad = una rama = un PR** (`docs/actividades/`). La rama se crea desde `main` actualizado. Mientras corre el CI se puede empezar la siguiente en una rama encima, y luego unir `main` en ella.
+- **Decisiones**: las propuestas que no cambian el alcance se aplican y se anotan. Las que bloquean se le preguntan juntas.
+- **No inventar requisitos.** Los textos de la interfaz y la documentación van en español.
 
-## 2. Estado del código
+## 2. Estado (3/12/2026)
 
-**Commits en `main` (sin push desde P4):** P4 `9b2fd5f`, P5 `ff7607f`, P6 `dec059e`, navegación `be96e2e`.
+**Completado y unido a `main`, de P0 a P17, con los 28 RF funcionando.** Último merge: PR #22 (`e001043`, fotos del check-in).
 
-**Completado:** P0 a P6 (RF-01 a RF-10) y la navegación de `/app` (menú por rol en `app-nav.tsx`, ruta con "Volver" en `breadcrumbs.tsx`). Detalle en `docs/bitacora-instalacion.md` (secciones 11 a 16).
-
-**Hecho (8/11/2026): las 27 tablas existen en la base real.** Se adelantó la parte de base de datos de P7, P11 y P15 (decidido el 7/11/2026 para que pgAdmin muestre el modelo completo en la entrega 2), una migración por módulo:
-
-| Módulo | Migración | Prueba |
+| Paso | Qué | PR |
 | --- | --- | --- |
-| B (7 tablas) | `20261108022351_modulo_b` aplicada | `pnpm db:test:b` 20/20 OK |
-| C (7 tablas + enum `MealType`) | `20261108023426_modulo_c` aplicada | `pnpm db:test:c` 21/21 OK |
-| D (6 tablas + 3 enums) | `20261108024428_modulo_d` aplicada | `pnpm db:test:d` 20/20 OK |
+| P9 | Plan de entrenamiento (coach arma, cliente ve) | #3, #4, #5 |
+| P10 | Registro e historial de entrenamientos | #6, #7 |
+| P11 | Catálogo `Food` (49 alimentos, valores USDA) | #10 |
+| P12 | Metas de macros y plan alimenticio | #8, #11, #12 |
+| P13 | Comidas y cumplimiento | #13, #14 |
+| P14 | PDF de los planes (pdfmake 0.2.23 en la API) | #21 |
+| P16 | Check-ins, revisión y fotos (`apps/api/uploads/`, fuera de Git) | #15, #16, #22 |
+| P17 | Mensajes (actualización cada 5 s) y citas (transiciones aprobadas) | #17 a #20 |
+| — | Decisiones del 1/12/2026 (Food, cumplimiento, PDF, fotos, citas) | #9 |
 
-`pnpm db:test` corre A, B, C y D (A 27/27). Reglas a mano: índices únicos filtrados de un solo plan activo (`TrainingPlan`) y de una meta y un plan alimenticio vigentes (`MacroTarget`, `MealPlan`); CHECK de rangos en `ClientProfile`, `TrainingExercise`, `WorkoutLogSet`, `MacroTarget`, `Food`, `MealPlanDay`, `MealPlanItem`, `MealLog`, `WeeklyCheckIn` (incluido `week_start` en lunes) y `Appointment` (`duration_minutes > 0`).
+## 3. En curso: P18, pruebas y cierre
 
-Documentación actualizada: `modelo-datos.md` (27 tablas creadas, CHECK de lunes, `submitted_at` con `now()`), `plan-desarrollo.md` (P7, P11 y P15 con la base hecha), `bitacora-instalacion.md` (sección 17) y `CLAUDE.md`.
+**Rama `docs/p18-pruebas-cierre`** (sale de `main` en `e001043`). Ficha en `docs/actividades/P18-1-pruebas-cierre.md`.
 
-**Pendientes de esos pasos:** carga inicial de `Exercise` (P7) y `Food` (P11); dónde se guardan las fotos de los check-ins (P15). **Siguiente paso de desarrollo: P8**, después de la entrega 2.
+Hecho en la rama:
 
-**Commit:** ver el estado de `git log`; el de los módulos B a D se pide con aprobación y **sin push**.
+1. **Prueba automática de acceso**: `apps/api/scripts/check-access.ts`, comando `pnpm dev:check-access`. Se corre con la API encendida. Revisa 41 rutas privadas sin sesión y con las 5 cuentas de prueba, **246 comprobaciones, todas correctas** el 1/12/2026. Está agregado en `package.json` de la raíz y de `apps/api`.
+2. **Búsqueda de secretos (RNF-03), sin hallazgos**:
+   - `.env` está ignorado; solo se versiona `.env.example`.
+   - No hay claves `sk_`, `pk_`, `whsec_` ni `ghp_` en el código ni en todo el historial.
+   - Las únicas URL con clave son ejemplos o la base de pruebas del CI: `cambiar_esta_clave` en `.env.example` y en la bitácora, y `culturismo_ci` en `ci.yml`.
 
-## 3. Herramientas y cuentas
+Falta (en este orden):
 
-- **pgAdmin 4** instalado y conectado: host `localhost`, puerto **5433**, base `culturismo`, usuario `culturismo`. Diagrama: clic derecho en la base → **ERD For Database**.
-- **Stripe** (sandbox): plan "Plan mensual", 25 USD/mes, `price_1UTWVoIPzpp5A3CxtLLXwEiC`. Stripe CLI en `C:\Tools\stripe` (`stripe listen ...`, ver `CLAUDE.md`). Tarjeta de prueba `4242 4242 4242 4242`.
-- **Cuentas de prueba:** usar correos `+clerk_test` (código siempre `424242`). Profesionales: "¿Olvidaste tu contraseña?" en `/sign-in`. Desde el 19/11/2026 (`pnpm dev:reset --confirmar`, que deja solo las cuentas ADMIN): coaches Andrés (`coach.a+clerk_test@example.com`) y Beatriz (`coach.b+...`), nutricionista Natalia (`nutri.a+...`), clientes Laura (`cliente.a+...`, con Andrés y Natalia) y Mario (`cliente.b+...`, con Beatriz y Natalia), sin suscripción. Todas entran con "¿Olvidaste tu contraseña?".
+3. **Respaldo y restauración (RNF-13, pregunta abierta 14)**:
+   - scripts `pnpm db:backup` (`docker exec culturismo_db pg_dump -Fc ...` a una carpeta `backups/` ignorada por Git) y `pnpm db:restore`;
+   - probar la restauración en una base temporal;
+   - documentarlo en `guia-instalacion.md`.
+4. **Instalación desde cero (RNF-11, pregunta abierta 17)**:
+   - clonar en una carpeta temporal y correr `pnpm install --frozen-lockfile`, `prisma generate`, `typecheck`, `lint` y `tsc`;
+   - la base desde cero ya la prueba el CI con `migrate deploy`;
+   - corregir la guía si falta algo.
+5. **Pantallas de 360 a 1920 px (RNF-08)**: recorrer las páginas principales de cada rol midiendo `scrollWidth`. Las de P9 a P17 ya se probaron a 360 px.
+6. **`docs/pruebas-aceptacion.md`**:
+   - una fila por RF (RF-01 a RF-28) con el caso, la cuenta, el resultado y la evidencia. La evidencia está en la bitácora: P3 a P6 en las secciones 12 a 15; P8 en la 18; P9 a P17 en la 19 a la 28;
+   - la tabla de RNF con su método de validación.
+7. Actualizar el plan, la tabla de actividades, la bitácora (sección 29), `CLAUDE.md` (preguntas abiertas 14 y 17) y este archivo. Después: PR, CI y unión.
 
-## 4. Entrega 2 del curso (fecha: 11 de noviembre de 2026)
+**Le toca a la persona (QA manual)**:
+- probar en Chrome, Edge y Firefox (RNF-09) y en su celular real;
+- subir una foto real al check-in con el botón (la herramienta del navegador no puede elegir archivos);
+- revisar los valores de `Food` contra la tabla del INCAP (están tomados de USDA);
+- definir el precio final del plan (pregunta abierta 10);
+- dar acceso al repositorio al grupo (pregunta abierta 16).
 
-**Rúbrica:** APA e índice con la entrega 1 incluida (0.5), casos de uso modificados (1.5), **diseño de BD con imagen, diccionario de datos y procesos (3.5)**, propuesta de diseño del aplicativo (2), presentación de 6 diapositivas o más (2), responder preguntas (0.5).
+## 4. Cómo se trabaja en esta máquina
 
-**Comentarios del profesor sobre la entrega 1:** incluir el plan nutricional (Módulo C) y tener en cuenta el uso en celular. Quiere enfocarse en el **diagrama de BD y el flujo relacional**, y en **las vistas**.
+- **Servicios**: Docker Desktop encendido, `pnpm db:up` y `pnpm dev`. La API corre en `localhost:4000` y la web en `localhost:3000`.
+- **GitHub CLI**: `C:\Program Files\GitHub CLI\gh.exe`, que no está en el PATH del shell. A `gh` hay que pasarle `</dev/null`; si no, a veces se queda esperando.
+  - **Unir**: revisar `gh pr checks <n>` y, si está en verde, `gh pr merge <n> --merge --delete-branch`.
+  - **Push, pull y fetch**: el Git Credential Manager se cuelga, así que se usa `gh` como ayudante solo en el comando:
+    ```
+    git -c credential.helper= -c "credential.helper=!'/c/Program Files/GitHub CLI/gh.exe' auth git-credential" push -u origin <rama>
+    ```
+  - **Cuerpo del PR**: escribirlo con la herramienta de archivos y pasarlo con `--body-file`.
+- **El repositorio no tiene auto-merge.** El ruleset de `main` no se aplica en un repo privado gratuito.
+- **`.env` y `.env.example` no se pueden leer** desde la sesión (permisos), así que las variables nuevas se evitan.
+- **Probar la API con sesiones reales**: un script temporal en `apps/api/scripts/__tmp-*.ts` con `clerkClient.sessions.createSession({ userId })` y `getToken`. Al final revoca las sesiones y borra lo que creó. Se corre con `npx tsx --env-file=../../.env scripts/<archivo>.ts` desde `apps/api`.
+- **Entrar al navegador sin contraseña**:
+  - `clerkClient.signInTokens.createSignInToken({ userId, expiresInSeconds })` y abrir `http://localhost:3000/sign-in?__clerk_ticket=<token>`;
+  - antes, cerrar la sesión anterior con `window.Clerk.signOut({ redirectUrl: '/' })` y comprobar que `window.Clerk.user` quedó vacío (a veces hay que repetirlo).
+- **Suscripción de prueba**: para registrar, el cliente necesita una `Subscription` ACTIVE. En las pruebas se crea con `stripeCustomerId: "cus_prueba_..."` y se borra al final.
+- **Cuentas de prueba** (`pnpm dev:reset --confirmar`; el código de verificación de Clerk es `424242`):
+  - Laura (`cliente.a+clerk_test@example.com`): sus profesionales son Andrés (coach, `coach.a+`) y Natalia (nutricionista, `nutri.a+`).
+  - Mario (`cliente.b+`): sus profesionales son Beatriz (`coach.b+`) y Natalia.
+- **Datos de prueba que quedaron en la base local**: Laura tiene un plan de entrenamiento ("Fuerza 2 días v2"), un entrenamiento del 1/12, meta de 2.000 kcal, plan alimenticio ("Déficit moderado"), una comida, un check-in comentado con una foto, una conversación con Andrés y una cita confirmada con Natalia (3/12, 10:30). Ninguno tiene suscripción.
 
-**Material listo:**
+## 5. Entregas del curso
 
-| Pieza | Dónde | Estado |
-| --- | --- | --- |
-| Word y PowerPoint de la entrega 1 | `entregas/*Parte 1.docx` y `*.pptx` | Base para la versión 2.0 (conservar su formato) |
-| Borrador del contenido | `entregas/borrador-entrega-2.md` | **Texto aprobado.** Pendientes: fecha de portada, si declarar RF-11 a RF-16 en la etapa 3, si especificar los 28 casos de uso completos |
-| Rediseño visual (7 pantallas + flujo relacional) | Lienzo de diseño: https://claude.ai/artifact/Xx8kBg7qt9kcHVp8q3DW8f | **Le gustó.** Landing (computadora y celular), cliente (inicio, entreno, nutrición), coach, admin y "Flujo relacional del cliente". Fuentes: Barlow Condensed (títulos) e Inter (texto) |
-| Diagramas ER generados | `entregas/img/bd-general.png` y `bd-modulo-a..d.png` (scripts en `entregas/herramientas/`) | Hechos; alternativa a pgAdmin |
-| Modelo en DBML | `entregas/bd/culturismo-natural.dbml` | Para dbdiagram.io (el acomodo automático es el primer ícono de la barra inferior; "Snowflake") |
-| Diagrama desde la base real | pgAdmin, ERD Tool | **Preferido** cuando estén las 27 tablas |
-
-**Pasos que faltan para la entrega:**
-
-1. ~~Terminar el Módulo D (sección 2).~~ Hecho el 8/11/2026.
-2. Exportar el diagrama completo desde pgAdmin (y por módulo si se ve mejor).
-3. Generar el **Word v2.0** a partir del de la entrega 1: portada, índice automático, secciones actualizadas, casos de uso con tabla de cambios, capítulo de **diseño de BD** (diagramas, diccionario de las 27 tablas, reglas de integridad, tabla de procesos y flujo relacional), **propuesta de diseño** (capturas del lienzo, en computadora y celular), avance del desarrollo y referencias APA nuevas. El enlace del repositorio del Word 1 apunta al del compañero: cambiarlo por `https://github.com/durena-dev/culturismo-natural`.
-4. Generar el **PowerPoint** (unas 13 diapositivas, mismo diseño que el de la entrega 1; contenido en el borrador, sección 5).
-5. Guion de la demostración en vivo y guía de preguntas probables con respuestas (para quien expone; no se entrega).
-
-**Después de la entrega:** aplicar el rediseño del lienzo a la aplicación real.
-
-## 5. Otras notas
-
-- Prisma: si `pnpm dev` está corriendo, detenerlo antes de `pnpm db:migrate` (en Windows puede bloquear la regeneración del cliente).
-- No editar `schema.prisma` para un módulo nuevo mientras haya una migración generada sin aplicar: `migrate dev` mezclaría los cambios.
-- `.env` y `.env.example` no se pueden leer desde la sesión (permisos); quien programa los edita a mano.
+Los archivos de las entregas están en `entregas/` y no se versionan. La entrega 3 cubre RF-17 a RF-28 y el cierre. Las fechas no están confirmadas por el profesor (pregunta abierta 6).
