@@ -88,8 +88,10 @@ export async function MyClients({ basePath }: { basePath: string }) {
             ))}
           </ul>
 
-          {/* Computadora: tabla */}
-          <div className="mt-6 hidden overflow-x-auto rounded-xl border border-neutral-200 bg-white shadow-sm md:block">
+          {/* Computadora: tabla. "relative" encierra el texto sr-only (position: absolute) de la
+              última columna dentro del desplazamiento; sin él, a 768 px la página entera se
+              desplazaba de lado (P18, RNF-08). */}
+          <div className="relative mt-6 hidden overflow-x-auto rounded-xl border border-neutral-200 bg-white shadow-sm md:block">
             <table className="w-full text-left">
               <thead className="bg-primary-50 text-primary-700">
                 <tr>
