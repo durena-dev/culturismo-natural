@@ -7,6 +7,7 @@ import {
   NutritionIcon,
   ProgressIcon,
 } from "@/components/icons";
+import { CheckInScene, PlateScene, RestScene } from "@/components/illustrations";
 
 // RF-01: página de inicio, con el diseño del lienzo (Main y LandingMovil).
 // TEXTO PROVISIONAL: el contenido comercial no está definido. El precio es el del plan provisional
@@ -41,6 +42,32 @@ const weekPreview = [
   { Icon: NutritionIcon, text: "Tus metas de calorías y macros" },
   { Icon: ProgressIcon, text: "Tu check-in semanal y tu progreso" },
   { Icon: MessageIcon, text: "Mensajes con tu coach y tu nutricionista" },
+];
+
+// Novedades y consejos (P19). TEXTO PROVISIONAL: contenido general, sin base de datos; lo
+// cambia el equipo editando esta lista.
+const news = [
+  {
+    Scene: PlateScene,
+    tag: "Nutrición",
+    title: "Arma tu plato en tres partes",
+    summary: "Una forma simple de acercarte a tu meta sin pesar todo.",
+    body: "Llena la mitad del plato con verduras, una cuarta parte con una fuente de proteína y la otra cuarta parte con carbohidratos. Tu nutricionista ajusta las cantidades exactas en tu plan.",
+  },
+  {
+    Scene: RestScene,
+    tag: "Recuperación",
+    title: "Dormir también es entrenar",
+    summary: "El músculo se recupera mientras descansas.",
+    body: "Dormir poco afecta tu fuerza, tu apetito y tu ánimo. Por eso el check-in semanal te pregunta cuántas horas duermes: si baja tu descanso, tu coach puede ajustar el volumen de la semana.",
+  },
+  {
+    Scene: CheckInScene,
+    tag: "Novedad",
+    title: "Ahora tu check-in acepta fotos",
+    summary: "Sube hasta tres fotos por semana: frente, lado y espalda.",
+    body: "Las fotos muestran cambios que la báscula no ve. Solo las ven tu coach y tu nutricionista, y puedes borrarlas cuando quieras.",
+  },
 ];
 
 const faqs = [
@@ -164,6 +191,30 @@ export default function HomePage() {
           <Link href="/aplicar" className={`${ui.btnAccent} min-h-12 text-[17px]`}>
             Quiero aplicar
           </Link>
+        </div>
+      </section>
+
+      {/* Novedades y consejos */}
+      <section id="novedades" className="mx-auto max-w-6xl scroll-mt-4 px-4 py-14 md:py-20">
+        <p className={eyebrow}>Novedades y consejos</p>
+        <h2 className={`${sectionTitle} mb-8 mt-2 md:mb-10`}>Para entrenar mejor</h2>
+        <div className="grid gap-5 md:grid-cols-3">
+          {news.map(({ Scene, tag, title, summary, body }) => (
+            <article key={title} className="flex flex-col overflow-hidden rounded-xl border border-neutral-200 bg-white">
+              <Scene className="aspect-[8/5] w-full" />
+              <div className="flex flex-1 flex-col gap-2 p-5">
+                <span className="self-start rounded-full bg-primary-50 px-3 py-1 text-xs font-bold uppercase tracking-wide text-primary-700">
+                  {tag}
+                </span>
+                <h3 className="text-lg font-bold text-primary-700 md:text-xl">{title}</h3>
+                <p className="text-neutral-600">{summary}</p>
+                <details className="mt-auto pt-2">
+                  <summary className="cursor-pointer font-semibold text-primary-600 hover:text-primary-700">Leer más</summary>
+                  <p className="mt-2 leading-relaxed text-neutral-600">{body}</p>
+                </details>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
 

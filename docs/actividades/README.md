@@ -47,6 +47,7 @@ Quien lidera actualiza esta tabla al asignar y al unir cada PR.
 | [P17-3](P17-3-api-citas.md) | API de citas | RF-27, RF-28 | — | — | Líder (con Claude Code) | Hecha |
 | [P17-4](P17-4-web-citas.md) | Web: agenda de citas | RF-27, RF-28 | P17-3 | — | Líder (con Claude Code) | Hecha |
 | [P18-1](P18-1-pruebas-cierre.md) | Pruebas de aceptación y cierre | RF-01 a RF-28 | todas | — | Líder (con Claude Code) | Hecha |
+| [P19-1](P19-1-contenido-publico.md) | Contenido gráfico de las páginas públicas (rúbrica final) | RF-01 | P18-1 | — | Líder (con Claude Code) | Hecha |
 
 ## Cómo repartir sin pisarse
 

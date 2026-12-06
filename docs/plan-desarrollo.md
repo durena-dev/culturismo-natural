@@ -63,6 +63,7 @@ Estado actual (15/10/2026):
 | P16 | Check-ins semanales | RF-23, RF-24, RF-25 | RNF-02, RNF-05 | 3 |
 | P17 | Mensajes y citas | RF-26, RF-27, RF-28 | RNF-02 | 3 |
 | P18 | Pruebas, correcciones y cierre | RF-01 a RF-28 (verificación) | RNF-06 a RNF-09, RNF-13 | 3 |
+| P19 | Contenido gráfico para la rúbrica final (logo, banner, galería, novedades, redes) | RF-01 (contenido) | RNF-08 | 3 |
 
 ## 4. Detalle de cada paso
 
@@ -113,6 +114,8 @@ De P9 a P18, cada paso está dividido en actividades de un PR cada una en `docs/
 **P17. Mensajes y citas.** **Completado** (1/12/2026; actividades P17-1 a P17-4). Conversación cliente–profesional con indicador de visto; agenda de citas con fecha futura y cambio de estado con transiciones válidas. *Cubre:* RF-26, RF-27, RF-28.
 
 **P18. Pruebas, correcciones y cierre.** **Completado** (3/12/2026; actividad P18-1). Resultado en `docs/pruebas-aceptacion.md`: los 28 RF pasan; RNF-06 (carga) y RNF-09 (navegadores) quedan para la prueba manual y el entorno de demostración. Se agregaron `pnpm dev:check-access`, `pnpm db:backup` y `pnpm db:restore`, y se corrigió un desborde a 768 px (PR #23). Recorrer los criterios de aceptación de los 28 RF y los métodos de validación de los RNF: acceso sin sesión y entre roles (RNF-01, RNF-02), revisión de secretos (RNF-03), carga básica (RNF-06), `/health` (RNF-07), pantallas entre 360 y 1920 px (RNF-08), navegadores (RNF-09), respaldo y restauración (RNF-13). Preparar la presentación final.
+
+**P19. Contenido gráfico para la rúbrica final.** **Completado** (5/12/2026; actividad P19-1). Agregado después del cierre para cubrir los criterios sencillos de la rúbrica de la entrega final sin cambiar los RF ni el stack: logo original, banner y galería de ilustraciones en `/servicios`, novedades en la portada y enlaces a redes (provisionales). Lo que cambiaría el alcance (correos, jQuery o Bootstrap, carro, video) se consultó al profesor (CLAUDE.md, preguntas 28 a 31).
 
 ## 5. Pendientes que bloquean pasos
 

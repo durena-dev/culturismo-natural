@@ -264,7 +264,7 @@ Se hará en un paso aparte y pequeño, con su propio commit:
 
 1. **Modo oscuro.** Aplicado en P4: solo modo claro (se quitó el cambio automático a oscuro de la plantilla). El modo oscuro se decide más adelante.
 2. **Fuente.** Resuelto en noviembre de 2026: Barlow Condensed para títulos e Inter para el texto (sección 6). En P4 se usaba Geist.
-3. **Logo y nombre visual.** No existe todavía; la vista previa usa solo texto.
+3. **Logo y nombre visual.** Resuelto en P19 (5/12/2026): hexágono `primary-600` con borde `primary-400`, mancuerna blanca y hoja `accent-500` (`components/logo.tsx`, y `app/icon.svg` para la pestaña). El nombre va en Barlow Condensed, en mayúsculas. Las ilustraciones de la galería y de las novedades (`components/illustrations.tsx`) usan solo colores de esta paleta.
 4. **Alto contraste.** Esta guía cumple AA. Un modo de alto contraste (AAA) queda fuera del alcance actual.
 5. **Íconos.** No se eligió librería. Propuesta: una librería de íconos compatible con React que se agregue cuando haga falta, siempre acompañando al texto.
 6. **Imágenes de ejercicios y de comida.** No se definió cómo se mostrarán (depende de las decisiones de catálogos en `modelo-datos.md`).
