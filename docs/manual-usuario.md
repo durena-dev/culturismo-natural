@@ -44,8 +44,11 @@ Consejos:
 
 ### 2.1 Conocer el servicio (RF-01)
 
-- **Portada** (`/`): presentación del servicio y botón para aplicar.
-- **Servicios** (`/servicios`): qué incluye la asesoría y el plan.
+- **Portada** (`/`): presentación del servicio, novedades y consejos (con "Leer más") y botón para aplicar.
+- **Servicios** (`/servicios`): qué incluye la asesoría, una galería de ilustraciones y el plan. Toca una imagen para verla en grande; cambia con **Anterior** y **Siguiente** o con las flechas del teclado, y cierra con **Cerrar** o Esc.
+- **Pie de página:** enlaces a redes sociales (provisionales).
+
+**Qué revisar:** el logo aparece en el encabezado, en el pie y en la pestaña del navegador; entre 360 y 1279 px los enlaces del encabezado están en el menú desplegable.
 
 ### 2.2 Enviar la solicitud de acceso (RF-02)
 

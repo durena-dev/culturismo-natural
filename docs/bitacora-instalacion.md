@@ -1299,3 +1299,22 @@ Se cargó cada pantalla en un marco de 360, 768, 1280 y 1920 px de ancho con la 
 - Revisar los valores de `Food` contra la tabla del INCAP (están tomados de USDA).
 - Precio final del plan (pregunta abierta 10) y acceso al repositorio para el grupo (pregunta abierta 16).
 - RNF-06 (carga) y la programación del respaldo diario quedan para cuando exista un entorno de demostración.
+
+## 30. Contenido gráfico de las páginas públicas (P19, actividad P19-1, 5/12/2026)
+
+Al revisar la rúbrica de la entrega final se vio que los criterios 3 (gráficos originales) y 4 (galería, video, noticias, redes, correos) pedían cosas que no están en los RF. Quien lidera decidió hacer solo lo sencillo que no cambia los requerimientos ni el stack, y consultar al profesor el resto.
+
+Hecho:
+
+- **Logo** original en SVG (`components/logo.tsx`) en el encabezado público, el pie y el menú de `/app`; `app/icon.svg` como ícono de la pestaña (se borró el `favicon.ico` de Next.js).
+- Se borraron los SVG de ejemplo de `apps/web/public/`.
+- **Banner** y **galería** de 7 ilustraciones en `/servicios`, con vista ampliada en un `<dialog>` (botones, flechas del teclado y Esc).
+- **Novedades y consejos** en la portada (3 artículos fijos con "Leer más") y el enlace "Novedades" en el menú.
+- **Redes sociales** en el pie, con enlaces provisionales.
+
+Pruebas en el navegador:
+
+- `/`, `/servicios` y `/aplicar` sin desborde a 360, 768, 1024, 1280 y 1920 px.
+- Con el enlace nuevo, el encabezado se partía en dos líneas entre 768 y 1279 px. Ahora los enlaces se muestran desde 1280 px; antes van en el menú desplegable. El encabezado mide 76 px en todos los anchos de computadora.
+- La galería abre, pasa de "1 de 7" a "2 de 7" con la flecha y se cierra con Esc. En pantallas bajas la imagen ampliada se limita al 55 % del alto.
+- El menú de `/app` con el logo nuevo no se vio en el navegador (Docker estaba apagado); solo pasó tipos y lint.

@@ -4,7 +4,7 @@ import { UserButton } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
 import { getMe, type Role } from "@/lib/api";
 import { AppNav } from "@/components/app-nav";
-import { DumbbellIcon } from "@/components/icons";
+import { Logo } from "@/components/logo";
 
 const roleLabel: Record<Role, string> = {
   CLIENT: "Cliente",
@@ -15,11 +15,8 @@ const roleLabel: Record<Role, string> = {
 
 function Brand() {
   return (
-    <Link href="/app" className="flex items-center gap-2">
-      <DumbbellIcon className="size-7 shrink-0 text-accent-500" />
-      <span className="font-display text-xl font-extrabold uppercase leading-none">
-        Culturismo Natural
-      </span>
+    <Link href="/app" aria-label="Culturismo Natural, inicio">
+      <Logo markClassName="size-8 shrink-0" textClassName="text-xl" />
     </Link>
   );
 }
