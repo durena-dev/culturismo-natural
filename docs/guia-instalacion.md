@@ -109,6 +109,23 @@ Con la API encendida, `pnpm dev:check-access` comprueba con esas cuentas que cad
 
 Para probar el registro por invitación (`/aplicar` → aprobar en `/app/admin/solicitudes` → abrir el enlace) necesitas un correo distinto al de tu cuenta. Usa un correo temporal o uno inventado con `+clerk_test` (por ejemplo `cliente+clerk_test@example.com`): en modo desarrollo Clerk acepta siempre el código `424242`. Abre el enlace en una ventana de incógnito.
 
+### Correos (aviso de solicitud nueva)
+
+Cuando alguien envía una solicitud en `/aplicar`, la API manda un correo a los administradores activos.
+
+- **Sin configurar nada** (desarrollo): el correo va a una cuenta de prueba de Ethereal y no le llega a nadie. La consola de `pnpm dev` muestra `[correo] Vista previa: https://ethereal.email/message/...`; abre ese enlace para verlo. Cualquiera con ese enlace puede ver el correo: no lo compartas.
+- **Para que llegue de verdad**, agrega al `.env` los datos de un servidor SMTP y reinicia `pnpm dev`. Con Gmail hace falta activar la verificación en dos pasos y crear una "contraseña de aplicación" (Cuenta de Google → Seguridad):
+
+```
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=tu_correo@gmail.com
+SMTP_PASS=la_contraseña_de_aplicación
+MAIL_FROM="Culturismo Natural <tu_correo@gmail.com>"
+```
+
+El destinatario es el correo de cada `Profile` con rol `ADMIN` activo. Si el envío falla, la solicitud igual se guarda y la consola muestra el error.
+
 ### Pagos con Stripe (modo de prueba)
 
 Para probar la suscripción del cliente (`/app/client/billing`) hacen falta, además de lo anterior:
@@ -194,6 +211,7 @@ Reglas básicas del repositorio:
 | `P1000: Authentication failed` | La clave de `DATABASE_URL` no coincide con `POSTGRES_PASSWORD` | Usa la misma clave en las dos líneas del `.env` |
 | `Clerk keys are missing from your environment` | Faltan las claves de Clerk en `.env` | Revisa las tres variables `..._CLERK_...` del `.env` de la raíz |
 | Pagaste y la suscripción sigue "inactiva" | No está corriendo `stripe listen`, o falta `STRIPE_WEBHOOK_SECRET` | Arranca `stripe listen` (sección 3), revisa el `.env` y reinicia `pnpm dev`. Ese pago no se recupera solo: cancélalo en el panel de Stripe y vuelve a suscribirte |
+| `[correo] No se pudo enviar` en la consola | Datos SMTP incorrectos o el servidor rechaza la conexión | Revisa `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER` y `SMTP_PASS`; con Gmail usa una contraseña de aplicación, no la de tu cuenta |
 | `Falta STRIPE_SECRET_KEY` al pagar o al correr `pnpm dev:plan` | No está la clave en `.env` | Agrégala y reinicia |
 | `/app` muestra "Acceso denegado" | Tu usuario de Clerk no tiene `Profile` en tu base local | `pnpm dev:profile <tu Id de Clerk> <ROL>` (ver sección 3) |
 | Error al arrancar por puerto 3000 o 4000 ocupado | Hay otro programa o una copia anterior corriendo | Cierra la terminal anterior con `Ctrl + C` o cambia el puerto con la variable `PORT` |

@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { z } from "zod";
 import { prisma } from "../db";
 import { createLeadSchema } from "../schemas/lead";
+import { notifyAdminsNewLead } from "../mail";
 
 export const leadsRouter = Router();
 
@@ -20,6 +21,9 @@ leadsRouter.post("/", async (req, res) => {
   try {
     const lead = await prisma.lead.create({ data: parsed.data });
     res.status(201).json({ id: lead.id });
+    // P20: aviso por correo a los administradores. Va después de responder, para que la persona
+    // no espere al servidor de correo; si falla, la solicitud ya quedó guardada.
+    void notifyAdminsNewLead(lead);
   } catch (error) {
     // Índice único filtrado Lead_email_open_key: ya hay una solicitud abierta con ese correo.
     if (

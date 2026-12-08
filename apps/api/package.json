@@ -6,6 +6,7 @@
         "@clerk/express": "^2.1.78",
         "@prisma/client": "^6.19.3",
         "express": "5.2.1",
+        "nodemailer": "8.0.11",
         "pdfmake": "0.2.23",
         "stripe": "^20.4.1",
         "zod": "^4.6.7"
@@ -13,6 +14,7 @@
     "devDependencies": {
         "@types/express": "^5.0.6",
         "@types/node": "^26.6.5",
+        "@types/nodemailer": "8.0.2",
         "@types/pdfmake": "0.2.12",
         "dotenv": "^18.0.7",
         "prisma": "^6.19.3",
