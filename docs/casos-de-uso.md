@@ -50,6 +50,7 @@ Relaciones entre casos de uso mencionadas en el documento: RF-12 depende de RF-1
   3. El sistema valida campos obligatorios y formato de correo.
   4. El sistema registra la solicitud con estado "nuevo".
   5. El sistema muestra un mensaje de confirmación.
+  6. El sistema envía un correo de aviso a los administradores activos con los datos de la solicitud (P20).
 - **Flujos alternos:**
   - 3a. Faltan datos obligatorios, el correo o el WhatsApp son inválidos, o un texto supera su máximo: el sistema indica el error por campo y no registra la solicitud.
   - 4a. Ya existe una solicitud abierta (nuevo o contactado) con el mismo correo: el sistema lo indica y no registra la solicitud (decisión 9 del modelo de datos). Quien fue rechazado puede volver a aplicar.

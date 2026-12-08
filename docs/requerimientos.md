@@ -62,9 +62,9 @@ Reglas de propiedad de datos (RF-06, RF-10, RF-12, RNF-02): el cliente ve solo s
 - **Descripción:** El visitante completa el formulario de aplicación para ser evaluado por el equipo.
 - **Entrada:** Nombre, correo, WhatsApp, objetivo, experiencia, disponibilidad; opcionales: lesiones y mensaje.
 - **Proceso:** Valida campos obligatorios y formato de correo; registra la solicitud con estado "nuevo".
-- **Salida:** Mensaje de confirmación y solicitud registrada.
-- **Criterio de aceptación:** Con datos válidos se crea la solicitud; con datos faltantes se indica el error por campo.
-- **Observaciones:** Ruta pública `/aplicar`. Propuestas de P4 (no estaban definidas): WhatsApp con 8 a 15 dígitos (se aceptan espacios, guiones, paréntesis y "+" inicial) y largos máximos de 120 (nombre), 254 (correo), 30 (WhatsApp), 500 (objetivo, experiencia y disponibilidad) y 1000 (lesiones y mensaje).
+- **Salida:** Mensaje de confirmación y solicitud registrada. Además, un correo de aviso a los administradores activos (agregado en P20).
+- **Criterio de aceptación:** Con datos válidos se crea la solicitud y se avisa por correo a los administradores; con datos faltantes se indica el error por campo y no se envía correo.
+- **Observaciones:** Ruta pública `/aplicar`. Propuestas de P4 (no estaban definidas): WhatsApp con 8 a 15 dígitos (se aceptan espacios, guiones, paréntesis y "+" inicial) y largos máximos de 120 (nombre), 254 (correo), 30 (WhatsApp), 500 (objetivo, experiencia y disponibilidad) y 1000 (lesiones y mensaje). **Correo (P20, 7/12/2026):** por indicación del profesor ("que algo tenga envío de correo", como aviso de control a los administradores), al crear la solicitud se envía un correo con sus datos y el enlace a `/app/admin/solicitudes`. Si el correo falla, la solicitud igual queda guardada.
 
 #### RF-03: Gestionar solicitudes de acceso
 - **Actor:** Administrador · **Prioridad:** Alta

@@ -1318,3 +1318,31 @@ Pruebas en el navegador:
 - Con el enlace nuevo, el encabezado se partía en dos líneas entre 768 y 1279 px. Ahora los enlaces se muestran desde 1280 px; antes van en el menú desplegable. El encabezado mide 76 px en todos los anchos de computadora.
 - La galería abre, pasa de "1 de 7" a "2 de 7" con la flecha y se cierra con Esc. En pantallas bajas la imagen ampliada se limita al 55 % del alto.
 - El menú de `/app` con el logo nuevo no se vio en el navegador (Docker estaba apagado); solo pasó tipos y lint.
+
+## 31. Correo de aviso a los administradores (P20, actividad P20-1, 7/12/2026)
+
+Respuesta del profesor del 5/12/2026 a las consultas de la rúbrica (CLAUDE.md, preguntas 28 a 31):
+
+- Se pueden usar las herramientas que el equipo quiera (React, Next.js y Tailwind cuentan).
+- Algo debe enviar correos, por ejemplo un aviso de control a los administradores.
+- No hace falta carro de compras: la suscripción con Stripe sirve.
+- Los "ejemplos del día del proyecto" son pruebas en vivo sobre lo hecho: lo importante es que no haya errores básicos.
+
+Hecho:
+
+- `nodemailer` 8.0.11 (con `@types/nodemailer` 8.0.2) en `apps/api`. Es el equivalente de `SmtpClient` de .NET. Se fijó la serie 8 porque los tipos publicados son de esa serie.
+- `src/mail.ts`:
+  - `sendMail` nunca lanza errores: si falla, solo lo anota en la consola;
+  - `notifyAdminsNewLead` envía el aviso a todos los `Profile` con rol `ADMIN` activos, con los datos de la solicitud (escapados en el HTML), la fecha en hora de Costa Rica y el botón "Ver solicitudes".
+- `POST /leads` (RF-02) llama al aviso **después** de responder, para que la persona no espere al servidor de correo.
+- Variables nuevas, todas opcionales: `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS` y `MAIL_FROM`. Sin `SMTP_HOST` y fuera de producción se usa una cuenta de prueba de Ethereal y la consola muestra el enlace de vista previa. `.env.example` no se puede editar desde la sesión: quien lidera agrega esas líneas (sin valores reales).
+
+Pruebas (API encendida, sin `SMTP_HOST`):
+
+- `POST /leads` respondió 201 y la consola mostró "Enviado a 1 destinatario(s)" con el enlace de Ethereal.
+- El correo llegó a la cuenta ADMIN con asunto, tabla de datos, fecha "7 de diciembre de 2026 a las 9:54 p. m." y botón.
+- Las tildes llegan bien.
+- Un mensaje con `<b>Hola</b>` se muestra como texto, no como HTML.
+- Las lesiones y el mensaje vacíos salen como "—".
+- Una prueba con `curl` desde Git Bash guardó "años" con un carácter roto: era la codificación de la consola, no la API. Con el cuerpo en un archivo UTF-8 llegó bien.
+- Se borraron las solicitudes de prueba.

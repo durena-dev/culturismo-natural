@@ -221,6 +221,10 @@ Tiene **Mis clientes**, **Check-ins por revisar**, **Mensajes** y **Citas**, igu
 3. Al aprobar aparece el **enlace de invitación**: cópialo y envíaselo a la persona (la aplicación no manda correos).
 4. Cuando la persona se registra, la solicitud dice "Invitación usada el ...".
 
+**Aviso por correo:** cada solicitud nueva le llega por correo a cada administrador activo, con los datos y el botón **Ver solicitudes**. En desarrollo, sin servidor SMTP configurado, el correo no llega al buzón: la consola de `pnpm dev` muestra un enlace de vista previa (`docs/guia-instalacion.md`).
+
+**Qué revisar:** enviar una solicitud en `/aplicar` y comprobar que llegue el correo con los datos correctos; una solicitud con errores no envía correo.
+
 ### 6.2 Profesionales (RF-10)
 
 1. **Profesionales** → crear coach o nutricionista: nombre, correo, teléfono, especialidad, número de licencia y biografía.

@@ -24,7 +24,7 @@ Resultado: **los 28 RF pasan.** Ningún RF queda en "falla". El único error enc
 | RF | Caso probado | Cuenta | Resultado | Evidencia |
 | --- | --- | --- | --- | --- |
 | RF-01 Página pública | `/` y `/servicios` sin sesión; sin desborde de 360 a 1920 px | Visitante | Pasa | Bitácora 13.3; sección 4 de este documento |
-| RF-02 Solicitud de acceso | `/aplicar` vacío, correo inválido, WhatsApp corto: error por campo sin perder lo escrito. Mismo correo dos veces: "Ya tienes una solicitud en revisión" | Visitante | Pasa | Bitácora 13.6 |
+| RF-02 Solicitud de acceso | `/aplicar` vacío, correo inválido, WhatsApp corto: error por campo sin perder lo escrito. Mismo correo dos veces: "Ya tienes una solicitud en revisión". Desde P20, cada solicitud válida avisa por correo a los administradores | Visitante | Pasa | Bitácora 13.6 y 31 |
 | RF-03 Gestionar solicitudes | Filtros; pasar a contactado, rechazado y aprobado; al aprobar aparece el enlace de invitación. Un cliente recibe "Acceso denegado" | Admin | Pasa | Bitácora 13.6 |
 | RF-04 Registro por invitación | Token inventado o ya usado: "Invitación no válida". Enlace válido con el correo de la solicitud: "¡Registro completo!". `/sign-up` cerrado | Visitante → Cliente | Pasa | Bitácora 13.6 |
 | RF-05 Iniciar y cerrar sesión | Entrar, cerrar sesión y volver a `/app`: lleva a `/sign-in`. Profesional inactivo: "Acceso denegado" | Todos | Pasa | Bitácora 12.6 y 14.5 |
