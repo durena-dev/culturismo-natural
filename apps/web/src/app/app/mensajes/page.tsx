@@ -8,6 +8,15 @@ import { formatSentAt, participantRole, type ConversationRow } from "@/lib/messa
 // página para los tres roles: la API decide con quién puede hablar cada uno.
 export default async function MessagesPage() {
   const [me, res] = await Promise.all([getMe(), apiFetch("/conversations")]);
+  // El administrador no tiene conversaciones: sin esto veía "Error: no se pudieron cargar…" (QA 8/12/2026).
+  if (me?.role === "ADMIN") {
+    return (
+      <section>
+        <h1 className={ui.h1}>Acceso denegado</h1>
+        <p className="mt-2 text-neutral-600">No tienes permiso para ver esta sección.</p>
+      </section>
+    );
+  }
   const rows: ConversationRow[] | null = res.ok ? await res.json() : null;
   const isClient = me?.role === "CLIENT";
 
