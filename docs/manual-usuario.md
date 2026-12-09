@@ -35,8 +35,8 @@ Consejos:
 
 ### Cómo se mueve uno por la aplicación
 
-- **Computadora:** menú lateral azul a la izquierda, con tu nombre y tu rol abajo. El círculo con tu inicial abre el menú de la cuenta (**Cerrar sesión**).
-- **Celular:** barra superior con el logo y tu cuenta, y una barra inferior con las secciones principales. Algunas secciones (por ejemplo, "Mis check-ins", "Citas" o "Mi suscripción" del cliente) se abren desde el inicio o desde el menú.
+- **Computadora:** menú lateral azul a la izquierda, con tu nombre y tu rol abajo y, debajo, el botón **Cerrar sesión**. El círculo con tu inicial abre el menú de la cuenta (por ejemplo, para cambiar la contraseña).
+- **Celular:** barra superior con el logo, el botón **Salir** (cerrar sesión) y tu cuenta, y una barra inferior con las secciones principales. Algunas secciones (por ejemplo, "Mis check-ins", "Citas" o "Mi suscripción" del cliente) se abren desde el inicio o desde el menú.
 - Cada página interna muestra arriba la ruta (por ejemplo, "Mis clientes › Laura › Plan") con **Volver** a la vista anterior.
 - Los números usan punto de miles y coma decimal: `62,50 kg`, `2.000 kcal`. Al escribir, puedes usar la coma (`62,5`).
 
