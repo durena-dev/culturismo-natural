@@ -10,6 +10,15 @@ import { participantRole } from "@/lib/messages";
 // página para los tres: la API devuelve solo las citas donde participa y qué puede cambiar.
 export default async function AppointmentsPage() {
   const [me, res] = await Promise.all([getMe(), apiFetch("/appointments")]);
+  // El administrador no tiene citas: sin esto veía "Error: no se pudieron cargar…" (QA 8/12/2026).
+  if (me?.role === "ADMIN") {
+    return (
+      <section>
+        <h1 className={ui.h1}>Acceso denegado</h1>
+        <p className="mt-2 text-neutral-600">No tienes permiso para ver esta sección.</p>
+      </section>
+    );
+  }
   const all: Appointment[] | null = res.ok ? await res.json() : null;
   const { upcoming, past } = splitAppointments(all ?? []);
 
