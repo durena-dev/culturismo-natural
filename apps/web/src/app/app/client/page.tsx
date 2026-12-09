@@ -13,7 +13,7 @@ import { formatNumber } from "@/lib/number";
 import { experienceLabel } from "@/lib/experience";
 import { getClientTrainingPlan } from "@/lib/client-training-plan";
 
-const today = new Intl.DateTimeFormat("es-CR", { weekday: "long", day: "numeric", month: "long" });
+const today = new Intl.DateTimeFormat("es-CR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Costa_Rica" });
 
 export default async function ClientPage() {
   const [me, info, profileData, trainingPlan, macroTarget, appointments] = await Promise.all([

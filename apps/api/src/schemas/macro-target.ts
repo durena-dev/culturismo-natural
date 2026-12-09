@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { localeNumber } from "./common";
+import { localeNumber, wholeNumberText } from "./common";
 
 // Meta diaria de macronutrientes (RF-17, RNF-12). Actividad P12-1.
 // RF-17 pide valores positivos; la base exige calories > 0 y macros ≥ 0 (migración 3).
@@ -11,7 +11,7 @@ export const MACRO_LIMITS = { maxCalories: 10000, maxGrams: 1000 };
 
 const withThousands = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
-const calories = localeNumber("2.450", "Escribe las calorías del día").pipe(
+const calories = wholeNumberText("Escribe las calorías sin decimales, por ejemplo 2.450").pipe(localeNumber("2.450", "Escribe las calorías del día")).pipe(
   z.number().superRefine((value, ctx) => {
     if (!Number.isInteger(value)) {
       ctx.addIssue({ code: "custom", message: "Escribe las calorías sin decimales, por ejemplo 2.450" });

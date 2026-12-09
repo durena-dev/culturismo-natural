@@ -5,7 +5,8 @@ import { email, optionalText, phone, requiredText } from "./common";
 
 const professionalFields = {
   fullName: requiredText(120),
-  phone: phone.optional().or(z.literal("").transform(() => undefined)),
+  // "" borra el teléfono al editar (null); si el campo no viene, no se toca.
+  phone: phone.optional().or(z.literal("").transform(() => null)),
   specialty: optionalText(200),
   bio: optionalText(1000),
   licenseNumber: optionalText(50),

@@ -146,3 +146,11 @@ export function labeledOptionalText(label: string, max: number) {
     .nullish()
     .transform((text) => (text ? text : null));
 }
+
+// Números enteros (calorías): con coma no hay entero posible. Sin esta revisión, "10,000" (mil con
+// coma por error) se leía como 10 y pasaba como entero. QA del 8/12/2026.
+export function wholeNumberText(message: string) {
+  return z
+    .union([z.number(), z.string()])
+    .refine((value) => typeof value !== "string" || !value.includes(","), { message });
+}

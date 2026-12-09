@@ -1346,3 +1346,43 @@ Pruebas (API encendida, sin `SMTP_HOST`):
 - Las lesiones y el mensaje vacíos salen como "—".
 - Una prueba con `curl` desde Git Bash guardó "años" con un carácter roto: era la codificación de la consola, no la API. Con el cuerpo en un archivo UTF-8 llegó bien.
 - Se borraron las solicitudes de prueba.
+
+## 32. QA general antes de la entrega final (8/12/2026)
+
+Pruebas que se corrieron:
+
+- Tipos y lint de la API y la web, sin errores. `pnpm db:test`: 88 restricciones OK. `pnpm dev:check-access`: 246 comprobaciones OK.
+- Un script temporal de 133 pruebas funcionales de la API con las cuentas +clerk_test, todas OK. Cubrió:
+  - solicitudes e invitaciones;
+  - administración;
+  - el bloqueo sin suscripción;
+  - los planes (y su reemplazo), entrenamientos, meta, plan alimenticio y comidas;
+  - check-ins, comentarios y fotos;
+  - mensajes con "Visto";
+  - citas con todas sus transiciones;
+  - un profesional desactivado.
+  Los datos de prueba se borraron.
+- En el navegador:
+  - todas las páginas del cliente cargan;
+  - las de otros roles muestran "Acceso denegado";
+  - registrar un entrenamiento convierte "62.5" en "62,5" y valida el rango.
+- Una revisión del código buscó errores lógicos.
+
+Errores corregidos:
+
+- **Números enteros (alto).** En calorías, pasos y adherencia, teclear "10.000" tecla por tecla dejaba "10,000", porque el punto se toma como coma decimal. La API lo leía como 10 y lo guardaba sin aviso.
+  - La web usa `formatIntegerInput` en esos campos: los puntos solo agrupan miles.
+  - La API rechaza la coma en campos enteros (`wholeNumberText` y la revisión del check-in).
+- **Mensajes:** el cliente perdía el historial con un profesional que fue reasignado y luego desactivado. Ahora lo puede leer, pero no escribir.
+- **Mensajes:** Enter dos veces seguidas enviaba el mensaje dos veces.
+- **Profesionales:** vaciar el teléfono al editar no lo borraba.
+- **Registro:** quien abría la invitación con otra cuenta abierta quedaba sin salida. Ahora tiene "Cerrar sesión y volver a la invitación".
+- **API:** un error no previsto respondía HTML con la pila. Ahora responde JSON sin detalles.
+- **Fechas:** el saludo del cliente y las fechas de las solicitudes usan la hora de Costa Rica aunque el servidor esté en UTC.
+
+Quedan anotados, sin corregir (riesgo bajo para la demostración):
+
+- dos fotos subidas a la vez pueden pasar el límite de 3;
+- Stripe `unpaid` se trata como `PAST_DUE` y conserva el acceso;
+- una cita sigue activa si cambia la asignación;
+- cuando un profesional comenta un check-in, sale de "por revisar" también para el otro.
