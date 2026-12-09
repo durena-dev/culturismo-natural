@@ -24,6 +24,11 @@ function optionalMeasure(opts: { label: string; unit: string; min: number; max: 
         value = roundTo2(input);
       } else {
         if (input.trim() === "") return null;
+        if (integer && input.includes(",")) {
+          // "10,000" no es un entero: sin esto se leía como 10 (QA del 8/12/2026).
+          ctx.addIssue({ code: "custom", message: `Escribe ${label} sin decimales, por ejemplo ${example}` });
+          return z.NEVER;
+        }
         const parsed = parseLocaleNumber(input.trim(), example);
         if (!parsed.ok) {
           ctx.addIssue({ code: "custom", message: parsed.message });

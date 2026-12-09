@@ -32,6 +32,7 @@ const filters: { label: string; status?: LeadStatus }[] = [
 ];
 
 const dateFormat = new Intl.DateTimeFormat("es-CR", {
+  timeZone: "America/Costa_Rica",
   dateStyle: "medium",
   timeStyle: "short",
 });

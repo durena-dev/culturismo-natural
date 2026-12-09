@@ -3,7 +3,7 @@
 import { useActionState } from "react";
 import { ui } from "@/components/ui";
 import { FormField } from "@/components/form-field";
-import { formatNumberInput } from "@/lib/number";
+import { formatIntegerInput, formatNumberInput } from "@/lib/number";
 import { mealTypeLabels } from "@/lib/meal-plan";
 import { MEAL_LOG_LIMITS } from "@/lib/meal-log";
 import { saveMealLog, type MealLogState } from "./actions";
@@ -16,12 +16,12 @@ export function MealLogForm({ today, minDate }: { today: string; minDate: string
   const [state, formAction, pending] = useActionState(saveMealLog, initialState);
   const values = state.values ?? { loggedOn: today, mealType: "BREAKFAST" };
   const error = (name: string) => state.fieldErrors?.[name]?.[0];
-  const number = (name: string) => ({
+  const number = (name: string, integer = false) => ({
     name,
     defaultValue: values[name] ?? "",
     error: error(name),
-    inputMode: "decimal" as const,
-    sanitize: formatNumberInput,
+    inputMode: integer ? ("numeric" as const) : ("decimal" as const),
+    sanitize: integer ? formatIntegerInput : formatNumberInput,
     max: 8,
     required: true,
   });
@@ -75,7 +75,7 @@ export function MealLogForm({ today, minDate }: { today: string; minDate: string
         required
       />
       <div className="grid grid-cols-2 gap-5 sm:grid-cols-4">
-        <FormField {...number("calories")} label="Calorías" hint="Sin decimales" />
+        <FormField {...number("calories", true)} label="Calorías" hint="Sin decimales" />
         <FormField {...number("proteinG")} label="Proteína" hint="En gramos" />
         <FormField {...number("carbsG")} label="Carbohidratos" hint="En gramos" />
         <FormField {...number("fatG")} label="Grasas" hint="En gramos" />

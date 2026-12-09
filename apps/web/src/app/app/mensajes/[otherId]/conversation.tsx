@@ -56,6 +56,7 @@ export function Conversation({ otherId, initial }: { otherId: string; initial: C
 
   const send = async (event: React.FormEvent) => {
     event.preventDefault();
+    if (sending) return; // Enter dos veces seguidas no debe enviar el mensaje dos veces
     if (!text.trim()) {
       setError("Escribe el mensaje");
       return;

@@ -65,3 +65,16 @@ export function formatNumberInput(raw: string, caret: number, inserted?: string 
   }
   return { value, caret: position };
 }
+
+// Campo de número entero (calorías, pasos, adherencia): no hay decimales, así que un punto nunca es
+// coma decimal. Se quitan puntos y comas y se vuelven a poner los puntos de miles: "10.000" tecleado
+// tecla por tecla queda "10.000" y no "10,000" (que la API leería como 10). QA del 8/12/2026.
+export function formatIntegerInput(raw: string, caret: number) {
+  const before = raw.slice(0, caret).replace(/\D/g, "").length;
+  const value = raw.replace(/\D/g, "").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  let position = 0;
+  for (let count = 0; position < value.length && count < before; position++) {
+    if (value[position] !== ".") count++;
+  }
+  return { value, caret: position };
+}

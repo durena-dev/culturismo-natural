@@ -148,6 +148,12 @@ app.use("/client/pdf", clientPdfRouter);
 // Cliente: registrar entrenamientos (exige suscripción activa) y ver su historial (RF-15, RF-16).
 app.use("/client/workouts", clientWorkoutsRouter);
 
+// Último recurso: un error no previsto responde JSON sin detalles (Express 5 mandaba HTML con la pila).
+app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  console.error("[api] Error no controlado:", error);
+  if (!res.headersSent) res.status(500).json({ error: "Error interno. Intenta de nuevo." });
+});
+
 app.listen(port, () => {
   console.log(`API escuchando en http://localhost:${port}`);
 });

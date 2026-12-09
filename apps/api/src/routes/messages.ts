@@ -37,7 +37,9 @@ async function resolvePair(me: Profile, otherId: string): Promise<Pair | null> {
     where: { id: id.data },
     select: { id: true, fullName: true, role: true, isActive: true },
   });
-  if (!other || !other.isActive) return null;
+  // Un profesional desactivado ya no conversa, pero el cliente conserva el historial (QA 8/12/2026):
+  // permissions() solo deja leer si la conversación existe y nunca deja escribir sin asignación.
+  if (!other || (!other.isActive && me.role !== "CLIENT")) return null;
   const meIsClient = me.role === "CLIENT";
   const otherIsClient = other.role === "CLIENT";
   // Cliente con cliente o profesional con profesional: no hay conversación posible.

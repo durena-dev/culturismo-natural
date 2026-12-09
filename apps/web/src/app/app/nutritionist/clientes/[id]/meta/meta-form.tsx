@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { ui } from "@/components/ui";
 import { FormField } from "@/components/form-field";
-import { formatNumberInput } from "@/lib/number";
+import { formatIntegerInput, formatNumberInput } from "@/lib/number";
 import { saveMacroTarget, type MacroTargetState } from "./actions";
 
 // Formulario de la meta diaria (RF-17). Números con el estándar: "2.450" kcal, "220,5" g.
@@ -21,12 +21,12 @@ export function MetaForm({
 }) {
   const [state, formAction, pending] = useActionState(saveMacroTarget, initialState);
   const values = state.values ?? initialValues;
-  const field = (name: string) => ({
+  const field = (name: string, integer = false) => ({
     name,
     defaultValue: values[name] ?? "",
     error: state.fieldErrors?.[name]?.[0],
-    inputMode: "decimal" as const,
-    sanitize: formatNumberInput,
+    inputMode: integer ? ("numeric" as const) : ("decimal" as const),
+    sanitize: integer ? formatIntegerInput : formatNumberInput,
     max: 9,
     required: true,
   });
@@ -40,7 +40,7 @@ export function MetaForm({
         </p>
       )}
 
-      <FormField {...field("calories")} label="Calorías por día (kcal)" hint="Sin decimales, por ejemplo 2.450" />
+      <FormField {...field("calories", true)} label="Calorías por día (kcal)" hint="Sin decimales, por ejemplo 2.450" />
       <div className="grid gap-5 sm:grid-cols-3">
         <FormField {...field("proteinG")} label="Proteína (g)" hint="Por ejemplo 150" />
         <FormField {...field("carbsG")} label="Carbohidratos (g)" hint="Por ejemplo 220,5" />

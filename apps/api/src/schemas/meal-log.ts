@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { labeledText, localeNumber } from "./common";
+import { labeledText, localeNumber, wholeNumberText } from "./common";
 import { recentDate } from "./dates";
 import { MEAL_TYPES } from "./meal-plan";
 
@@ -14,7 +14,7 @@ export const MEAL_LIMITS = { description: 200, maxCalories: 5000, maxGrams: 500 
 
 const withThousands = (value: number) => String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
-const calories = localeNumber("450", "Escribe las calorías de la comida").pipe(
+const calories = wholeNumberText("Escribe las calorías sin decimales, por ejemplo 450").pipe(localeNumber("450", "Escribe las calorías de la comida")).pipe(
   z.number().superRefine((value, ctx) => {
     if (!Number.isInteger(value)) {
       ctx.addIssue({ code: "custom", message: "Escribe las calorías sin decimales, por ejemplo 450" });

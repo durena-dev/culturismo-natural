@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { ui } from "@/components/ui";
 import { FormField } from "@/components/form-field";
-import { formatNumberInput } from "@/lib/number";
+import { formatIntegerInput, formatNumberInput } from "@/lib/number";
 import { moodLabels } from "@/lib/check-in";
 import { sendCheckIn, type CheckInState } from "./actions";
 
@@ -21,12 +21,12 @@ export function CheckInForm({
   const firstFree = weeks.find((week) => !week.sent)?.value ?? "current";
   const values = state.values ?? { week: firstFree };
   const error = (name: string) => state.fieldErrors?.[name]?.[0];
-  const number = (name: string, max = 8) => ({
+  const number = (name: string, max = 8, integer = false) => ({
     name,
     defaultValue: values[name] ?? "",
     error: error(name),
-    inputMode: "decimal" as const,
-    sanitize: formatNumberInput,
+    inputMode: integer ? ("numeric" as const) : ("decimal" as const),
+    sanitize: integer ? formatIntegerInput : formatNumberInput,
     max,
   });
 
@@ -61,8 +61,8 @@ export function CheckInForm({
         <FormField {...number("weightKg")} label="Peso (kg)" hint="Por ejemplo 62,5" />
         <FormField {...number("waistCm")} label="Cintura (cm)" hint="Por ejemplo 78" />
         <FormField {...number("sleepHours", 5)} label="Sueño (h)" hint="Promedio por noche" />
-        <FormField {...number("avgDailySteps", 7)} label="Pasos por día" hint="Promedio de la semana" />
-        <FormField {...number("adherence", 3)} label="Adherencia (%)" hint="De 0 a 100" />
+        <FormField {...number("avgDailySteps", 7, true)} label="Pasos por día" hint="Promedio de la semana" />
+        <FormField {...number("adherence", 3, true)} label="Adherencia (%)" hint="De 0 a 100" />
         <div>
           <label htmlFor="mood" className={ui.label}>
             Ánimo (opcional):
