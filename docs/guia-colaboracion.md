@@ -4,6 +4,17 @@ Cómo se suma alguien del equipo al desarrollo, con cualquier herramienta (VS Co
 Code). Desde noviembre de 2026 **cada actividad va en su propia rama y su propio PR**, y quien
 lidera el proyecto lo revisa antes de unirlo a `main`.
 
+**Desde el 8/12/2026 el repositorio es público y `main` está protegida** (GitHub → *Settings* →
+*Branches*):
+
+- nadie puede hacer `git push` directo a `main`: todo cambio entra por un PR;
+- el PR necesita el CI en verde (`verificar`) y **una aprobación** de quien lidera;
+- las conversaciones de la revisión deben quedar resueltas, y un `push` nuevo anula la aprobación;
+- no se permite `push --force` ni borrar `main`.
+
+Quien lidera es administradora del repositorio y puede unir sus propios PR sin aprobación de otra
+persona (`gh pr merge --admin`), pero siempre con el CI en verde.
+
 ## 1. Primera vez: acceso y entorno
 
 1. **Acceso al repo.** Quien administra el repo te agrega en GitHub → *Settings* → *Collaborators*.
@@ -86,7 +97,7 @@ Cada actividad sigue estos pasos:
 
 6. **Revisión.** El CI corre solo (tipos, lint, migraciones en una base limpia y pruebas de
    restricciones); debe quedar en verde. Quien lidera revisa y deja comentarios; corriges en la
-   misma rama (`git push` de nuevo) hasta que se apruebe. **Quien lidera hace el merge**, no
+   misma rama (`git push` de nuevo) hasta que se apruebe (cada `push` nuevo pide aprobar otra vez). **Quien lidera hace el merge**, no
    quien abrió el PR.
 
 7. **Después del merge:** `git switch main`, `git pull`, y la siguiente actividad en una rama
