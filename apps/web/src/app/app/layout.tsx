@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { UserButton } from "@clerk/nextjs";
+import { SignOutButton, UserButton } from "@clerk/nextjs";
 import { auth } from "@clerk/nextjs/server";
 import { getMe, type Role } from "@/lib/api";
 import { AppNav } from "@/components/app-nav";
 import { Logo } from "@/components/logo";
+import { LogoutIcon } from "@/components/icons";
 
 const roleLabel: Record<Role, string> = {
   CLIENT: "Cliente",
@@ -51,13 +52,34 @@ export default async function AppLayout({
             </div>
           )}
         </div>
+        {/* Cerrar sesión a la vista: el menú del círculo de Clerk no se nota (QA del 8/12/2026). */}
+        <SignOutButton redirectUrl="/">
+          <button
+            type="button"
+            className="-mt-4 flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-primary-100 hover:bg-primary-800 hover:text-white"
+          >
+            <LogoutIcon className="size-5 shrink-0" />
+            Cerrar sesión
+          </button>
+        </SignOutButton>
       </aside>
 
       <div className="min-w-0 flex-1">
         {/* Celular: barra superior */}
         <header className="flex items-center justify-between gap-3 bg-primary-900 px-4 py-3 text-white md:hidden">
           <Brand />
-          <UserButton />
+          <div className="flex items-center gap-2">
+            <SignOutButton redirectUrl="/">
+              <button
+                type="button"
+                className="flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm text-primary-100 hover:bg-primary-800 hover:text-white"
+              >
+                <LogoutIcon className="size-5 shrink-0" />
+                Salir
+              </button>
+            </SignOutButton>
+            <UserButton />
+          </div>
         </header>
         <main className="mx-auto max-w-6xl px-4 pb-24 pt-6 md:px-8 md:pb-12 md:pt-10">{children}</main>
       </div>
